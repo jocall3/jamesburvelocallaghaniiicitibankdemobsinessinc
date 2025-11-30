@@ -2,20 +2,21 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 
 // --- HYPER-EXPANDED DATA STRUCTURES (QUANTUM-FINANCE ENABLED) ---
 
-type CollectibleCategory = 'Fine Art' | 'Vintage Wine' | 'Rare Collectible' | 'Luxury Watch' | 'Digital Asset' | 'Real Estate Token' | 'Precious Metal' | 'Bio-Engineered Flora' | 'Sentient AI Art';
+type CollectibleCategory = 'Fine Art' | 'Vintage Wine' | 'Rare Collectible' | 'Luxury Watch' | 'Digital Asset' | 'Real Estate Token' | 'Precious Metal' | 'Bio-Engineered Flora' | 'Sentient AI Art' | 'Exotic Matter';
 type RiskLevel = 'Nominal' | 'Low' | 'Medium' | 'High' | 'Critical' | 'Existential';
 type MarketTrend = 'Hyper-Bullish' | 'Bullish' | 'Neutral' | 'Bearish' | 'Hyper-Bearish' | 'Volatile' | 'Stagnant';
-type OrderType = 'Market' | 'Limit' | 'Stop-Loss' | 'Trailing-Stop' | 'Quantum-Entangled';
+type OrderType = 'Market' | 'Limit' | 'Stop-Loss' | 'Trailing-Stop' | 'Quantum-Entangled' | 'AI-Assisted';
 type OrderSide = 'Buy' | 'Sell';
-type ViewType = 'dashboard' | 'portfolio' | 'trading' | 'ai_labs' | 'governance' | 'risk_matrix';
+type ViewType = 'dashboard' | 'portfolio' | 'trading' | 'ai_labs' | 'governance' | 'risk_matrix' | 'compliance_hub';
 
 interface ProvenanceRecord {
   date: string;
   ownerName: string;
-  transactionType: 'Acquisition' | 'Sale' | 'Transfer' | 'Authentication' | 'DAO-Crystallization';
+  transactionType: 'Acquisition' | 'Sale' | 'Transfer' | 'Authentication' | 'DAO-Crystallization' | 'Collateralization';
   location: string;
   transactionValue: number;
   documentHash: string; // Immutable ledger reference (e.g., IPFS hash on a ZK-rollup)
+  authenticationMethod: 'Biometric' | 'Quantum Signature' | 'DAO Vote' | 'Multi-Sig';
 }
 
 interface FractionalShare {
@@ -24,15 +25,18 @@ interface FractionalShare {
   equityValue: number;
   lastDividendPayout: number;
   votingPower: number; // For DAO governance
+  isStaked: boolean;
 }
 
 interface AI_Valuation {
-  modelName: 'Quantum_LSTM' | 'Global_Transformer' | 'Regional_Regression' | 'Chrono-Causal_Engine';
+  modelName: 'Quantum_LSTM' | 'Global_Transformer' | 'Regional_Regression' | 'Chrono-Causal_Engine' | 'Sentiment_GAN';
   timestamp: string;
   predictedValue: number;
   confidenceScore: number; // 0.0 to 1.0
   keyDrivers: string[];
   predictionHorizonDays: number;
+  backtestAccuracy: number;
+  anomalyDetectionFlags: string[];
 }
 
 interface RiskAssessment {
@@ -42,6 +46,10 @@ interface RiskAssessment {
   regulatoryComplianceStatus: 'Compliant' | 'Pending Review' | 'High Risk' | 'DAO-Exempt';
   mitigationStrategies: string[];
   blackSwanEventProbability: number; // Probability of a catastrophic, unforeseen event
+  counterpartyRisk: number; // 0-100
+  smartContractVulnerability: 'None' | 'Low' | 'Medium' | 'High';
+  oracleManipulationRisk: number; // 0-100
+  climateChangeExposure: number; // 0-100
 }
 
 interface MarketData {
@@ -50,11 +58,20 @@ interface MarketData {
   ask: number;
   dayChange: number;
   dayChangePercent: number;
+  weekChangePercent: number;
+  monthChangePercent: number;
   volume24h: number;
+  marketCap: number;
+  volatilityIndex: number; // e.g., VIX for this asset
+  sharpeRatio: number;
   priceHistory: { time: number; value: number }[];
   orderBook: {
     bids: [number, number][]; // [price, quantity]
     asks: [number, number][]; // [price, quantity]
+  };
+  liquidityDepth: {
+    buySide: number;
+    sellSide: number;
   };
 }
 
@@ -62,10 +79,36 @@ interface GovernanceProposal {
   id: string;
   title: string;
   description: string;
-  status: 'Active' | 'Passed' | 'Failed' | 'Vetoed';
+  status: 'Active' | 'Passed' | 'Failed' | 'Vetoed' | 'Executing';
   votesFor: number;
   votesAgainst: number;
+  abstainVotes: number;
   endDate: string;
+  proposer: string;
+}
+
+interface CreatorRoyalties {
+  creatorId: string;
+  royaltyPercentage: number;
+  totalEarned: number;
+  payoutAddress: string;
+}
+
+interface PhysicalConditionReport {
+  reportId: string;
+  date: string;
+  inspector: string;
+  grade: 'Pristine' | 'Excellent' | 'Good' | 'Fair' | 'Damaged';
+  notes: string;
+  reportHash: string;
+}
+
+interface SentimentAnalysis {
+  twitterScore: number; // -1 to 1
+  newsScore: number; // -1 to 1
+  redditScore: number; // -1 to 1
+  overallSentiment: 'Positive' | 'Neutral' | 'Negative';
+  trendingKeywords: string[];
 }
 
 interface Collectible {
@@ -89,7 +132,20 @@ interface Collectible {
     daoId: string;
     proposals: GovernanceProposal[];
     treasuryValue: number;
+    votingMechanism: 'Token-weighted' | 'One-person-one-vote';
   };
+  // --- NEW FEATURES ---
+  environmentalImpactScore: number; // 0-100, lower is better
+  socialGovernanceScore: number; // 0-100, higher is better
+  custodian: string;
+  linkedAssets: string[]; // IDs of other assets
+  quantumEntanglementId?: string; // For quantum orders
+  regulatoryFlags: string[];
+  creatorRoyalties?: CreatorRoyalties;
+  physicalConditionReport?: PhysicalConditionReport;
+  digitalTwinURI?: string;
+  hedgingInstruments: { instrument: string; coverage: number }[];
+  sentimentAnalysis: SentimentAnalysis;
 }
 
 interface PortfolioSummary {
@@ -100,6 +156,7 @@ interface PortfolioSummary {
   aiOptimizedAllocation: { [key in CollectibleCategory]?: number };
   overallRisk: RiskLevel;
   marketSentiment: MarketTrend;
+  assetCount: number;
 }
 
 interface TradeOrder {
@@ -148,7 +205,7 @@ const generateId = () => `id_${Date.now()}_${Math.random().toString(36).substr(2
 
 // --- MOCK DATA GENERATION (MASSIVE SCALE & COMPLEXITY) ---
 const generateMockCollectible = (index: number): Collectible => {
-  const categories: CollectibleCategory[] = ['Fine Art', 'Vintage Wine', 'Luxury Watch', 'Digital Asset', 'Real Estate Token', 'Precious Metal', 'Rare Collectible', 'Bio-Engineered Flora', 'Sentient AI Art'];
+  const categories: CollectibleCategory[] = ['Fine Art', 'Vintage Wine', 'Luxury Watch', 'Digital Asset', 'Real Estate Token', 'Precious Metal', 'Rare Collectible', 'Bio-Engineered Flora', 'Sentient AI Art', 'Exotic Matter'];
   const category = categories[index % categories.length];
   const basePrice = 100000 + (index * 150000);
   const valuationFactor = 1 + (Math.random() * 0.8 - 0.2);
@@ -171,8 +228,8 @@ const generateMockCollectible = (index: number): Collectible => {
     acquisitionDate: acquisitionDate,
     description: `A premier asset within the ${category} class. This item represents a critical node in the global wealth matrix, subject to dynamic quantum risk modeling and high-frequency trading algorithms.`,
     provenance: [
-      { date: '2015-01-01', ownerName: 'Genesis Block', transactionType: 'Acquisition', location: 'Zurich Vault', transactionValue: basePrice * 0.5, documentHash: '0x' + [...Array(64)].map(() => Math.floor(Math.random() * 16).toString(16)).join('') },
-      { date: acquisitionDate, ownerName: 'Quantum Fund Alpha', transactionType: 'Acquisition', location: 'Cayman Digital Vault', transactionValue: basePrice, documentHash: '0x' + [...Array(64)].map(() => Math.floor(Math.random() * 16).toString(16)).join('') },
+      { date: '2015-01-01', ownerName: 'Genesis Block', transactionType: 'Acquisition', location: 'Zurich Vault', transactionValue: basePrice * 0.5, documentHash: '0x' + [...Array(64)].map(() => Math.floor(Math.random() * 16).toString(16)).join(''), authenticationMethod: 'Quantum Signature' },
+      { date: acquisitionDate, ownerName: 'Quantum Fund Alpha', transactionType: 'Acquisition', location: 'Cayman Digital Vault', transactionValue: basePrice, documentHash: '0x' + [...Array(64)].map(() => Math.floor(Math.random() * 16).toString(16)).join(''), authenticationMethod: 'DAO Vote' },
     ],
     fractionalShares: Array.from({ length: Math.floor(Math.random() * 10) + 5 }).map((_, i) => ({
       shareholderId: `SHR-${i + 1}`,
@@ -180,10 +237,11 @@ const generateMockCollectible = (index: number): Collectible => {
       equityValue: Math.round(currentValuation * (Math.random() * 0.06)),
       lastDividendPayout: Math.round(Math.random() * 2000),
       votingPower: Math.random() * 100,
+      isStaked: Math.random() > 0.5,
     })),
     aiValuations: [
-      { modelName: 'Quantum_LSTM', timestamp: new Date().toISOString(), predictedValue: Math.round(currentValuation * 1.15), confidenceScore: 0.92, keyDrivers: ['Global Liquidity', 'Sentiment Drift'], predictionHorizonDays: 90 },
-      { modelName: 'Chrono-Causal_Engine', timestamp: new Date().toISOString(), predictedValue: Math.round(currentValuation * 1.05), confidenceScore: 0.98, keyDrivers: ['Temporal Anomalies', 'Causal Chain Integrity'], predictionHorizonDays: 30 },
+      { modelName: 'Quantum_LSTM', timestamp: new Date().toISOString(), predictedValue: Math.round(currentValuation * 1.15), confidenceScore: 0.92, keyDrivers: ['Global Liquidity', 'Sentiment Drift'], predictionHorizonDays: 90, backtestAccuracy: 0.88, anomalyDetectionFlags: [] },
+      { modelName: 'Chrono-Causal_Engine', timestamp: new Date().toISOString(), predictedValue: Math.round(currentValuation * 1.05), confidenceScore: 0.98, keyDrivers: ['Temporal Anomalies', 'Causal Chain Integrity'], predictionHorizonDays: 30, backtestAccuracy: 0.95, anomalyDetectionFlags: ['High-frequency temporal resonance detected'] },
     ],
     riskProfile: {
       riskLevel: riskLevels[Math.floor(Math.random() * riskLevels.length)],
@@ -192,6 +250,10 @@ const generateMockCollectible = (index: number): Collectible => {
       regulatoryComplianceStatus: index % 3 === 0 ? 'Pending Review' : 'Compliant',
       mitigationStrategies: ['Diversification', 'Hedging via derivatives', 'Physical security upgrade', 'Decentralized Insurance Protocol'],
       blackSwanEventProbability: parseFloat((Math.random() * 0.05).toFixed(4)),
+      counterpartyRisk: Math.floor(Math.random() * 100),
+      smartContractVulnerability: index % 2 === 0 ? 'Low' : 'None',
+      oracleManipulationRisk: Math.floor(Math.random() * 20),
+      climateChangeExposure: Math.floor(Math.random() * 100),
     },
     storageLocation: `Vault Omega-${Math.floor(index / 10)}`,
     insurancePolicyId: `INS-Q-${index}`,
@@ -202,21 +264,45 @@ const generateMockCollectible = (index: number): Collectible => {
       ask: currentValuation * 1.002,
       dayChange: (Math.random() - 0.5) * currentValuation * 0.1,
       dayChangePercent: (Math.random() - 0.5) * 10,
+      weekChangePercent: (Math.random() - 0.5) * 20,
+      monthChangePercent: (Math.random() - 0.5) * 40,
       volume24h: Math.random() * 10000000,
+      marketCap: currentValuation * 1000,
+      volatilityIndex: Math.random() * 50,
+      sharpeRatio: Math.random() * 3 - 0.5,
       priceHistory,
       orderBook: {
         bids: Array.from({ length: 20 }).map(() => [currentValuation * (1 - Math.random() * 0.01), Math.random() * 10]),
         asks: Array.from({ length: 20 }).map(() => [currentValuation * (1 + Math.random() * 0.01), Math.random() * 10]),
       },
+      liquidityDepth: { buySide: Math.random() * 1000000, sellSide: Math.random() * 1000000 },
     },
     governance: index % 4 === 0 ? {
       daoId: `DAO-${category.substring(0, 3).toUpperCase()}-${index}`,
       treasuryValue: Math.random() * 50000000,
+      votingMechanism: 'Token-weighted',
       proposals: [
-        { id: generateId(), title: 'Increase Insurance Coverage', description: '...', status: 'Active', votesFor: 120, votesAgainst: 30, endDate: new Date(Date.now() + 86400000 * 7).toISOString() },
-        { id: generateId(), title: 'Liquidate 5% for R&D', description: '...', status: 'Passed', votesFor: 250, votesAgainst: 10, endDate: new Date(Date.now() - 86400000 * 10).toISOString() },
+        { id: generateId(), title: 'Increase Insurance Coverage', description: '...', status: 'Active', votesFor: 120, votesAgainst: 30, abstainVotes: 15, endDate: new Date(Date.now() + 86400000 * 7).toISOString(), proposer: '0x...dEaD' },
+        { id: generateId(), title: 'Liquidate 5% for R&D', description: '...', status: 'Passed', votesFor: 250, votesAgainst: 10, abstainVotes: 5, endDate: new Date(Date.now() - 86400000 * 10).toISOString(), proposer: '0x...bEeF' },
       ]
     } : undefined,
+    environmentalImpactScore: Math.floor(Math.random() * 100),
+    socialGovernanceScore: Math.floor(Math.random() * 100),
+    custodian: 'Quantum Custody Solutions',
+    linkedAssets: [`asset-${String(Math.floor(Math.random() * 100)).padStart(4, '0')}`],
+    quantumEntanglementId: index % 5 === 0 ? `QEI-${generateId()}` : undefined,
+    regulatoryFlags: Math.random() > 0.9 ? ['Under SEC Review'] : [],
+    creatorRoyalties: index % 3 === 0 ? { creatorId: `CREATOR-${index}`, royaltyPercentage: 2.5, totalEarned: Math.random() * 50000, payoutAddress: '0x...c0fFeE' } : undefined,
+    physicalConditionReport: category !== 'Digital Asset' ? { reportId: `PCR-${index}`, date: new Date().toISOString(), inspector: 'Veritas Inc.', grade: 'Pristine', notes: 'No anomalies detected.', reportHash: '0x' + [...Array(64)].map(() => Math.floor(Math.random() * 16).toString(16)).join('') } : undefined,
+    digitalTwinURI: index % 2 === 0 ? `ipfs://${generateId()}` : undefined,
+    hedgingInstruments: [{ instrument: 'ETH-PERP', coverage: 25 }, { instrument: 'BTC-FUTURES', coverage: 15 }],
+    sentimentAnalysis: {
+      twitterScore: Math.random() * 2 - 1,
+      newsScore: Math.random() * 2 - 1,
+      redditScore: Math.random() * 2 - 1,
+      overallSentiment: ['Positive', 'Neutral', 'Negative'][Math.floor(Math.random() * 3)] as 'Positive' | 'Neutral' | 'Negative',
+      trendingKeywords: ['#bluechip', `#${category.replace(/\s/g, '')}`, '#future'],
+    },
   };
 };
 
@@ -285,6 +371,7 @@ const SidebarNav: React.FC<{ activeView: ViewType, setView: (view: ViewType) => 
     { id: 'ai_labs', label: 'AI Labs', icon: '🤖' },
     { id: 'governance', label: 'DAO Governance', icon: '🏛️' },
     { id: 'risk_matrix', label: 'Risk Matrix', icon: '🛡️' },
+    { id: 'compliance_hub', label: 'Compliance Hub', icon: '📜' },
   ];
 
   return (
@@ -329,7 +416,7 @@ const SidebarNav: React.FC<{ activeView: ViewType, setView: (view: ViewType) => 
         </button>
       ))}
       <div style={{ marginTop: 'auto', color: COLORS.textSecondary, fontSize: '0.8rem', textAlign: 'center' }}>
-        System v3.0 | AI Core: Synced
+        System v3.1 | AI Core: Synced
       </div>
     </nav>
   );
@@ -502,10 +589,11 @@ const AssetDetailView: React.FC<{ collectible: Collectible, onClose: () => void 
         border: 'none',
         borderBottom: activeTab === tabId ? `2px solid ${COLORS.primary}` : '2px solid transparent',
         color: activeTab === tabId ? COLORS.primary : COLORS.textSecondary,
-        padding: '1rem',
+        padding: '0.75rem 1rem',
         cursor: 'pointer',
-        fontSize: '1rem',
+        fontSize: '0.9rem',
         fontWeight: '600',
+        whiteSpace: 'nowrap',
       }}
     >{label}</button>
   );
@@ -520,10 +608,40 @@ const AssetDetailView: React.FC<{ collectible: Collectible, onClose: () => void 
         return <div>AI Analysis for {collectible.name}</div>;
       case 'governance':
         return collectible.governance ? <div>DAO Governance for {collectible.name}</div> : <div>This asset is not DAO-controlled.</div>;
+      case 'market':
+        return <div>Market Deep Dive for {collectible.name}</div>;
+      case 'risk':
+        return <div>Risk Profile for {collectible.name}</div>;
+      case 'ownership':
+        return <div>Fractional Ownership for {collectible.name}</div>;
+      case 'compliance':
+        return <div>Compliance & Legal for {collectible.name}</div>;
+      case 'esg':
+        return <div>ESG Profile for {collectible.name}</div>;
+      case 'state':
+        return <div>Physical/Digital State for {collectible.name}</div>;
+      case 'sentiment':
+        return <div>Sentiment Feed for {collectible.name}</div>;
       default:
         return null;
     }
   };
+  
+  const tabs = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'market', label: 'Market' },
+    { id: 'provenance', label: 'Provenance' },
+    { id: 'ownership', label: 'Ownership' },
+    { id: 'ai_analysis', label: 'AI Analysis' },
+    { id: 'risk', label: 'Risk Profile' },
+    { id: 'esg', label: 'ESG' },
+    { id: 'compliance', label: 'Compliance' },
+    { id: 'state', label: 'State' },
+    { id: 'sentiment', label: 'Sentiment' },
+  ];
+  if (collectible.governance) {
+      tabs.push({ id: 'governance', label: 'Governance' });
+  }
 
   return (
     <div style={{
@@ -533,11 +651,8 @@ const AssetDetailView: React.FC<{ collectible: Collectible, onClose: () => void 
     }}>
       <button onClick={onClose} style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: COLORS.textSecondary }}>&times;</button>
       <h2 style={{ color: COLORS.primary, marginBottom: '1rem' }}>{collectible.name}</h2>
-      <div style={{ borderBottom: `1px solid ${COLORS.border}`, marginBottom: '2rem' }}>
-        <TabButton label="Overview" tabId="overview" />
-        <TabButton label="Provenance" tabId="provenance" />
-        <TabButton label="AI Analysis" tabId="ai_analysis" />
-        {collectible.governance && <TabButton label="Governance" tabId="governance" />}
+      <div style={{ borderBottom: `1px solid ${COLORS.border}`, marginBottom: '2rem', display: 'flex', flexWrap: 'nowrap', overflowX: 'auto' }}>
+        {tabs.map(tab => <TabButton key={tab.id} label={tab.label} tabId={tab.id} />)}
       </div>
       <div>{renderContent()}</div>
     </div>
@@ -564,9 +679,7 @@ const ArtCollectibles: React.FC = () => {
         return <PortfolioView collectibles={collectibles} onSelect={handleSelectCollectible} />;
       case 'trading':
         return <TradingTerminalView collectibles={collectibles} />;
-      // Add other views here
       case 'dashboard':
-      default:
         return <div style={{ padding: '2rem', color: COLORS.textPrimary }}><h1>Dashboard</h1><p>Key performance indicators and market overview will be displayed here.</p></div>;
       case 'ai_labs':
         return <div style={{ padding: '2rem', color: COLORS.textPrimary }}><h1>AI Labs</h1><p>Interface for interacting with predictive models and running simulations.</p></div>;
@@ -574,6 +687,10 @@ const ArtCollectibles: React.FC = () => {
         return <div style={{ padding: '2rem', color: COLORS.textPrimary }}><h1>DAO Governance</h1><p>View and vote on proposals for DAO-controlled assets.</p></div>;
       case 'risk_matrix':
         return <div style={{ padding: '2rem', color: COLORS.textPrimary }}><h1>Risk Matrix</h1><p>A comprehensive, real-time visualization of portfolio-wide risk factors.</p></div>;
+      case 'compliance_hub':
+        return <div style={{ padding: '2rem', color: COLORS.textPrimary }}><h1>Compliance Hub</h1><p>Monitor regulatory status and manage compliance documentation across all assets.</p></div>;
+      default:
+        return <div style={{ padding: '2rem', color: COLORS.textPrimary }}><h1>Dashboard</h1><p>Key performance indicators and market overview will be displayed here.</p></div>;
     }
   };
 
