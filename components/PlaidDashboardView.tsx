@@ -1,10 +1,10 @@
-import React, { useContext, useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useContext, useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { DataContext } from '../context/DataContext';
 import Card from './Card';
 import { View, LinkedAccount } from '../types';
 import {
     Brain, Zap, ShieldCheck, AlertTriangle, TrendingUp, Settings, Loader2, MessageSquareText,
-    Activity, FileText, Bot, GitBranch, DollarSign, BarChart3, Cpu, Database, Network, SlidersHorizontal, Play, Pause, Repeat
+    Activity, FileText, Bot, GitBranch, DollarSign, BarChart3, Cpu, Database, Network, SlidersHorizontal, Play, Pause, Repeat, Sparkles
 } from 'lucide-react';
 
 // --- Advanced Utility Functions (Simulated) ---
@@ -34,7 +34,7 @@ const generateSummary = (score: number, errorCount: number): string => {
 // --- Type Definitions for Sub-Modules ---
 type HFTStrategy = 'Arbitrage' | 'Market Making' | 'Momentum';
 type Trade = { id: string; symbol: string; side: 'BUY' | 'SELL'; price: number; quantity: number; timestamp: number; pnl: number };
-type ActiveViewModule = 'HEALTH_STATUS' | 'HFT_SIMULATOR' | 'RISK_SENTINEL' | 'ANALYTICS_ENGINE' | 'DATA_TOPOLOGY';
+type ActiveViewModule = 'HEALTH_STATUS' | 'HFT_SIMULATOR' | 'RISK_SENTINEL' | 'GEMINI_INSIGHTS' | 'ANALYTICS_ENGINE' | 'DATA_TOPOLOGY';
 
 // --- Sub-Components (Self-Contained Apps) ---
 
@@ -187,6 +187,89 @@ const RiskSentinelView: React.FC = () => {
     );
 };
 
+const GeminiInsightsView: React.FC = () => {
+    const { linkedAccounts } = useContext(DataContext)!;
+    const [query, setQuery] = useState('');
+    const [isThinking, setIsThinking] = useState(false);
+    const [insight, setInsight] = useState<string | null>(null);
+
+    const handleQuerySubmit = useCallback(() => {
+        if (!query.trim()) return;
+        setIsThinking(true);
+        setInsight(null);
+        const thinkingTime = 1500 + Math.random() * 2000;
+        setTimeout(() => {
+            let generatedInsight = `Based on the query "${query}" and analysis of ${linkedAccounts.length} data sources, a multi-modal projection suggests a 15% increase in discretionary spending potential for the next fiscal quarter. Key indicators include reduced debt servicing costs and a positive shift in investment account momentum.`;
+            if (query.toLowerCase().includes('risk')) {
+                generatedInsight = `Risk analysis indicates a potential concentration risk in the technology sector, representing 68% of the total investment portfolio. Diversification into consumer staples or healthcare is recommended to mitigate volatility. The system has flagged two transactions from a high-risk jurisdiction for further review.`;
+            } else if (query.toLowerCase().includes('save')) {
+                generatedInsight = `To optimize savings, the model suggests consolidating the balances from accounts ****${linkedAccounts[0]?.mask || '1234'} and ****${linkedAccounts[1]?.mask || '5678'} into a high-yield savings vehicle. This action could potentially increase annual returns by approximately $${(Math.random() * 500 + 200).toFixed(2)}.`;
+            }
+            setInsight(generatedInsight);
+            setIsThinking(false);
+        }, thinkingTime);
+    }, [query, linkedAccounts]);
+
+    const proactiveInsights = useMemo(() => [
+        { title: "Cash Flow Optimization", text: "Unusually high balance in a low-yield checking account. Consider moving funds to a higher-yield instrument.", severity: "low" },
+        { title: "Subscription Anomaly", text: "A duplicate subscription charge for 'StreamFlix' was detected across two different cards.", severity: "medium" },
+        { title: "Investment Opportunity", text: "Market volatility in the energy sector presents a potential buying opportunity aligned with your stated risk profile.", severity: "low" },
+        { title: "Credit Utilization Alert", text: `Credit card ending in ****${linkedAccounts[2]?.mask || '9012'} has a utilization rate of 85%, which may impact credit score.`, severity: "high" },
+    ], [linkedAccounts]);
+
+    return (
+        <Card title="Gemini Advanced Insights Engine" className="bg-gray-800/90 border-purple-600/50">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                {/* Left Panel: Proactive Insights */}
+                <div className="lg:col-span-2 space-y-4">
+                    <Card title="Proactive Intelligence Feed" className="bg-gray-900/50">
+                        <div className="h-[400px] overflow-y-auto pr-2 space-y-3">
+                            {proactiveInsights.map((item, index) => (
+                                <div key={index} className={`p-3 rounded-lg border-l-4 ${
+                                    item.severity === 'high' ? 'border-red-500 bg-red-500/10' :
+                                    item.severity === 'medium' ? 'border-yellow-500 bg-yellow-500/10' :
+                                    'border-cyan-500 bg-cyan-500/10'
+                                }`}>
+                                    <p className="font-bold text-white">{item.title}</p>
+                                    <p className="text-sm text-gray-300">{item.text}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </Card>
+                </div>
+
+                {/* Right Panel: Interactive Query */}
+                <div className="lg:col-span-3">
+                    <Card title="Natural Language Data Interrogation" className="bg-gray-900/50">
+                        <p className="text-gray-400 mb-4 text-sm">Engage with your complete financial dataset using natural language. The Gemini model will synthesize information across all connected accounts to provide a holistic response.</p>
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-300">Your Query:</label>
+                            <textarea
+                                value={query}
+                                onChange={e => setQuery(e.target.value)}
+                                placeholder="e.g., 'Analyze my spending for last month and identify risks' or 'Where can I save more money?'"
+                                className="w-full p-3 h-24 bg-gray-700 rounded-md border border-gray-600 text-white resize-none focus:ring-purple-500 focus:border-purple-500"
+                            />
+                        </div>
+                        <button onClick={handleQuerySubmit} disabled={isThinking || !query.trim()} className="mt-4 w-full flex items-center justify-center p-3 rounded-lg text-white font-bold transition bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600">
+                            {isThinking ? <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Thinking...</> : <><Sparkles className="w-5 h-5 mr-2" /> Generate Insight</>}
+                        </button>
+
+                        <div className="mt-6">
+                            <h3 className="text-lg font-semibold text-white mb-2">Generated Insight:</h3>
+                            <div className="p-4 min-h-[150px] bg-gray-950 rounded-lg border border-gray-700">
+                                {isThinking && <div className="flex items-center justify-center h-full"><Loader2 className="w-8 h-8 text-purple-400 animate-spin" /></div>}
+                                {insight && <p className="text-gray-200 whitespace-pre-wrap">{insight}</p>}
+                                {!isThinking && !insight && <p className="text-gray-500 text-center pt-10">Your generated insight will appear here.</p>}
+                            </div>
+                        </div>
+                    </Card>
+                </div>
+            </div>
+        </Card>
+    );
+};
+
 // --- Main Component ---
 
 const PlaidDashboardView: React.FC = () => {
@@ -203,6 +286,7 @@ const PlaidDashboardView: React.FC = () => {
         switch (activeModule) {
             case 'HFT_SIMULATOR': return <HFTStrategyView />;
             case 'RISK_SENTINEL': return <RiskSentinelView />;
+            case 'GEMINI_INSIGHTS': return <GeminiInsightsView />;
             // Add other modules here when built
             // case 'ANALYTICS_ENGINE': return <AnalyticsForecastView />;
             // case 'DATA_TOPOLOGY': return <DataTopologyView />;
@@ -253,6 +337,7 @@ const PlaidDashboardView: React.FC = () => {
                     <ModuleNavItem icon={Activity} label="Health & Status" view="HEALTH_STATUS" activeModule={activeModule} setActiveModule={setActiveModule} />
                     <ModuleNavItem icon={Cpu} label="HFT Simulator" view="HFT_SIMULATOR" activeModule={activeModule} setActiveModule={setActiveModule} />
                     <ModuleNavItem icon={ShieldCheck} label="Risk Sentinel" view="RISK_SENTINEL" activeModule={activeModule} setActiveModule={setActiveModule} />
+                    <ModuleNavItem icon={Sparkles} label="Gemini Insights" view="GEMINI_INSIGHTS" activeModule={activeModule} setActiveModule={setActiveModule} />
                     <ModuleNavItem icon={BarChart3} label="Analytics Engine" view="ANALYTICS_ENGINE" activeModule={activeModule} setActiveModule={setActiveModule} disabled />
                     <ModuleNavItem icon={GitBranch} label="Data Topology" view="DATA_TOPOLOGY" activeModule={activeModule} setActiveModule={setActiveModule} disabled />
                 </ul>
@@ -296,25 +381,67 @@ const HealthStatusView: React.FC = () => {
     const [chatOpen, setChatOpen] = useState(false);
     const [query, setQuery] = useState("");
     const [response, setResponse] = useState("Hello. I am the Dashboard Assistant. How can I help?");
+    const streamIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
     const healthScore = useMemo(() => calculateHealthScore(linkedAccounts), [linkedAccounts]);
     const itemsInError = useMemo(() => linkedAccounts.filter(acc => Math.random() > 0.95).length, [linkedAccounts]);
     const successfulSyncs = useMemo(() => linkedAccounts.length * 25 + Math.floor(Math.random() * 100), [linkedAccounts]);
     const summary = useMemo(() => generateSummary(healthScore, itemsInError), [healthScore, itemsInError]);
 
+    useEffect(() => {
+        // Cleanup interval on component unmount
+        return () => {
+            if (streamIntervalRef.current) {
+                clearInterval(streamIntervalRef.current);
+            }
+        };
+    }, []);
+
     const handleQuery = useCallback(() => {
         if (!query.trim()) return;
-        setResponse(`Processing query: "${query}"...`);
-        setQuery("");
-        setTimeout(() => {
-            const lowerQuery = query.toLowerCase();
-            let res = "I am analyzing the system telemetry. Please provide a more specific query for detailed analysis.";
-            if (lowerQuery.includes("error")) res = `There are ${itemsInError} items flagged with potential errors. Recommend running diagnostics on accounts older than 90 days.`;
-            else if (lowerQuery.includes("health")) res = `The current aggregate Health Score is ${healthScore.toFixed(2)}%. This indicates a high degree of operational stability.`;
-            else if (lowerQuery.includes("sync")) res = `Total successful data synchronizations in the last 24-hour cycle are within 99.7% of expected parameters.`;
-            else if (lowerQuery.includes("user")) res = `User profile for ${userProfile?.name || 'N/A'} is associated with ${linkedAccounts.length} active data source connections.`;
-            setResponse(res);
-        }, 1500);
+
+        // Clear any existing stream
+        if (streamIntervalRef.current) {
+            clearInterval(streamIntervalRef.current);
+        }
+        
+        // System instruction influences the response tone and content
+        const systemInstruction = "You are a helpful, slightly formal, AI Dashboard Assistant. You provide concise and data-driven answers.";
+
+        let fullResponse = "";
+        const lowerQuery = query.toLowerCase();
+
+        if (lowerQuery.includes("error")) {
+            fullResponse = `Analyzing error logs... There are currently ${itemsInError} items flagged with potential errors. It is recommended to run diagnostics on accounts that have not been re-authenticated in the last 90 days for optimal performance.`;
+        } else if (lowerQuery.includes("health")) {
+            fullResponse = `The current aggregate System Health Score is ${healthScore.toFixed(2)}%. This indicates a high degree of operational stability and data integrity across all connected endpoints.`;
+        } else if (lowerQuery.includes("sync")) {
+            fullResponse = `Reviewing synchronization telemetry... Total successful data synchronizations in the last 24-hour cycle are within 99.7% of expected parameters. Average data latency is currently 215ms.`;
+        } else if (lowerQuery.includes("user")) {
+            fullResponse = `Accessing user profile... The profile for ${userProfile?.name || 'N/A'} is associated with ${linkedAccounts.length} active data source connections. All permissions are correctly configured.`;
+        } else {
+            fullResponse = "I have analyzed the system telemetry. To provide a more detailed analysis, please specify if you're interested in connection health, error rates, or synchronization performance.";
+        }
+
+        setResponse("..."); // Indicate thinking
+        setQuery(""); // Clear input
+
+        setTimeout(() => { // Simulate initial network latency
+            const words = fullResponse.split(' ');
+            let currentWordIndex = 0;
+            streamIntervalRef.current = setInterval(() => {
+                if (currentWordIndex < words.length) {
+                    setResponse(words.slice(0, currentWordIndex + 1).join(' '));
+                    currentWordIndex++;
+                } else {
+                    if (streamIntervalRef.current) {
+                        clearInterval(streamIntervalRef.current);
+                        streamIntervalRef.current = null;
+                    }
+                }
+            }, 50); // Stream one word every 50ms
+        }, 300);
+
     }, [query, itemsInError, healthScore, linkedAccounts.length, userProfile]);
 
     return (
