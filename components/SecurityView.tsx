@@ -49,8 +49,32 @@ interface SecurityIncident {
     summary: string;
 }
 
+// --- GEIN (Global Enterprise Intelligence Network) Types ---
+interface GEINStreamChunk {
+    id: string;
+    timestamp: string;
+    sourceNode: string;
+    dataType: 'TRANSACTION' | 'LOG' | 'THREAT_SIG' | 'USER_BEHAVIOR' | 'NETWORK_PACKET';
+    payload: string;
+    geinScore: number; // 0-1 confidence score of relevance
+}
+
+interface GEINConsoleMessage {
+    id: string;
+    role: 'user' | 'gein' | 'system';
+    text: string;
+    isStreaming?: boolean;
+}
+
+interface CognitiveCoreStatus {
+    name: string;
+    status: 'NOMINAL' | 'DEGRADED' | 'OFFLINE' | 'THINKING';
+    load: number; // Percentage
+    primaryTask: string;
+}
+
 // --- Constants for Billion Dollar Features ---
-const AI_INSIGHT_ENGINE_VERSION = "Heimdall Protocol v2.1.0-Omega";
+const AI_INSIGHT_ENGINE_VERSION = "GEIN Cognitive Engine v3.0-Hydra";
 const MAX_AUDIT_LOG_DISPLAY = 10;
 const GLOBAL_LOCKDOWN_STATE = false; // Simulated global state
 
@@ -209,8 +233,16 @@ const SecurityView: React.FC = () => {
     const [hftRules, setHftRules] = useState<HFTAlgorithmRule[]>([]);
     const [quantumStatuses, setQuantumStatuses] = useState<QuantumEncryptionStatus[]>([]);
     const [incidents, setIncidents] = useState<SecurityIncident[]>([]);
-    const [activeTab, setActiveTab] = useState<'overview' | 'policies' | 'keys' | 'ai_analysis' | 'hft' | 'quantum' | 'incidents'>('overview');
+    const [activeTab, setActiveTab] = useState<'overview' | 'policies' | 'keys' | 'ai_analysis' | 'hft' | 'quantum' | 'incidents' | 'gein_command'>('overview');
     const [securityScore, setSecurityScore] = useState<number>(75);
+
+    // --- GEIN State ---
+    const [geinConsoleHistory, setGeinConsoleHistory] = useState<GEINConsoleMessage[]>([]);
+    const [geinInputStream, setGeinInputStream] = useState<GEINStreamChunk[]>([]);
+    const [geinSystemInstruction, setGeinSystemInstruction] = useState<string>("You are GEIN, a global enterprise intelligence network. Your purpose is to provide unparalleled, real-time security analysis with a focus on predictive threat mitigation. Be concise, authoritative, and data-driven.");
+    const [geinThinkingBudget, setGeinThinkingBudget] = useState<number>(5000); // Default budget
+    const [cognitiveCores, setCognitiveCores] = useState<CognitiveCoreStatus[]>([]);
+    const [geinConsoleInput, setGeinConsoleInput] = useState<string>("");
 
     // --- Mock Data Initialization & AI Simulation ---
     useEffect(() => {
@@ -252,10 +284,37 @@ const SecurityView: React.FC = () => {
             { id: 'inc_2', title: 'DDoS Attack on Public API Gateway', severity: 'High', status: 'Contained', reportedBy: 'SYSTEM_MONITOR', timestamp: pastDate(1), assignedTo: 'netops_team', summary: 'Volumetric attack mitigated by cloud provider. Monitoring for residual effects.' },
         ]);
 
+        // GEIN Initialization
+        setGeinConsoleHistory([{ id: 'init', role: 'system', text: 'GEIN Cognitive Engine v3.0-Hydra online. Awaiting operator command.' }]);
+        setCognitiveCores([
+            { name: 'Predictive Analytics', status: 'NOMINAL', load: 78, primaryTask: 'Market Volatility Forecasting' },
+            { name: 'Threat Correlation', status: 'NOMINAL', load: 65, primaryTask: 'Cross-referencing Dark Web Intel' },
+            { name: 'Quantum Heuristics', status: 'NOMINAL', load: 42, primaryTask: 'Simulating PQC Algorithm Failure Modes' },
+            { name: 'Behavioral Biometrics', status: 'DEGRADED', load: 95, primaryTask: 'Re-calibrating User Keystroke Dynamics' },
+        ]);
+
         if (securityMetrics && securityMetrics.length > 0) {
             const scoreMetric = securityMetrics.find(m => m.metricName === 'OverallSecurityScore');
             if (scoreMetric) setSecurityScore(Math.round(parseFloat(scoreMetric.currentValue) * 100));
         }
+
+        // Simulate GEIN data stream
+        const streamInterval = setInterval(() => {
+            const dataTypes: GEINStreamChunk['dataType'][] = ['TRANSACTION', 'LOG', 'THREAT_SIG', 'USER_BEHAVIOR', 'NETWORK_PACKET'];
+            const sources = ['LD4', 'AWS-US-EAST-1', 'HK-EXCHANGE', 'DARK-WEB-MONITOR', 'INTERNAL-AUDIT'];
+            const newChunk: GEINStreamChunk = {
+                id: `strm_${Date.now()}`,
+                timestamp: new Date().toISOString(),
+                sourceNode: sources[Math.floor(Math.random() * sources.length)],
+                dataType: dataTypes[Math.floor(Math.random() * dataTypes.length)],
+                payload: `0x${[...Array(16)].map(() => Math.floor(Math.random() * 16).toString(16)).join('')}`,
+                geinScore: Math.random(),
+            };
+            setGeinInputStream(prev => [newChunk, ...prev.slice(0, 99)]);
+        }, 1500);
+
+        return () => clearInterval(streamInterval);
+
     }, [securityMetrics]);
 
     // --- Handlers ---
@@ -289,6 +348,42 @@ const SecurityView: React.FC = () => {
             showNotification("GLOBAL LOCKDOWN PROTOCOL INITIATED. System entering restricted state.", 'critical');
             // In a real app, this would trigger a series of critical API calls.
         }
+    };
+
+    const handleGeinQuery = async () => {
+        if (!geinConsoleInput.trim()) return;
+
+        const userMessage: GEINConsoleMessage = { id: `user_${Date.now()}`, role: 'user', text: geinConsoleInput };
+        setGeinConsoleHistory(prev => [...prev, userMessage]);
+        setGeinConsoleInput("");
+
+        // Simulate GEIN "thinking" and streaming response
+        const geinResponseId = `gein_${Date.now()}`;
+        const thinkingMessage: GEINConsoleMessage = { id: geinResponseId, role: 'gein', text: '', isStreaming: true };
+        setGeinConsoleHistory(prev => [...prev, thinkingMessage]);
+
+        const responseChunks = [
+            "Analyzing query against ",
+            `${geinInputStream.length} real-time data points... `,
+            "Correlating with active threat vectors... ",
+            "CONFIRMED: The anomalous activity on dvc_2 correlates with a new zero-day exploit signature (CVE-2025-9999) detected by the Dark Web Monitor node. ",
+            "RECOMMENDATION: Isolate dvc_2 immediately. ",
+            "Execute containment protocol 'Chimera'. ",
+            "I have already drafted the execution plan. Awaiting your authorization."
+        ];
+
+        let currentText = "";
+        for (const chunk of responseChunks) {
+            await new Promise(resolve => setTimeout(resolve, Math.random() * 200 + 50));
+            currentText += chunk;
+            setGeinConsoleHistory(prev => prev.map(msg => 
+                msg.id === geinResponseId ? { ...msg, text: currentText } : msg
+            ));
+        }
+
+        setGeinConsoleHistory(prev => prev.map(msg => 
+            msg.id === geinResponseId ? { ...msg, isStreaming: false } : msg
+        ));
     };
 
     // --- Render Helpers ---
@@ -578,6 +673,72 @@ const SecurityView: React.FC = () => {
         </div>
     ), [incidents]);
 
+    const renderGeinCommandView = useMemo(() => (
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div className="xl:col-span-2 space-y-6">
+                <Card title="GEIN Command Console">
+                    <div className="h-[600px] flex flex-col">
+                        <div className="flex-grow p-4 bg-gray-900/70 rounded-t-lg overflow-y-auto custom-scrollbar space-y-4">
+                            {geinConsoleHistory.map(msg => (
+                                <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                    <div className={`max-w-xl p-3 rounded-lg ${msg.role === 'user' ? 'bg-blue-800' : 'bg-gray-700'}`}>
+                                        <p className="text-white whitespace-pre-wrap">{msg.text}{msg.isStreaming && <span className="inline-block w-2 h-4 bg-cyan-400 animate-pulse ml-1"></span>}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="flex p-2 bg-gray-800 rounded-b-lg border-t border-gray-700">
+                            <input type="text" value={geinConsoleInput} onChange={(e) => setGeinConsoleInput(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleGeinQuery()} placeholder="Query GEIN... (e.g., 'Summarize anomalous activity on dvc_2')" className="flex-grow bg-transparent text-white placeholder-gray-500 focus:outline-none px-3" />
+                            <button onClick={handleGeinQuery} className="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-md transition-colors">Send</button>
+                        </div>
+                    </div>
+                </Card>
+                <Card title="GEIN Configuration">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-1">System Instruction</label>
+                            <textarea value={geinSystemInstruction} onChange={(e) => setGeinSystemInstruction(e.target.value)} rows={5} className="w-full p-2 bg-gray-900 rounded-md text-sm text-gray-300 border border-gray-700 focus:ring-cyan-500 focus:border-cyan-500"></textarea>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-1">Thinking Budget: {geinThinkingBudget === 0 ? 'Disabled' : `${geinThinkingBudget} tokens`}</label>
+                            <input type="range" min="0" max="10000" step="500" value={geinThinkingBudget} onChange={(e) => setGeinThinkingBudget(Number(e.target.value))} className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" />
+                            <p className="text-xs text-gray-500 mt-1">Controls enhanced quality processing. Higher values may increase latency and token usage. 0 disables thinking.</p>
+                        </div>
+                    </div>
+                </Card>
+            </div>
+            <div className="space-y-6">
+                <Card title="Cognitive Core Status">
+                    <div className="space-y-3">
+                        {cognitiveCores.map(core => (
+                            <div key={core.name} className="p-3 bg-gray-800/50 rounded-lg">
+                                <div className="flex justify-between items-center">
+                                    <p className="font-bold text-white">{core.name}</p>
+                                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${core.status === 'NOMINAL' ? 'bg-green-600/30 text-green-300' : 'bg-yellow-600/30 text-yellow-300'}`}>{core.status}</span>
+                                </div>
+                                <p className="text-xs text-gray-400 mt-1 truncate">Task: {core.primaryTask}</p>
+                                <div className="w-full bg-gray-700 rounded-full h-1.5 mt-2"><div className="bg-cyan-500 h-1.5 rounded-full" style={{ width: `${core.load}%` }}></div></div>
+                            </div>
+                        ))}
+                    </div>
+                </Card>
+                <Card title="Real-Time Data Ingestion Stream">
+                    <div className="h-[400px] overflow-y-auto custom-scrollbar space-y-2 font-mono text-xs">
+                        {geinInputStream.map(chunk => (
+                            <div key={chunk.id} className="flex gap-2 items-center text-gray-400">
+                                <span className="text-gray-600">{new Date(chunk.timestamp).toLocaleTimeString()}</span>
+                                <span className="text-purple-400 w-28 truncate">{chunk.sourceNode}</span>
+                                <span className="text-cyan-400 w-24">{chunk.dataType}</span>
+                                <span className="flex-grow truncate">{chunk.payload}</span>
+                                <span style={{ color: `rgba(255, 255, 255, ${chunk.geinScore})` }}>{chunk.geinScore.toFixed(2)}</span>
+                            </div>
+                        ))}
+                    </div>
+                </Card>
+            </div>
+        </div>
+    ), [geinConsoleHistory, geinConsoleInput, geinSystemInstruction, geinThinkingBudget, cognitiveCores, geinInputStream, handleGeinQuery]);
+
     // --- Tab Content Rendering ---
     const renderContent = () => {
         switch (activeTab) {
@@ -588,12 +749,13 @@ const SecurityView: React.FC = () => {
             case 'hft': return renderHFTView;
             case 'quantum': return renderQuantumView;
             case 'incidents': return renderIncidentResponseView;
+            case 'gein_command': return renderGeinCommandView;
             default: return null;
         }
     };
 
     const tabs: { id: typeof activeTab, label: string }[] = [
-        { id: 'overview', label: 'Overview & Access' }, { id: 'policies', label: 'Governance & Rules' }, { id: 'keys', label: 'API & Contacts' }, { id: 'ai_analysis', label: 'AI Threat Analysis' }, { id: 'hft', label: 'HFT Security' }, { id: 'quantum', label: 'Future Tech' }, { id: 'incidents', label: 'Incident Response' },
+        { id: 'overview', label: 'Overview & Access' }, { id: 'policies', label: 'Governance & Rules' }, { id: 'keys', label: 'API & Contacts' }, { id: 'ai_analysis', label: 'AI Threat Analysis' }, { id: 'hft', label: 'HFT Security' }, { id: 'quantum', label: 'Future Tech' }, { id: 'incidents', label: 'Incident Response' }, { id: 'gein_command', label: 'GEIN Command' },
     ];
 
     return (
