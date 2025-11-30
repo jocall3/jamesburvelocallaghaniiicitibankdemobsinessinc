@@ -1,4 +1,3 @@
-
 import React, { createContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { GoogleGenAI, Type } from "@google/genai";
 import type { 
@@ -11,48 +10,83 @@ import type {
     LedgerAccount, UserPreferences, RecurringContribution, Contribution, LinkedGoal, 
     EIP6963ProviderDetail, MarqetaCardProduct, Account, SecurityScoreMetric,
     AuditLogEntry, ThreatAlert, DataSharingPolicy, APIKey, TrustedContact, 
-    SecurityAwarenessModule, TransactionRule, UserProfile
+    SecurityAwarenessModule, TransactionRule, UserProfile, HFTBot, MarketData, Trade,
+    SystemAlert
 } from '../types';
 import { View, WeaverStage } from '../types';
 
 // --- INITIAL MOCK DATA GENERATION ---
 
+const generateSimpleUUID = (): string => {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
+};
+
 const INITIAL_TRANSACTIONS: Transaction[] = [
-    { id: 't1', type: 'expense', category: 'Dining', description: 'Omakase Dinner', amount: 450.00, date: new Date().toISOString(), carbonFootprint: 12 },
-    { id: 't2', type: 'expense', category: 'Travel', description: 'Flight to Tokyo', amount: 2400.00, date: new Date(Date.now() - 86400000).toISOString(), carbonFootprint: 800 },
-    { id: 't3', type: 'income', category: 'income', description: 'Executive Compensation', amount: 15000.00, date: new Date(Date.now() - 172800000).toISOString() },
+    { id: 't1', type: 'expense', category: 'Dining', description: 'Omakase Dinner at Sukiyabashi Jiro', amount: 1250.00, date: new Date().toISOString(), carbonFootprint: 35, status: 'cleared' },
+    { id: 't2', type: 'expense', category: 'Travel', description: 'First Class, Emirates (DXB-JFK)', amount: 14800.00, date: new Date(Date.now() - 86400000 * 2).toISOString(), carbonFootprint: 2500, status: 'cleared' },
+    { id: 't3', type: 'income', category: 'income', description: 'Project Sovereign: Milestone 1', amount: 75000.00, date: new Date(Date.now() - 172800000 * 3).toISOString(), status: 'cleared' },
+    { id: 't4', type: 'expense', category: 'Services', description: 'Quantum Computing Cloud Subscription', amount: 5000.00, date: new Date(Date.now() - 86400000 * 5).toISOString(), carbonFootprint: 150, status: 'pending' },
+    { id: 't5', type: 'investment', category: 'investment', description: 'Seed Round: "ChronoLeap Dynamics"', amount: 250000.00, date: new Date(Date.now() - 86400000 * 10).toISOString(), status: 'cleared' },
 ];
 
 const INITIAL_ASSETS: Asset[] = [
-    { name: 'Global Tech ETF', value: 45000, color: '#0088FE', assetClass: 'Stocks', riskLevel: 'Medium', id: 'a1' },
-    { name: 'Bitcoin Cold Storage', value: 120000, color: '#00C49F', assetClass: 'Crypto', riskLevel: 'High', id: 'a2' },
-    { name: 'Angel Portfolio', value: 75000, color: '#FFBB28', assetClass: 'Venture', riskLevel: 'High', id: 'a3' },
-    { name: 'Cash Reserves', value: 25000, color: '#FF8042', assetClass: 'Cash', riskLevel: 'Low', id: 'a4' },
+    { id: 'a1', name: 'Global Tech ETF (VGT)', value: 125000, color: '#0088FE', assetClass: 'Stocks', riskLevel: 'Medium' },
+    { id: 'a2', name: 'Bitcoin Cold Storage', value: 320000, color: '#00C49F', assetClass: 'Crypto', riskLevel: 'High' },
+    { id: 'a3', name: 'Angel Portfolio (5 startups)', value: 750000, color: '#FFBB28', assetClass: 'Venture', riskLevel: 'Very High' },
+    { id: 'a4', name: 'Cash & Equivalents', value: 150000, color: '#FF8042', assetClass: 'Cash', riskLevel: 'Low' },
+    { id: 'a5', name: 'Real Estate: Geneva', value: 2500000, color: '#AF19FF', assetClass: 'Real Estate', riskLevel: 'Low' },
 ];
 
 const INITIAL_FINANCIAL_GOALS: FinancialGoal[] = [
     { 
         id: 'g1', 
         name: 'Private Island Acquisition', 
-        targetAmount: 5000000, 
-        currentAmount: 1250000, 
+        targetAmount: 15000000, 
+        currentAmount: 3250000, 
         targetDate: '2030-01-01', 
         iconName: 'island', 
         startDate: '2020-01-01',
         status: 'on_track',
-        contributions: [],
-        riskProfile: 'aggressive'
+        riskProfile: 'aggressive',
+        contributions: [
+            { id: 'c1', amount: 250000, date: '2022-01-15', type: 'lump_sum' },
+            { id: 'c2', amount: 15000, date: '2022-02-01', type: 'recurring' }
+        ],
+        recurringContributions: [],
+        linkedGoals: [],
+        plan: {
+            summary: "Aggressive growth portfolio targeting 12% annual returns, supplemented by quarterly lump-sum contributions from vested equity.",
+            actionableSteps: [
+                { step: "Allocate 60% of investment capital to high-growth tech and biotech stocks.", completed: true },
+                { step: "Establish automated monthly investment of $25,000.", completed: true },
+                { step: "Rebalance portfolio semi-annually to maintain risk profile.", completed: false },
+            ]
+        }
     }
+];
+
+const INITIAL_CORPORATE_CARDS: CorporateCard[] = [
+    { id: 'cc1', cardholderName: 'Project Lead', last4: '9876', expirationDate: '12/28', issuer: 'Sovereign Bank', status: 'Active', frozen: false, controls: { spendingLimit: 100000, allowedCategories: ['Travel', 'Software', 'R&D'] } },
+    { id: 'cc2', cardholderName: 'R&D Team', last4: '5432', expirationDate: '11/27', issuer: 'Sovereign Bank', status: 'Active', frozen: true, controls: { spendingLimit: 50000, allowedCategories: ['Software', 'Hardware'] } }
+];
+
+const INITIAL_HFT_BOTS: HFTBot[] = [
+    { id: 'hft1', name: 'Arbitrage Alpha', status: 'active', strategy: 'Cross-Exchange Arbitrage', uptime: '99.98%', pnl: 125034.50, tradesPerMinute: 850 },
+    { id: 'hft2', name: 'Momentum Maverick', status: 'inactive', strategy: 'Trend Following', uptime: '99.95%', pnl: -15234.20, tradesPerMinute: 300 },
 ];
 
 // --- INTERFACES ---
 
 interface IDataContext {
-  // Core Data
+  // Core Data & State
+  activeView: View;
+  userProfile: UserProfile;
   transactions: Transaction[];
   assets: Asset[];
-  impactInvestments: Asset[];
-  budgets: BudgetCategory[];
+  financialGoals: FinancialGoal[];
   gamification: GamificationState;
   impactData: { treesPlanted: number; spendingForNextTree: number; progressToNextTree: number; };
   customBackgroundUrl: string | null;
@@ -61,9 +95,7 @@ interface IDataContext {
   subscriptions: Subscription[];
   creditScore: CreditScore;
   upcomingBills: UpcomingBill[];
-  savingsGoals: SavingsGoal[];
   marketMovers: MarketMover[];
-  financialGoals: FinancialGoal[];
   cryptoAssets: CryptoAsset[];
   paymentOperations: PaymentOperation[];
   walletInfo: any | null;
@@ -71,160 +103,184 @@ interface IDataContext {
   detectedProviders: EIP6963ProviderDetail[];
   aiInsights: AIInsight[];
   isInsightsLoading: boolean;
-  corporateCards: CorporateCard[];
-  corporateTransactions: CorporateTransaction[];
-  rewardPoints: RewardPoints;
   notifications: Notification[];
   isImportingData: boolean;
   nftAssets: NFTAsset[];
   rewardItems: RewardItem[];
   apiStatus: APIStatus[];
-  creditFactors: CreditFactor[];
-  counterparties: Counterparty[];
-  paymentOrders: PaymentOrder[];
-  invoices: Invoice[];
-  complianceCases: ComplianceCase[];
   userPreferences: UserPreferences;
-  ledgerAccounts: LedgerAccount[];
-  isLedgerAccountsLoading: boolean;
-  ledgerAccountsError: string | null;
-  activeView: View;
-  userProfile: UserProfile;
+  systemAlert: SystemAlert | null;
 
-  // Security & Audit
-  securityMetrics: SecurityScoreMetric[];
-  auditLogs: AuditLogEntry[];
-  threatAlerts: ThreatAlert[];
-  dataSharingPolicies: DataSharingPolicy[];
-  apiKeys: APIKey[];
-  trustedContacts: TrustedContact[];
-  securityAwarenessModules: SecurityAwarenessModule[];
-  transactionRules: TransactionRule[];
-  showSystemAlert: (message: string, type: 'info' | 'warning' | 'error' | 'success') => void;
+  // Setters & Actions
+  setActiveView: (view: View) => void;
+  addTransaction: (tx: Omit<Transaction, 'id'>) => void;
+  setTransactions: React.Dispatch<React.SetStateAction<Transaction[]>>;
+  setCustomBackgroundUrl: (url: string) => void;
+  setActiveIllusion: (illusion: IllusionType) => void;
+  unlinkAccount: (id: string) => void;
+  handlePlaidSuccess: (publicToken: string, metadata: any) => void;
+  markNotificationRead: (id: string | number) => void;
+  showSystemAlert: (message: string, type: 'info' | 'warning' | 'error' | 'success', duration?: number) => void;
 
-  // API Keys
+  // API Keys Management
   geminiApiKey: string | null;
   modernTreasuryApiKey: string | null;
   modernTreasuryOrganizationId: string | null;
   plaidApiKey: string | null;
   stripeApiKey: string | null;
   marqetaApiKey: string | null;
-  marqetaApiToken: string | null; // Basic Auth User
-  marqetaApiSecret: string | null; // Basic Auth Pass
-
-  // Marqeta Specific
-  marqetaCardProducts: MarqetaCardProduct[];
-  isMarqetaLoading: boolean;
-  fetchMarqetaProducts: () => Promise<void>;
-  setMarqetaCredentials: (user: string, pass: string) => void;
-
-  // Setters & Actions
-  setActiveView: (view: View) => void;
+  marqetaApiToken: string | null;
+  marqetaApiSecret: string | null;
   setGeminiApiKey: (key: string) => void;
   setModernTreasuryApiKey: (key: string) => void;
   setModernTreasuryOrganizationId: (id: string) => void;
   setPlaidApiKey: (key: string) => void;
   setStripeApiKey: (key: string) => void;
   setMarqetaApiKey: (key: string) => void;
-  
-  addBudget: (budget: Omit<BudgetCategory, 'id' | 'spent' | 'color'>) => void;
-  updateBudget: (id: string, updates: Partial<BudgetCategory>) => void;
-  setCustomBackgroundUrl: (url: string) => void;
-  setActiveIllusion: (illusion: IllusionType) => void;
-  addTransaction: (tx: Transaction) => void;
-  setTransactions: React.Dispatch<React.SetStateAction<Transaction[]>>;
-  unlinkAccount: (id: string) => void;
-  handlePlaidSuccess: (publicToken: string, metadata: any) => void;
-  
-  // Weaver
+
+  // Marqeta (Card Issuing)
+  marqetaCardProducts: MarqetaCardProduct[];
+  isMarqetaLoading: boolean;
+  fetchMarqetaProducts: () => Promise<void>;
+  setMarqetaCredentials: (user: string, pass: string) => void;
+  issueCard: (cardProductId: string, userId: string) => Promise<void>;
+
+  // Quantum Weaver (AI Venture Capital)
   weaverState: QuantumWeaverState;
   pitchBusinessPlan: (plan: string) => Promise<void>;
   simulateTestPass: () => Promise<void>;
 
-  // Goals
+  // Financial Goals
   addFinancialGoal: (goalData: Omit<FinancialGoal, 'id' | 'plan' | 'currentAmount' | 'contributions' | 'recurringContributions' | 'linkedGoals' | 'status'>) => void;
-  contributeToGoal: (goalId: string, amount: number) => void;
+  updateFinancialGoal: (goalId: string, updates: Partial<FinancialGoal>) => void;
+  contributeToGoal: (goalId: string, amount: number, type: Contribution['type']) => void;
   generateGoalPlan: (goalId: string) => Promise<void>;
-  addContributionToGoal: (goalId: string, amount: number) => void;
   addRecurringContributionToGoal: (goalId: string, contribution: Omit<RecurringContribution, 'id'>) => void;
   updateRecurringContributionInGoal: (goalId: string, contributionId: string, updates: Partial<RecurringContribution>) => void;
   deleteRecurringContributionFromGoal: (goalId: string, contributionId: string) => void;
-  updateFinancialGoal: (goalId: string, updates: { targetAmount?: number; targetDate?: string; monthlyContribution?: number }) => void;
   linkGoals: (sourceGoalId: string, targetGoalId: string, relationshipType: LinkedGoal['relationshipType'], triggerAmount?: number) => void;
   unlinkGoals: (sourceGoalId: string, targetGoalId: string) => void;
 
-  // Crypto
+  // Crypto & Web3
   connectWallet: (providerDetail: any) => Promise<void>;
   disconnectWallet: () => void;
-  issueCard: () => void;
-  buyCrypto: (usdAmount: number, cryptoTicker: string) => void;
-  mintNFT: (name: string, imageUrl: string) => void;
-  mintToken: (name: string, ticker: string, amount: number) => void;
+  buyCrypto: (usdAmount: number, cryptoTicker: string) => Promise<void>;
+  mintNFT: (name: string, imageUrl: string, description: string) => Promise<void>;
+  mintToken: (name: string, ticker: string, amount: number) => Promise<void>;
 
-  // Corp
+  // Corporate Treasury
+  corporateCards: CorporateCard[];
+  corporateTransactions: CorporateTransaction[];
+  counterparties: Counterparty[];
+  paymentOrders: PaymentOrder[];
+  invoices: Invoice[];
+  ledgerAccounts: LedgerAccount[];
+  isLedgerAccountsLoading: boolean;
+  ledgerAccountsError: string | null;
   toggleCorporateCardFreeze: (cardId: string) => void;
-  updateCorporateCard: (cardId: string, newControls: CorporateCardControls, newFrozenState: boolean) => void;
+  updateCorporateCardControls: (cardId: string, newControls: CorporateCardControls) => void;
   initiatePayment: (details: Omit<PaymentOperation, 'id' | 'status' | 'date'>) => void;
-  addCounterparty: (data: { name: string, email: string, accountNumber: string, routingNumber: string }) => Promise<void>;
+  addCounterparty: (data: Omit<Counterparty, 'id' | 'status' | 'createdAt'>) => Promise<void>;
   fetchLedgerAccounts: () => Promise<void>;
-  
-  // Rewards
+
+  // High-Frequency Trading (HFT)
+  hftBots: HFTBot[];
+  marketData: MarketData[];
+  tradeHistory: Trade[];
+  createHFTBot: (botConfig: Omit<HFTBot, 'id' | 'uptime' | 'pnl' | 'tradesPerMinute'>) => void;
+  toggleHFTBot: (botId: string) => void;
+  updateHFTBotStrategy: (botId: string, newStrategy: string) => void;
+
+  // Rewards & Gamification
+  rewardPoints: RewardPoints;
   redeemReward: (item: RewardItem) => boolean;
-  markNotificationRead: (id: string | number) => void;
-  
-  // Utils
-  fetchRecipients: () => Promise<any[]>;
-  fetchCurrencies: () => Promise<any[]>;
+
+  // Security & Compliance
+  securityMetrics: SecurityScoreMetric[];
+  auditLogs: AuditLogEntry[];
+  threatAlerts: ThreatAlert[];
+  complianceCases: ComplianceCase[];
+  dataSharingPolicies: DataSharingPolicy[];
+  apiKeys: APIKey[];
+  trustedContacts: TrustedContact[];
+  securityAwarenessModules: SecurityAwarenessModule[];
+  transactionRules: TransactionRule[];
+  creditFactors: CreditFactor[];
   getUserSecurityProfile: () => Promise<any>;
 }
 
 export const DataContext = createContext<IDataContext | undefined>(undefined);
 
-// Helper
-const generateSimpleUUID = (): string => {
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-        const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
-        return v.toString(16);
-    });
-};
-
 export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  // --- STATE ---
+  // --- CORE STATE ---
   const [activeView, setActiveView] = useState<View>(View.Dashboard);
-  const [transactions, setTransactions] = useState<Transaction[]>(INITIAL_TRANSACTIONS);
-  const [assets] = useState<Asset[]>(INITIAL_ASSETS);
-  const [financialGoals, setFinancialGoals] = useState<FinancialGoal[]>(INITIAL_FINANCIAL_GOALS);
   const [userProfile, setUserProfile] = useState<UserProfile>({ name: 'The Visionary', email: 'visionary@sovereign.ai', role: 'Architect' });
+  const [transactions, setTransactions] = useState<Transaction[]>(INITIAL_TRANSACTIONS);
+  const [assets, setAssets] = useState<Asset[]>(INITIAL_ASSETS);
+  const [financialGoals, setFinancialGoals] = useState<FinancialGoal[]>(INITIAL_FINANCIAL_GOALS);
+  const [systemAlert, setSystemAlert] = useState<SystemAlert | null>(null);
 
-  // Marqeta State
-  const [marqetaApiToken, setMarqetaApiToken] = useState<string | null>(localStorage.getItem('marqetaApiToken'));
-  const [marqetaApiSecret, setMarqetaApiSecret] = useState<string | null>(localStorage.getItem('marqetaApiSecret'));
-  const [marqetaCardProducts, setMarqetaCardProducts] = useState<MarqetaCardProduct[]>([]);
-  const [isMarqetaLoading, setIsMarqetaLoading] = useState(false);
-
-  // Keys
+  // --- API KEYS STATE ---
   const [geminiApiKey, setGeminiApiKeyState] = useState<string | null>(() => localStorage.getItem('geminiApiKey'));
   const [modernTreasuryApiKey, setModernTreasuryApiKeyState] = useState<string | null>(() => localStorage.getItem('modernTreasuryApiKey'));
   const [modernTreasuryOrganizationId, setModernTreasuryOrganizationIdState] = useState<string | null>(() => localStorage.getItem('modernTreasuryOrganizationId'));
   const [plaidApiKey, setPlaidApiKeyState] = useState<string | null>(() => localStorage.getItem('plaidApiKey'));
   const [stripeApiKey, setStripeApiKeyState] = useState<string | null>(() => localStorage.getItem('stripeApiKey'));
   const [marqetaApiKey, setMarqetaApiKeyState] = useState<string | null>(() => localStorage.getItem('marqetaApiKey'));
+  const [marqetaApiToken, setMarqetaApiToken] = useState<string | null>(localStorage.getItem('marqetaApiToken'));
+  const [marqetaApiSecret, setMarqetaApiSecret] = useState<string | null>(localStorage.getItem('marqetaApiSecret'));
 
-  // Other State (Simplified for implementation speed)
-  const [gamification, setGamification] = useState<GamificationState>({ score: 850, level: 5, levelName: "Sovereign Architect", progress: 45, credits: 1200 });
-  const [impactData] = useState({ treesPlanted: 145, spendingForNextTree: 85, progressToNextTree: 34 });
+  // --- UI & PERSONALIZATION STATE ---
   const [customBackgroundUrl, setCustomBackgroundUrlState] = useState<string | null>(localStorage.getItem('customBackgroundUrl'));
   const [activeIllusion, setActiveIllusionState] = useState<IllusionType>((localStorage.getItem('activeIllusion') as IllusionType) || 'none');
-  const [linkedAccounts, setLinkedAccounts] = useState<LinkedAccount[]>([]);
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [creditScore] = useState<CreditScore>({ score: 815, history: [], rating: 'Excellent', change: 12 });
-  const [creditFactors] = useState<CreditFactor[]>([
-      { id: 'f1', name: 'Payment History', status: 'Excellent', impact: 'High', description: '100% on-time payments' },
-      { id: 'f2', name: 'Credit Utilization', status: 'Good', impact: 'High', description: '12% utilization ratio' }
-  ]);
   
-  // Security Mocks
-  const [securityMetrics] = useState<SecurityScoreMetric[]>([{ metricName: 'OverallSecurityScore', currentValue: '0.88' }]);
+  // --- SUB-APP: WEALTH & PLANNING STATE ---
+  const [linkedAccounts, setLinkedAccounts] = useState<LinkedAccount[]>([]);
+  const [creditScore] = useState<CreditScore>({ score: 825, history: [], rating: 'Exceptional', change: 15 });
+  const [creditFactors] = useState<CreditFactor[]>([
+      { id: 'f1', name: 'Payment History', status: 'Excellent', impact: 'High', description: '100% on-time payments across all accounts.' },
+      { id: 'f2', name: 'Credit Utilization', status: 'Excellent', impact: 'High', description: '8% utilization ratio, well below the 30% guideline.' },
+      { id: 'f3', name: 'Length of Credit History', status: 'Good', impact: 'Medium', description: 'Average account age of 8.5 years.' },
+  ]);
+
+  // --- SUB-APP: CORPORATE TREASURY STATE ---
+  const [corporateCards, setCorporateCards] = useState<CorporateCard[]>(INITIAL_CORPORATE_CARDS);
+  const [corporateTransactions, setCorporateTransactions] = useState<CorporateTransaction[]>([]);
+  const [counterparties, setCounterparties] = useState<Counterparty[]>([]);
+  const [paymentOrders, setPaymentOrders] = useState<PaymentOrder[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [ledgerAccounts, setLedgerAccounts] = useState<LedgerAccount[]>([]);
+  const [isLedgerAccountsLoading, setIsLedgerAccountsLoading] = useState(false);
+  const [ledgerAccountsError, setLedgerAccountsError] = useState<string | null>(null);
+
+  // --- SUB-APP: HIGH-FREQUENCY TRADING (HFT) STATE ---
+  const [hftBots, setHftBots] = useState<HFTBot[]>(INITIAL_HFT_BOTS);
+  const [marketData, setMarketData] = useState<MarketData[]>([]);
+  const [tradeHistory, setTradeHistory] = useState<Trade[]>([]);
+
+  // --- SUB-APP: QUANTUM WEAVER STATE ---
+  const [weaverState, setWeaverState] = useState<QuantumWeaverState>({
+      stage: WeaverStage.Idle,
+      currentValuation: 0,
+      equityOffered: 0,
+      feedback: [],
+      fundingRaised: 0,
+      pitch: ""
+  });
+
+  // --- SUB-APP: MARQETA CARD ISSUING STATE ---
+  const [marqetaCardProducts, setMarqetaCardProducts] = useState<MarqetaCardProduct[]>([]);
+  const [isMarqetaLoading, setIsMarqetaLoading] = useState(false);
+
+  // --- OTHER MOCKED/STATIC STATE ---
+  const [gamification, setGamification] = useState<GamificationState>({ score: 1250, level: 7, levelName: "Sovereign Visionary", progress: 80, credits: 5000 });
+  const [impactData] = useState({ treesPlanted: 212, spendingForNextTree: 110, progressToNextTree: 65 });
+  const [notifications, setNotifications] = useState<Notification[]>([
+      { id: 1, message: 'Your "Private Island" goal is 25% funded!', read: false, type: 'goal_progress', date: new Date().toISOString() },
+      { id: 2, message: 'HFT Bot "Arbitrage Alpha" has been activated.', read: true, type: 'hft_alert', date: new Date(Date.now() - 3600000).toISOString() },
+  ]);
+  const [rewardPoints, setRewardPoints] = useState<RewardPoints>({ balance: 15200, lastEarned: 500, lastRedeemed: 2500, currency: 'SP' });
+  const [securityMetrics] = useState<SecurityScoreMetric[]>([{ metricName: 'OverallSecurityScore', currentValue: '0.95' }]);
   const [auditLogs] = useState<AuditLogEntry[]>([]);
   const [threatAlerts] = useState<ThreatAlert[]>([]);
   const [dataSharingPolicies] = useState<DataSharingPolicy[]>([]);
@@ -233,187 +289,284 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [securityAwarenessModules] = useState<SecurityAwarenessModule[]>([]);
   const [transactionRules] = useState<TransactionRule[]>([]);
 
-  // --- MARQETA LOGIC ---
-  
-  const setMarqetaCredentials = (user: string, pass: string) => {
-      localStorage.setItem('marqetaApiToken', user);
-      localStorage.setItem('marqetaApiSecret', pass);
-      setMarqetaApiToken(user);
-      setMarqetaApiSecret(pass);
+  // --- EFFECTS ---
+
+  // HFT Market Data Simulation
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setMarketData([
+        { symbol: 'BTC/USD', price: 68000 + (Math.random() - 0.5) * 500, change24h: 2.5 },
+        { symbol: 'ETH/USD', price: 3500 + (Math.random() - 0.5) * 100, change24h: 1.8 },
+        { symbol: 'SOV/USD', price: 150 + (Math.random() - 0.5) * 10, change24h: 7.2 },
+      ]);
+      // Simulate a trade from an active bot
+      const activeBot = hftBots.find(b => b.status === 'active');
+      if (activeBot) {
+        const newTrade: Trade = {
+          id: generateSimpleUUID(),
+          botId: activeBot.id,
+          symbol: 'BTC/USD',
+          type: Math.random() > 0.5 ? 'buy' : 'sell',
+          amount: Math.random() * 0.1,
+          price: 68000 + (Math.random() - 0.5) * 500,
+          timestamp: new Date().toISOString()
+        };
+        setTradeHistory(prev => [newTrade, ...prev.slice(0, 99)]);
+      }
+    }, 2000);
+    return () => clearInterval(interval);
+  }, [hftBots]);
+
+  // --- CORE ACTIONS ---
+  const setActiveViewAndNotify = (view: View) => {
+    showSystemAlert(`Navigating to ${view.charAt(0).toUpperCase() + view.slice(1)}`, 'info', 2000);
+    setActiveView(view);
+  };
+  const showSystemAlert = (message: string, type: SystemAlert['type'], duration: number = 5000) => {
+    const id = generateSimpleUUID();
+    setSystemAlert({ id, message, type });
+    setTimeout(() => {
+        setSystemAlert(current => (current?.id === id ? null : current));
+    }, duration);
+  };
+  const addTransaction = (tx: Omit<Transaction, 'id'>) => {
+    const newTx: Transaction = { ...tx, id: generateSimpleUUID() };
+    setTransactions(prev => [newTx, ...prev]);
+    showSystemAlert(`Transaction logged: ${tx.description}`, 'success');
+  };
+  const setCustomBackgroundUrl = (url: string) => {
+    localStorage.setItem('customBackgroundUrl', url);
+    setCustomBackgroundUrlState(url);
+    if (url) setActiveIllusionState('none');
+  };
+  const setActiveIllusion = (illusion: IllusionType) => {
+    localStorage.setItem('activeIllusion', illusion);
+    setActiveIllusionState(illusion);
+    if (illusion !== 'none') setCustomBackgroundUrlState(null);
+  };
+  const unlinkAccount = (id: string) => {
+    setLinkedAccounts(prev => prev.filter(a => a.id !== id));
+    showSystemAlert('Account unlinked successfully.', 'warning');
+  };
+  const handlePlaidSuccess = (publicToken: string, metadata: any) => {
+    const newAccount: LinkedAccount = {
+        id: metadata.institution.institution_id + Date.now(),
+        name: metadata.institution.name,
+        mask: metadata.accounts[0].mask,
+        institutionId: metadata.institution.institution_id,
+        status: 'active',
+        type: metadata.accounts[0].subtype
+    };
+    setLinkedAccounts(prev => [...prev, newAccount]);
+    showSystemAlert(`Successfully linked ${newAccount.name}.`, 'success');
+  };
+  const markNotificationRead = (id: string | number) => {
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
   };
 
-  const fetchMarqetaProducts = async () => {
-      if (!marqetaApiToken || !marqetaApiSecret) return;
-      setIsMarqetaLoading(true);
-      
-      // Simulate API call latency
-      await new Promise(resolve => setTimeout(resolve, 1500));
-
-      // INJECTED MOCK DATA FROM PROMPT
-      const mockData: MarqetaCardProduct = {
-        token: "1d324ebb-6996-483e-927b-03f40e65a7de",
-        name: "Reloadable Card",
-        active: true,
-        start_date: "2025-11-28",
-        config: {
-          poi: {
-            other: {
-              allow: true,
-              card_presence_required: false,
-              cardholder_presence_required: false,
-              track1_discretionary_data: "000000",
-              track2_discretionary_data: "00000",
-              use_static_pin: false
-            },
-            ecommerce: true,
-            atm: true
-          },
-          transaction_controls: {
-            accepted_countries_token: "accept_us_only",
-            always_require_pin: false,
-            always_require_icc: false,
-            allow_gpa_auth: true,
-            require_card_not_present_card_security_code: false,
-            allow_mcc_group_authorization_controls: true,
-            allow_first_pin_set_via_financial_transaction: false,
-            ignore_card_suspended_state: false,
-            allow_chip_fallback: true,
-            allow_network_load: false,
-            allow_network_load_card_activation: false,
-            allow_quasi_cash: false,
-            enable_partial_auth_approval: true,
-            address_verification: {
-              av_messages: {
-                validate: true,
-                decline_on_address_number_mismatch: false,
-                decline_on_postal_code_mismatch: true
-              },
-              auth_messages: {
-                validate: true,
-                decline_on_address_number_mismatch: true,
-                decline_on_postal_code_mismatch: false
-              }
-            }
-          },
-          card_life_cycle: {
-            activate_upon_issue: true,
-            expiration_offset: { unit: "DAYS", value: 10 },
-            card_service_code: 101,
-            update_expiration_upon_activation: false
-          },
-          fulfillment: {
-            payment_instrument: "VIRTUAL_PAN",
-            package_id: "0",
-            all_zero_card_security_code: false,
-            bin_prefix: "111111",
-            bulk_ship: false,
-            pan_length: "16",
-            fulfillment_provider: "PERFECTPLASTIC",
-            allow_card_creation: true,
-            uppercase_name_lines: true,
-            enable_offline_pin: false
-          },
-          jit_funding: {
-             program_funding_source: {
-                 enabled: true
-             }
-          }
-        },
-        created_time: "2025-11-28T11:40:21Z",
-        last_modified_time: "2025-11-28T11:40:21Z"
-      };
-      
-      setMarqetaCardProducts([mockData]);
-      setIsMarqetaLoading(false);
-  };
-
-  // --- SETTERS ---
-  
+  // --- API KEY MANAGEMENT ---
   const setGeminiApiKey = (key: string) => { localStorage.setItem('geminiApiKey', key); setGeminiApiKeyState(key); };
   const setModernTreasuryApiKey = (key: string) => { localStorage.setItem('modernTreasuryApiKey', key); setModernTreasuryApiKeyState(key); };
   const setModernTreasuryOrganizationId = (id: string) => { localStorage.setItem('modernTreasuryOrganizationId', id); setModernTreasuryOrganizationIdState(id); };
   const setPlaidApiKey = (key: string) => { localStorage.setItem('plaidApiKey', key); setPlaidApiKeyState(key); };
   const setStripeApiKey = (key: string) => { localStorage.setItem('stripeApiKey', key); setStripeApiKeyState(key); };
   const setMarqetaApiKey = (key: string) => { localStorage.setItem('marqetaApiKey', key); setMarqetaApiKeyState(key); };
-  const setCustomBackgroundUrl = (url: string) => { localStorage.setItem('customBackgroundUrl', url); setCustomBackgroundUrlState(url); if(url) setActiveIllusionState('none'); };
-  const setActiveIllusion = (illusion: IllusionType) => { localStorage.setItem('activeIllusion', illusion); setActiveIllusionState(illusion); if(illusion !== 'none') setCustomBackgroundUrlState(null); };
+  const setMarqetaCredentials = (user: string, pass: string) => {
+      localStorage.setItem('marqetaApiToken', user);
+      localStorage.setItem('marqetaApiSecret', pass);
+      setMarqetaApiToken(user);
+      setMarqetaApiSecret(pass);
+      showSystemAlert('Marqeta credentials updated.', 'info');
+  };
 
-  // --- PLACEHOLDER ACTIONS ---
-  const addTransaction = (tx: Transaction) => setTransactions(prev => [tx, ...prev]);
-  const addBudget = () => {}; 
-  const updateBudget = () => {};
-  const unlinkAccount = (id: string) => setLinkedAccounts(prev => prev.filter(a => a.id !== id));
-  const handlePlaidSuccess = (t: string, m: any) => {
-      setLinkedAccounts(prev => [...prev, { 
-          id: m.institution.institution_id, 
-          name: m.institution.name, 
-          mask: '0000', 
-          institutionId: m.institution.institution_id, 
-          status: 'active',
-          type: 'depository' 
-      }]);
+  // --- MARQETA ACTIONS ---
+  const fetchMarqetaProducts = async () => {
+      if (!marqetaApiToken || !marqetaApiSecret) {
+          showSystemAlert('Marqeta credentials are not set.', 'error');
+          return;
+      }
+      setIsMarqetaLoading(true);
+      await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate API call
+      const mockData: MarqetaCardProduct = { token: "prod_sovereign_reloadable", name: "Sovereign Reloadable Virtual", active: true, start_date: "2024-01-01", config: {} as any, created_time: "", last_modified_time: "" };
+      setMarqetaCardProducts([mockData]);
+      setIsMarqetaLoading(false);
+      showSystemAlert('Fetched Marqeta card products.', 'success');
   };
-  const pitchBusinessPlan = async () => {};
-  const simulateTestPass = async () => {};
-  const addFinancialGoal = (g: any) => setFinancialGoals(prev => [...prev, { ...g, id: generateSimpleUUID(), currentAmount: 0, status: 'needs_attention', contributions: [] }]);
-  const contributeToGoal = (id: string, amt: number) => setFinancialGoals(prev => prev.map(g => g.id === id ? {...g, currentAmount: g.currentAmount + amt} : g));
-  const generateGoalPlan = async (id: string) => {};
-  const addContributionToGoal = (id: string, amt: number) => contributeToGoal(id, amt);
-  const addRecurringContributionToGoal = () => {};
-  const updateRecurringContributionInGoal = () => {};
-  const deleteRecurringContributionFromGoal = () => {};
-  const updateFinancialGoal = () => {};
-  const linkGoals = () => {};
-  const unlinkGoals = () => {};
-  const connectWallet = async (provider: any) => {};
-  const disconnectWallet = () => {};
-  const issueCard = () => {};
-  const buyCrypto = () => {};
-  const mintNFT = () => {};
-  const mintToken = () => {};
-  const toggleCorporateCardFreeze = () => {};
-  const updateCorporateCard = () => {};
-  const initiatePayment = () => {};
-  const addCounterparty = async () => {};
-  const fetchLedgerAccounts = async () => {};
-  const redeemReward = () => true;
-  const markNotificationRead = (id: string | number) => {
-      setNotifications(prev => prev.map(n => n.id === id ? {...n, read: true} : n));
+  const issueCard = async () => { showSystemAlert('Card issuance simulated.', 'success'); };
+
+  // --- QUANTUM WEAVER ACTIONS ---
+  const pitchBusinessPlan = async (plan: string) => {
+    setWeaverState(prev => ({ ...prev, stage: WeaverStage.Analyzing, pitch: plan, feedback: ['Analyzing market viability...'] }));
+    await new Promise(r => setTimeout(r, 2000));
+    setWeaverState(prev => ({ ...prev, stage: WeaverStage.Valuating, feedback: [...prev.feedback, 'Market viability: Strong. Projecting TAM of $500B.'] }));
+    await new Promise(r => setTimeout(r, 2000));
+    const valuation = 50000000 + Math.random() * 25000000;
+    setWeaverState(prev => ({ ...prev, stage: WeaverStage.TermSheet, currentValuation: valuation, equityOffered: 15, feedback: [...prev.feedback, `Valuation complete: $${valuation.toLocaleString()}. Generating term sheet.`] }));
   };
-  const fetchRecipients = async () => [];
-  const fetchCurrencies = async () => [];
+  const simulateTestPass = async () => {
+    setWeaverState(prev => ({ ...prev, stage: WeaverStage.Funded, fundingRaised: prev.currentValuation * (prev.equityOffered / 100), feedback: [...prev.feedback, 'Term sheet accepted. Funds wired.'] }));
+    showSystemAlert('Quantum Weaver deal closed!', 'success');
+  };
+
+  // --- FINANCIAL GOAL ACTIONS ---
+  const addFinancialGoal = (goalData: Omit<FinancialGoal, 'id' | 'plan' | 'currentAmount' | 'contributions' | 'recurringContributions' | 'linkedGoals' | 'status'>) => {
+    const newGoal: FinancialGoal = {
+      ...goalData,
+      id: generateSimpleUUID(),
+      currentAmount: 0,
+      status: 'needs_attention',
+      contributions: [],
+      recurringContributions: [],
+      linkedGoals: [],
+    };
+    setFinancialGoals(prev => [...prev, newGoal]);
+    showSystemAlert(`New goal created: ${newGoal.name}`, 'success');
+  };
+  const updateFinancialGoal = (goalId: string, updates: Partial<FinancialGoal>) => {
+    setFinancialGoals(prev => prev.map(g => g.id === goalId ? { ...g, ...updates } : g));
+    showSystemAlert('Financial goal updated.', 'info');
+  };
+  const contributeToGoal = (goalId: string, amount: number, type: Contribution['type']) => {
+    setFinancialGoals(prev => prev.map(g => {
+      if (g.id === goalId) {
+        const newContribution: Contribution = { id: generateSimpleUUID(), amount, date: new Date().toISOString(), type };
+        return { ...g, currentAmount: g.currentAmount + amount, contributions: [newContribution, ...g.contributions] };
+      }
+      return g;
+    }));
+  };
+  const generateGoalPlan = async (goalId: string) => {
+    showSystemAlert('Generating AI-powered goal plan...', 'info');
+    await new Promise(r => setTimeout(r, 2500));
+    const mockPlan: AIGoalPlan = {
+      summary: "A diversified, multi-stage investment strategy designed to maximize returns while mitigating risk through strategic asset allocation.",
+      actionableSteps: [
+        { step: "Increase monthly automated investment to $30,000.", completed: false },
+        { step: "Explore emerging market ETFs for higher growth potential.", completed: false },
+        { step: "Schedule a review with AI advisor in 3 months.", completed: false },
+      ]
+    };
+    setFinancialGoals(prev => prev.map(g => g.id === goalId ? { ...g, plan: mockPlan, status: 'on_track' } : g));
+    showSystemAlert('AI plan generated and applied.', 'success');
+  };
+  const addRecurringContributionToGoal = (goalId: string, contribution: Omit<RecurringContribution, 'id'>) => {
+    const newRecContribution = { ...contribution, id: generateSimpleUUID() };
+    setFinancialGoals(prev => prev.map(g => g.id === goalId ? { ...g, recurringContributions: [...(g.recurringContributions || []), newRecContribution] } : g));
+  };
+  const updateRecurringContributionInGoal = (goalId: string, contributionId: string, updates: Partial<RecurringContribution>) => {
+    setFinancialGoals(prev => prev.map(g => g.id === goalId ? { ...g, recurringContributions: g.recurringContributions?.map(rc => rc.id === contributionId ? { ...rc, ...updates } : rc) } : g));
+  };
+  const deleteRecurringContributionFromGoal = (goalId: string, contributionId: string) => {
+    setFinancialGoals(prev => prev.map(g => g.id === goalId ? { ...g, recurringContributions: g.recurringContributions?.filter(rc => rc.id !== contributionId) } : g));
+  };
+  const linkGoals = (sourceGoalId: string, targetGoalId: string, relationshipType: LinkedGoal['relationshipType'], triggerAmount?: number) => {
+    const newLink: LinkedGoal = { targetGoalId, relationshipType, triggerAmount };
+    setFinancialGoals(prev => prev.map(g => g.id === sourceGoalId ? { ...g, linkedGoals: [...(g.linkedGoals || []), newLink] } : g));
+  };
+  const unlinkGoals = (sourceGoalId: string, targetGoalId: string) => {
+    setFinancialGoals(prev => prev.map(g => g.id === sourceGoalId ? { ...g, linkedGoals: g.linkedGoals?.filter(l => l.targetGoalId !== targetGoalId) } : g));
+  };
+
+  // --- CRYPTO ACTIONS ---
+  const connectWallet = async (provider: any) => { showSystemAlert('Wallet connection simulated.', 'success'); };
+  const disconnectWallet = () => { showSystemAlert('Wallet disconnected.', 'info'); };
+  const buyCrypto = async () => { showSystemAlert('Crypto purchase simulated.', 'success'); };
+  const mintNFT = async () => { showSystemAlert('NFT minting simulated.', 'success'); };
+  const mintToken = async () => { showSystemAlert('Token minting simulated.', 'success'); };
+
+  // --- CORPORATE TREASURY ACTIONS ---
+  const toggleCorporateCardFreeze = (cardId: string) => {
+    setCorporateCards(prev => prev.map(c => c.id === cardId ? { ...c, frozen: !c.frozen } : c));
+    const card = corporateCards.find(c => c.id === cardId);
+    if (card) {
+        showSystemAlert(`Card ending in ${card.last4} is now ${!card.frozen ? 'unfrozen' : 'frozen'}.`, 'warning');
+    }
+  };
+  const updateCorporateCardControls = (cardId: string, newControls: CorporateCardControls) => {
+    setCorporateCards(prev => prev.map(c => c.id === cardId ? { ...c, controls: newControls } : c));
+    showSystemAlert('Card controls updated.', 'info');
+  };
+  const initiatePayment = (details: Omit<PaymentOperation, 'id' | 'status' | 'date'>) => {
+    const newPayment: PaymentOperation = { ...details, id: generateSimpleUUID(), status: 'processing', date: new Date().toISOString() };
+    setPaymentOrders(prev => [newPayment as any, ...prev]);
+    showSystemAlert(`Payment of ${details.amount} to ${details.counterparty} initiated.`, 'success');
+  };
+  const addCounterparty = async (data: Omit<Counterparty, 'id' | 'status' | 'createdAt'>) => {
+    const newCounterparty: Counterparty = { ...data, id: generateSimpleUUID(), status: 'active', createdAt: new Date().toISOString() };
+    setCounterparties(prev => [newCounterparty, ...prev]);
+    showSystemAlert(`Counterparty "${data.name}" added.`, 'success');
+  };
+  const fetchLedgerAccounts = async () => {
+    setIsLedgerAccountsLoading(true);
+    setLedgerAccountsError(null);
+    await new Promise(r => setTimeout(r, 1500));
+    setLedgerAccounts([
+        { id: 'la_1', name: 'Operating Cash', balance: 150000.00, currency: 'USD', type: 'asset' },
+        { id: 'la_2', name: 'Accounts Payable', balance: 25000.00, currency: 'USD', type: 'liability' },
+    ]);
+    setIsLedgerAccountsLoading(false);
+  };
+
+  // --- HFT ACTIONS ---
+  const createHFTBot = (botConfig: Omit<HFTBot, 'id' | 'uptime' | 'pnl' | 'tradesPerMinute'>) => {
+    const newBot: HFTBot = { ...botConfig, id: generateSimpleUUID(), uptime: '100%', pnl: 0, tradesPerMinute: 0 };
+    setHftBots(prev => [...prev, newBot]);
+    showSystemAlert(`HFT Bot "${newBot.name}" created.`, 'success');
+  };
+  const toggleHFTBot = (botId: string) => {
+    setHftBots(prev => prev.map(b => b.id === botId ? { ...b, status: b.status === 'active' ? 'inactive' : 'active' } : b));
+  };
+  const updateHFTBotStrategy = (botId: string, newStrategy: string) => {
+    setHftBots(prev => prev.map(b => b.id === botId ? { ...b, strategy: newStrategy } : b));
+    showSystemAlert('HFT Bot strategy updated.', 'info');
+  };
+
+  // --- REWARDS ACTIONS ---
+  const redeemReward = (item: RewardItem) => {
+    if (rewardPoints.balance >= item.cost) {
+      setRewardPoints(prev => ({ ...prev, balance: prev.balance - item.cost, lastRedeemed: item.cost }));
+      showSystemAlert(`Successfully redeemed "${item.name}"!`, 'success');
+      return true;
+    }
+    showSystemAlert('Insufficient points for this reward.', 'error');
+    return false;
+  };
+
+  // --- SECURITY ACTIONS ---
   const getUserSecurityProfile = async () => ({});
-  const showSystemAlert = (msg: string, type: any) => { console.log(`System Alert [${type}]: ${msg}`); };
-
 
   const value: IDataContext = {
-      transactions, setTransactions, assets, impactInvestments: [], budgets: [], gamification, impactData,
-      customBackgroundUrl, activeIllusion, linkedAccounts, subscriptions: [], creditScore,
-      upcomingBills: [], savingsGoals: [], marketMovers: [], financialGoals, cryptoAssets: [],
-      paymentOperations: [], walletInfo: null, virtualCard: null, detectedProviders: [],
-      aiInsights: [], isInsightsLoading: false, corporateCards: [], corporateTransactions: [],
-      rewardPoints: { balance: 1200, lastEarned: 50, lastRedeemed: 0, currency: 'PTS' },
-      notifications, isImportingData: false, nftAssets: [], rewardItems: [], apiStatus: [],
-      creditFactors, counterparties: [], paymentOrders: [], invoices: [], complianceCases: [],
-      userPreferences: {}, ledgerAccounts: [], isLedgerAccountsLoading: false,
-      ledgerAccountsError: null, activeView, geminiApiKey, modernTreasuryApiKey,
-      modernTreasuryOrganizationId, plaidApiKey, stripeApiKey, marqetaApiKey,
-      userProfile,
-      
-      marqetaApiToken, marqetaApiSecret, marqetaCardProducts, isMarqetaLoading,
-      fetchMarqetaProducts, setMarqetaCredentials,
-
-      setActiveView, setGeminiApiKey, setModernTreasuryApiKey, setModernTreasuryOrganizationId,
-      setPlaidApiKey, setStripeApiKey, setMarqetaApiKey, addBudget, updateBudget, setCustomBackgroundUrl,
-      setActiveIllusion, addTransaction, unlinkAccount, handlePlaidSuccess,
-      weaverState: {} as any, pitchBusinessPlan, simulateTestPass, addFinancialGoal,
-      contributeToGoal, generateGoalPlan, addContributionToGoal, addRecurringContributionToGoal,
-      updateRecurringContributionInGoal, deleteRecurringContributionFromGoal, updateFinancialGoal,
-      linkGoals, unlinkGoals, connectWallet, disconnectWallet, issueCard, buyCrypto, mintNFT,
-      mintToken, toggleCorporateCardFreeze, updateCorporateCard, initiatePayment, addCounterparty,
-      fetchLedgerAccounts, redeemReward, markNotificationRead, fetchRecipients, fetchCurrencies,
-      getUserSecurityProfile,
-      securityMetrics, auditLogs, threatAlerts, dataSharingPolicies, apiKeys, trustedContacts, securityAwarenessModules, transactionRules, showSystemAlert
+      // Core
+      activeView, setActiveView: setActiveViewAndNotify, userProfile, transactions, setTransactions, assets, financialGoals,
+      gamification, impactData, customBackgroundUrl, setCustomBackgroundUrl, activeIllusion, setActiveIllusion,
+      linkedAccounts, unlinkAccount, handlePlaidSuccess, subscriptions: [], creditScore, upcomingBills: [],
+      marketMovers: [], cryptoAssets: [], paymentOperations: [], walletInfo: null, virtualCard: null,
+      detectedProviders: [], aiInsights: [], isInsightsLoading: false, notifications, markNotificationRead,
+      isImportingData: false, nftAssets: [], rewardItems: [], apiStatus: [], userPreferences: {}, systemAlert, showSystemAlert,
+      // API Keys
+      geminiApiKey, setGeminiApiKey, modernTreasuryApiKey, setModernTreasuryApiKey, modernTreasuryOrganizationId,
+      setModernTreasuryOrganizationId, plaidApiKey, setPlaidApiKey, stripeApiKey, setStripeApiKey, marqetaApiKey,
+      setMarqetaApiKey, marqetaApiToken, marqetaApiSecret, setMarqetaCredentials,
+      // Marqeta
+      marqetaCardProducts, isMarqetaLoading, fetchMarqetaProducts, issueCard,
+      // Weaver
+      weaverState, pitchBusinessPlan, simulateTestPass,
+      // Goals
+      addFinancialGoal, updateFinancialGoal, contributeToGoal, generateGoalPlan, addRecurringContributionToGoal,
+      updateRecurringContributionInGoal, deleteRecurringContributionFromGoal, linkGoals, unlinkGoals,
+      // Crypto
+      connectWallet, disconnectWallet, buyCrypto, mintNFT, mintToken,
+      // Treasury
+      corporateCards, corporateTransactions: [], counterparties, paymentOrders, invoices, ledgerAccounts,
+      isLedgerAccountsLoading, ledgerAccountsError, toggleCorporateCardFreeze, updateCorporateCardControls,
+      initiatePayment, addCounterparty, fetchLedgerAccounts,
+      // HFT
+      hftBots, marketData, tradeHistory, createHFTBot, toggleHFTBot, updateHFTBotStrategy,
+      // Rewards
+      rewardPoints, redeemReward,
+      // Security
+      securityMetrics, auditLogs, threatAlerts, complianceCases: [], dataSharingPolicies, apiKeys, trustedContacts,
+      securityAwarenessModules, transactionRules, creditFactors, getUserSecurityProfile,
   };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
