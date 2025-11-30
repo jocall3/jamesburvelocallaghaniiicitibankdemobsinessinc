@@ -48,7 +48,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './THE_AI_ENCYCLOPEDIA/assets/' # Change this if your build output folder is different
+          path: './dist' # Change this if your build output folder is different
 
       - name: Deploy to GitHub Pages
         id: deployment
