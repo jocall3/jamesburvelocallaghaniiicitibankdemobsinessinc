@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect, useReducer, FC } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useReducer, FC, useRef } from 'react';
 
 // --- ICONS (Self-contained SVG components for a futuristic UI) ---
 const IconGlobe: FC<{ className?: string }> = ({ className }) => <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>;
@@ -7,6 +7,7 @@ const IconCpu: FC<{ className?: string }> = ({ className }) => <svg className={c
 const IconZap: FC<{ className?: string }> = ({ className }) => <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>;
 const IconFileText: FC<{ className?: string }> = ({ className }) => <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>;
 const IconLayers: FC<{ className?: string }> = ({ className }) => <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>;
+const IconBrain: FC<{ className?: string }> = ({ className }) => <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v0A2.5 2.5 0 0 1 9.5 7h-3A2.5 2.5 0 0 1 4 4.5v0A2.5 2.5 0 0 1 6.5 2h3zM14.5 2A2.5 2.5 0 0 1 17 4.5v0A2.5 2.5 0 0 1 14.5 7h-3a2.5 2.5 0 0 1-2.5-2.5v0A2.5 2.5 0 0 1 11.5 2h3zM9.5 17a2.5 2.5 0 0 1 2.5 2.5v0a2.5 2.5 0 0 1-2.5 2.5h-3A2.5 2.5 0 0 1 4 19.5v0A2.5 2.5 0 0 1 6.5 17h3zM14.5 17a2.5 2.5 0 0 1 2.5 2.5v0a2.5 2.5 0 0 1-2.5 2.5h-3a2.5 2.5 0 0 1-2.5-2.5v0A2.5 2.5 0 0 1 11.5 17h3zM6.5 7H17.5a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"></path></svg>;
 
 // --- Core Domain Models (Hyper-Expanded for Future-State Simulation) ---
 
@@ -283,6 +284,7 @@ const SidebarNav: FC<{ activeView: string; onNavigate: (view: string) => void }>
         { id: 'asset_management', label: 'Asset Management', icon: IconLayers },
         { id: 'hft_terminal', label: 'HFT Terminal', icon: IconZap },
         { id: 'analytics_suite', label: 'Predictive Analytics', icon: IconBarChart },
+        { id: 'strategic_advisory', label: 'Strategic Advisory', icon: IconBrain },
         { id: 'transaction_ledger', label: 'Transaction Ledger', icon: IconFileText },
     ];
     return (
@@ -491,6 +493,174 @@ const HighFrequencyTradingTerminal: FC<{ properties: Property[]; transactions: T
     );
 };
 
+const PredictiveAnalyticsSuite: FC = () => <div><h2 style={{ color: '#eee', fontSize: '1.8em' }}>Predictive Analytics Suite</h2><p style={{color: '#aaa'}}>[Advanced visualizations and predictive heatmaps will be rendered here.]</p></div>;
+
+const TransactionLedgerView: FC<{ transactions: Transaction[], properties: Property[] }> = ({ transactions, properties }) => {
+    const { formatCurrency } = useFormatters();
+    return (
+        <div>
+            <h2 style={{ color: '#eee', fontSize: '1.8em' }}>Transaction Ledger</h2>
+            <div style={{ background: '#111', border: '1px solid #282828', borderRadius: '8px', overflow: 'hidden' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
+                    <thead>
+                        <tr style={{ background: '#1a1a1a' }}>
+                            <th style={{ padding: '15px', textAlign: 'left', color: '#aaa' }}>Timestamp</th>
+                            <th style={{ padding: '15px', textAlign: 'left', color: '#aaa' }}>Asset</th>
+                            <th style={{ padding: '15px', textAlign: 'left', color: '#aaa' }}>Type</th>
+                            <th style={{ padding: '15px', textAlign: 'right', color: '#aaa' }}>Price</th>
+                            <th style={{ padding: '15px', textAlign: 'left', color: '#aaa' }}>Parties</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {transactions.slice(0, 100).map(t => (
+                            <tr key={t.id} style={{ borderTop: '1px solid #282828' }} className="data-row">
+                                <td style={{ padding: '12px 15px', color: '#aaa' }}>{new Date(t.timestamp).toISOString()}</td>
+                                <td style={{ padding: '12px 15px', color: '#ddd' }}>{properties.find(p => p.id === t.assetId)?.name || t.assetId}</td>
+                                <td style={{ padding: '12px 15px', color: t.type === 'BUY' ? '#4CAF50' : '#F44336' }}>{t.type}</td>
+                                <td style={{ padding: '12px 15px', color: '#ddd', textAlign: 'right' }}>{formatCurrency(t.price)}</td>
+                                <td style={{ padding: '12px 15px', color: '#aaa' }}>{t.parties.from} &rarr; {t.parties.to}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+};
+
+interface ChatMessage {
+  role: 'user' | 'model';
+  text: string;
+}
+
+const StrategicAdvisoryView: FC<{ properties: Property[] }> = ({ properties }) => {
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    { role: 'model', text: 'Welcome to the AETERNUS Strategic Advisory. I am GEIN, your Global Economic Interaction Nexus. How can I assist you in navigating the complexities of the market today?' }
+  ]);
+  const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  const generateMockAiResponse = (userInput: string): string => {
+    const lowerInput = userInput.toLowerCase();
+    if (lowerInput.includes('swot') || lowerInput.includes('analysis')) {
+      const randomProp = properties[Math.floor(Math.random() * properties.length)];
+      return `Certainly. Performing a SWOT analysis on a representative asset, **${randomProp.name}**:
+- **Strengths**: High liquidity index (${randomProp.financials.liquidityIndex}), strong appreciation trajectory ('${randomProp.valuation.appreciationTrajectory}'), and compliant regulatory status.
+- **Weaknesses**: Significant carbon footprint (${randomProp.sustainability.carbonFootprintTonnes} tonnes) poses ESG risk. Debt-to-equity ratio of ${randomProp.financials.debtToEquityRatio} is slightly elevated.
+- **Opportunities**: The '${randomProp.location.sector}' sector is projected for exponential growth. Leveraging its digital twin URI for tokenization could unlock further value.
+- **Threats**: High volatility index (${randomProp.valuation.volatilityIndex}) and its location in the '${randomProp.location.jurisdiction}' jurisdiction, which is currently experiencing minor geopolitical instability.`;
+    }
+    if (lowerInput.includes('predict') || lowerInput.includes('forecast')) {
+      return `Based on quantum simulations and analysis of capital flow vectors, I predict a 7.2% uptick in the 'DigitalConstruct' asset class over the next fiscal cycle. Synthetic Derivatives, particularly 'Geopolitical Stability Swaps', will likely see increased volatility due to emergent patterns in global network traffic. I advise a cautious but opportunistic stance.`;
+    }
+    if (lowerInput.includes('risk')) {
+      const riskyProps = properties.filter(p => p.valuation.riskScore > 0.7).slice(0, 2);
+      if (riskyProps.length > 0) {
+        return `My risk assessment algorithms have flagged several assets. For instance, ${riskyProps.map(p => p.name).join(' and ')} exhibit high risk scores due to a combination of market volatility and pending regulatory audits. I recommend reviewing your exposure to these assets.`;
+      }
+      return `Overall systemic risk is currently within acceptable parameters. The portfolio's diversification across Physical, Digital, and Synthetic assets provides a robust hedge against sector-specific downturns. However, I am continuously monitoring for black swan events.`;
+    }
+    return "I am processing terabytes of real-time data. Could you please rephrase your query for a more specific analysis? For example, you could ask for a 'SWOT analysis of a random asset' or 'predict market trends'.";
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim() || isLoading) return;
+
+    const userMessage: ChatMessage = { role: 'user', text: input };
+    setMessages(prev => [...prev, userMessage]);
+    setInput('');
+    setIsLoading(true);
+
+    // Simulate AI "thinking" time
+    await new Promise(resolve => setTimeout(resolve, 1500 + Math.random() * 1000));
+
+    const aiResponseText = generateMockAiResponse(input);
+    const modelMessage: ChatMessage = { role: 'model', text: aiResponseText };
+    
+    setMessages(prev => [...prev, modelMessage]);
+    setIsLoading(false);
+  };
+
+  return (
+    <div>
+      <h2 style={{ color: '#eee', fontSize: '1.8em' }}>GEIN: Strategic Advisory</h2>
+      <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 200px)', background: '#111', border: '1px solid #282828', borderRadius: '8px' }}>
+        <div ref={chatContainerRef} style={{ flexGrow: 1, overflowY: 'auto', padding: '20px' }}>
+          {messages.map((msg, index) => (
+            <div key={index} style={{ marginBottom: '20px', display: 'flex', flexDirection: msg.role === 'user' ? 'row-reverse' : 'row' }}>
+              <div style={{
+                maxWidth: '75%',
+                padding: '10px 15px',
+                borderRadius: '12px',
+                background: msg.role === 'user' ? '#00aaff' : '#2a2a2a',
+                color: msg.role === 'user' ? '#fff' : '#ddd',
+                lineHeight: '1.6',
+              }}>
+                {/* Basic markdown-like rendering for bold */}
+                {msg.text.split('**').map((part, i) => i % 2 === 1 ? <b key={i}>{part}</b> : part)}
+              </div>
+            </div>
+          ))}
+          {isLoading && (
+            <div style={{ display: 'flex' }}>
+              <div style={{ padding: '10px 15px', borderRadius: '12px', background: '#2a2a2a', color: '#ddd' }}>
+                <span className="thinking-indicator"></span>
+              </div>
+            </div>
+          )}
+        </div>
+        <form onSubmit={handleSubmit} style={{ padding: '20px', borderTop: '1px solid #282828', display: 'flex', gap: '10px' }}>
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ask GEIN about market trends, asset analysis, or risk assessment..."
+            disabled={isLoading}
+            style={{
+              flexGrow: 1,
+              padding: '12px',
+              background: '#222',
+              border: '1px solid #444',
+              borderRadius: '6px',
+              color: '#eee',
+              fontSize: '1em'
+            }}
+          />
+          <button type="submit" disabled={isLoading} style={{
+            padding: '12px 20px',
+            background: '#00aaff',
+            border: 'none',
+            borderRadius: '6px',
+            color: 'white',
+            cursor: 'pointer',
+            fontSize: '1em',
+            opacity: isLoading ? 0.5 : 1,
+          }}>
+            Query
+          </button>
+        </form>
+      </div>
+      <style>{`
+        .thinking-indicator::after {
+          content: '▋';
+          animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+          50% { opacity: 0; }
+        }
+      `}</style>
+    </div>
+  );
+};
+
 // --- Main Application Component ---
 
 export const RealEstateEmpire: React.FC = () => {
@@ -511,7 +681,12 @@ export const RealEstateEmpire: React.FC = () => {
         return <AssetManagementView properties={properties} onSelect={(id) => console.log(id)} />;
       case 'hft_terminal':
         return <HighFrequencyTradingTerminal properties={properties} transactions={transactions} bots={tradingBots} dispatch={dispatch} />;
-      // Add other views here
+      case 'analytics_suite':
+        return <PredictiveAnalyticsSuite />;
+      case 'strategic_advisory':
+        return <StrategicAdvisoryView properties={properties} />;
+      case 'transaction_ledger':
+        return <TransactionLedgerView transactions={transactions} properties={properties} />;
       default:
         return <GlobalPortfolioDashboard properties={properties} />;
     }
