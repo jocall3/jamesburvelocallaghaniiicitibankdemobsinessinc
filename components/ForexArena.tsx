@@ -1,36 +1,31 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 
-const ForexArenaGlobalStyles = React.memo(() => {
-    useEffect(() => {
-        const styleId = 'forex-arena-global-styles';
-        if (document.getElementById(styleId)) {
-            return;
-        }
+const ForexArenaGlobalStyles = () => {
+  useEffect(() => {
+    const style = document.createElement('style');
+    style.id = 'forex-arena-global-styles';
+    style.innerHTML = `
+      @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+      * { box-sizing: border-box; }
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: #0a192f; }
+      ::-webkit-scrollbar-thumb { background: #233554; borderRadius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: #64ffda; }
+      .glass-panel { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+      .glass-panel:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+    `;
+    document.head.appendChild(style);
 
-        const style = document.createElement('style');
-        style.id = styleId;
-        style.textContent = `
-            @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
-            * { box-sizing: border-box; }
-            ::-webkit-scrollbar { width: 8px; }
-            ::-webkit-scrollbar-track { background: #0a192f; }
-            ::-webkit-scrollbar-thumb { background: #233554; borderRadius: 4px; }
-            ::-webkit-scrollbar-thumb:hover { background: #64ffda; }
-            .glass-panel { transition: transform 0.3s ease, box-shadow 0.3s ease; }
-            .glass-panel:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
-        `;
-        document.head.appendChild(style);
+    return () => {
+      const styleTag = document.getElementById('forex-arena-global-styles');
+      if (styleTag) {
+        document.head.removeChild(styleTag);
+      }
+    };
+  }, []);
 
-        return () => {
-            const styleElement = document.getElementById(styleId);
-            if (styleElement) {
-                document.head.removeChild(styleElement);
-            }
-        };
-    }, []);
-
-    return null;
-});
+  return null;
+};
 
 // -----------------------------------------------------------------------------
 // CORE TYPE DEFINITIONS & INTERFACES
