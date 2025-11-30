@@ -43,6 +43,26 @@ export interface RemitraxRecipientProfile {
   complianceFlags?: ('high_risk' | 'sanctioned_entity' | 'PEP' | 'low_risk' | 'verified_entity')[];
   transactionHistorySummary?: { totalSent: number; totalReceived: number; lastTransaction: string; };
   riskProfile?: 'low' | 'medium' | 'high';
+  digitalTwinId?: string;
+  socialGraphScore?: number;
+  aiBehavioralProfile?: { risk: 'low' | 'medium' | 'high'; summary: string; };
+  globalReputationScore?: number;
+  preferredCommunicationChannel?: 'email' | 'sms' | 'push' | 'holo_alert' | 'neuro_link_ping';
+  assetPortfolioSummary?: { totalValue: number; assetClasses: string[]; };
+  taxResidencies?: { country: string; taxId: string; }[];
+  biometricDataHash?: string;
+  lastKnownLocation?: { lat: number; lon: number; timestamp: string; };
+  associatedAIAgents?: string[];
+  decentralizedId?: string;
+  verifiedCredentials?: { type: string; issuer: string; validUntil: string; }[];
+  communicationPublicKey?: string;
+  preferredLanguage?: string;
+  socialMediaHandles?: { platform: string; handle: string; verified: boolean; }[];
+  transactionVelocityLimits?: { perHour: number; perDay: number; perMonth: number; };
+  customTags?: { tagName: string; tagValue: string; }[];
+  entityType?: 'individual' | 'corporation' | 'dao' | 'ai_agent';
+  onboardingDate?: string;
+  lastProfileUpdate?: string;
 }
 
 export interface RemitraxCurrency {
@@ -61,6 +81,20 @@ export interface RemitraxCurrency {
   crossChainCompatible?: boolean;
   smartContractCapabilities?: ('erc20' | 'erc721' | 'custom')[];
   volatilityIndex?: number;
+  underlyingAsset?: string;
+  issuingAuthority?: string;
+  energyConsumptionPerTx_kWh?: number;
+  networkTPS_current?: number;
+  quantumResistanceLevel?: 'none' | 'hybrid' | 'full';
+  decentralizationIndex?: number;
+  inflationRate_annual?: number;
+  stakingYield_apy?: number;
+  governanceModel?: 'on_chain' | 'off_chain' | 'hybrid';
+  privacyFeatures?: ('zk_snarks' | 'ring_signatures' | 'confidential_tx')[];
+  layerType?: 'L1' | 'L2' | 'application';
+  bridgeSupport?: string[];
+  ecosystemFundSize_usd?: number;
+  auditHistory?: { firm: string; date: string; result: 'pass' | 'fail' }[];
 }
 
 export interface ScheduledPaymentRule {
@@ -75,6 +109,16 @@ export interface ScheduledPaymentRule {
   aiAnalysisTags?: string[];
   geoFenceTrigger?: { lat: number; lon: number; radius: number; };
   biometricApprovalRequired?: boolean;
+  smartContractTrigger?: { address: string; function: string; };
+  oracleDependency?: { oracleId: string; dataPoint: string; };
+  adaptiveFrequency?: { enabled: boolean; aiModelId: string; };
+  multiTriggerLogic?: 'AND' | 'OR';
+  retryPolicy?: { maxRetries: number; delaySeconds: number; };
+  notificationOnExecution?: boolean;
+  cancelOnCondition?: string;
+  priorityExecution?: boolean;
+  gasPriceLimit?: number;
+  executionWindowHours?: { start: number; end: number; };
 }
 
 export interface AdvancedTransactionSettings {
@@ -98,6 +142,26 @@ export interface AdvancedTransactionSettings {
     triggerCondition: string; // e.g., "ETH/BTC < 0.05"
     slippageTolerance: number; // percentage
   };
+  timeLockDetails?: { releaseDate: string; releaseCondition?: string; };
+  aiFeeNegotiation?: { enabled: boolean; maxFeePercentage: number; };
+  networkCongestionStrategy?: 'wait' | 'bid_higher' | 'reroute';
+  regulatorySandboxId?: string;
+  zeroKnowledgeProofDetails?: { proofType: 'zkSNARK' | 'zkSTARK'; circuitId: string; };
+  transactionReplayProtection?: boolean;
+  decentralizedIdVerificationRequired?: boolean;
+  crossChainBridgeDetails?: { bridgeProvider: string; destinationChain: string; };
+  conditionalExecution?: { condition: string; revertOnFailure: boolean; };
+  metaTransactionEnabled?: boolean;
+  dataPayload?: { format: 'json' | 'hex' | 'text'; content: string; };
+  insurancePolicyId?: string;
+  disputeResolutionMechanism?: 'kleros' | 'arbitration_bot' | 'traditional';
+  transactionMemoEncryption?: boolean;
+  stateChannelCommit?: boolean;
+  batchingPolicy?: { enabled: boolean; maxBatchSize: number; maxDelaySeconds: number; };
+  gasTankId?: string;
+  simulationMode?: 'none' | 'optimistic' | 'full_state';
+  failoverRail?: PaymentRail;
+  complianceAutomationRulesetId?: string;
 }
 
 export interface SecurityAuditResult {
@@ -109,6 +173,15 @@ export interface SecurityAuditResult {
   recommendations: string[];
   complianceAlerts?: string[];
   threatVectorAnalysis?: { type: string; severity: 'low' | 'medium' | 'high'; description: string; }[];
+  aiThreatPrediction?: { threatType: string; confidence: number; }[];
+  behavioralAnomalyScore?: number;
+  geofencingAlert?: boolean;
+  deviceIntegrityCheck?: 'pass' | 'fail' | 'warning';
+  networkAnonymityScore?: number;
+  smartContractVulnerabilityScan?: { check: string; result: 'pass' | 'fail' }[];
+  socialEngineeringRisk?: 'low' | 'medium' | 'high';
+  quantumComputingThreatVector?: 'none' | 'imminent' | 'mitigated';
+  supplyChainAttackVector?: 'none' | 'possible' | 'detected';
 }
 
 export interface EnvironmentalImpactReport {
@@ -117,15 +190,21 @@ export interface EnvironmentalImpactReport {
     netCO2e: number;
     renewableEnergyUsedPercentage: number;
     recommendations?: string[];
+    energySourceMix?: { source: 'solar' | 'wind' | 'hydro' | 'geothermal' | 'fossil' | 'nuclear'; percentage: number; }[];
+    eWasteEstimate_grams?: number;
+    waterUsage_liters?: number;
+    sustainabilityRating?: 'A' | 'B' | 'C' | 'D' | 'F';
+    offsetProjectDetails?: { projectId: string; type: 'reforestation' | 'carbon_capture'; location: string; };
 }
 
 export interface RailSpecificDetails {
-    swift?: { bankName: string; bic: string; accountNumber: string; beneficiaryAddress: string; };
-    blockchain?: { network: 'ethereum' | 'polygon' | 'solana' | 'custom_dlt' | ''; gasLimit: string; dataPayload?: string; };
+    swift?: { bankName: string; bic: string; accountNumber: string; beneficiaryAddress: string; intermediaryBankBic?: string; purposeCode?: string; };
+    blockchain?: { network: 'ethereum' | 'polygon' | 'solana' | 'custom_dlt' | ''; gasLimit: string; dataPayload?: string; nonce?: number; tokenContractAddress?: string; };
     interstellar?: { galaxyId: string; starSystemAddress: string; vesselIdentifier?: string; warpDriveEfficiencyRating?: number; };
-    neuroLink?: { neuralSignatureType: 'brainwave' | 'retinal_pattern' | ''; recipientId: string; neuroSyncProtocolVersion?: string; };
-    aiContractEscrow?: { contractTemplateId: string; escrowConditions: string; resolutionAgentId?: string; immutableLedgerHash?: string; };
-    quantumpay?: { channelProtocol: 'quantum_tunnel_v2' | 'entanglement_link_v1'; encryptionStandard: 'QRC-256' | 'hybrid_post_quantum'; quantumSignatureAlgorithm?: string; }
+    neuroLink?: { neuralSignatureType: 'brainwave' | 'retinal_pattern' | ''; recipientId: string; neuroSyncProtocolVersion?: string; cognitiveLoadEstimate?: number; emotionalResonanceIndex?: number; };
+    aiContractEscrow?: { contractTemplateId: string; escrowConditions: string; resolutionAgentId?: string; immutableLedgerHash?: string; aiArbitratorModel?: string; disputeResolutionTimeframeDays?: number; };
+    quantumpay?: { channelProtocol: 'quantum_tunnel_v2' | 'entanglement_link_v1'; encryptionStandard: 'QRC-256' | 'hybrid_post_quantum'; quantumSignatureAlgorithm?: string; entanglementPairId?: string; qbitCoherenceLevel?: number; };
+    cashapp?: { cashtag: string; paymentId?: string; };
 }
 
 export interface TransactionSimulationResult {
@@ -134,6 +213,49 @@ export interface TransactionSimulationResult {
     successProbability: number;
     potentialFailurePoints: string[];
     optimalRoute: string[];
+    costBreakdown?: { networkFee: number; serviceFee: number; tax: number; };
+    regulatoryHurdles?: { jurisdiction: string; regulation: string; }[];
+    liquidityAnalysis?: { sufficient: boolean; slippagePercentage?: number; };
+    counterpartyRiskScore?: number;
+    recommendedAlternativeRoutes?: { rail: PaymentRail; estimatedFee: number; estimatedTime: string; }[];
+    finalityConfidence?: number;
+}
+
+export interface AITransactionAgent {
+    agentId: string;
+    model: string;
+    purpose: 'fee_negotiation' | 'route_optimization' | 'compliance_check' | 'arbitration';
+    autonomyLevel: 'human_in_the_loop' | 'supervised' | 'fully_autonomous';
+    performanceMetrics: { successRate: number; averageCostSaving: number; };
+    operationalLog: string[];
+}
+
+export interface QuantumNetworkStatus {
+    globalStatus: 'online' | 'degraded' | 'offline';
+    activeNodes: number;
+    entanglementSuccessRate: number;
+    averageLatency_ms: number;
+    currentThreatLevel: 'green' | 'yellow' | 'red';
+    activeProtocolVersion: string;
+}
+
+export interface TransactionTraceabilityReport {
+    traceId: string;
+    hops: {
+        nodeId: string;
+        timestamp: string;
+        action: string;
+        metadata?: any;
+    }[];
+    originatorData: {
+        walletAddress: string;
+        geo: string;
+    };
+    beneficiaryData: {
+        walletAddress: string;
+        geo: string;
+    };
+    complianceChecksPassed: string[];
 }
 
 interface SendMoneyViewProps {
