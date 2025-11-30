@@ -4,9 +4,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 // EXPANDED CORE ARCHITECTURE & HYPER-TYPED ABSTRACTIONS
 // -----------------------------------------------------------------------------
 
-type ViewMode = 'DASHBOARD' | 'ASSETS' | 'TRADING' | 'INTELLIGENCE' | 'OPERATIONS' | 'SECURITY' | 'COMMUNICATIONS' | 'PROFILE';
-type AssetCategory = 'JETS' | 'YACHTS' | 'REAL_ESTATE' | 'SECURITY' | 'SPACE' | 'SATELLITES' | 'QUANTUM' | 'CYBERNETICS';
-type AIStatus = 'IDLE' | 'ANALYZING' | 'PROCESSING' | 'GENERATING' | 'OPTIMIZING' | 'EXECUTING_TRADE' | 'SIMULATING';
+type ViewMode = 'DASHBOARD' | 'ASSETS' | 'TRADING' | 'INTELLIGENCE' | 'OPERATIONS' | 'SECURITY' | 'COMMUNICATIONS' | 'PROFILE' | 'STRATEGY' | 'GEIN_VIEW' | 'RESEARCH';
+type AssetCategory = 'JETS' | 'YACHTS' | 'REAL_ESTATE' | 'SECURITY' | 'SPACE' | 'SATELLITES' | 'QUANTUM' | 'CYBERNETICS' | 'BIO_TECH' | 'FUSION_ENERGY';
+type AIStatus = 'IDLE' | 'ANALYZING' | 'THINKING' | 'PROCESSING' | 'GENERATING' | 'OPTIMIZING' | 'EXECUTING_TRADE' | 'SIMULATING' | 'AWAITING_INPUT';
+type CognitiveModel = 'GEMINI_2.5_PRO' | 'GEMINI_2.5_FLASH' | 'AETHELRED_CORE_V3';
 
 interface Asset {
   id: string;
@@ -82,6 +83,22 @@ interface Operation {
   riskLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 }
 
+interface GeopoliticalData {
+  region: string;
+  stabilityIndex: number;
+  opportunityScore: number;
+  threatLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+}
+
+interface ResearchProject {
+  id: string;
+  field: string;
+  title: string;
+  status: 'THEORETICAL' | 'EXPERIMENTAL' | 'APPLIED' | 'CLASSIFIED';
+  breakthroughProbability: number;
+  leadScientist: string;
+}
+
 // -----------------------------------------------------------------------------
 // AESTHETIC & DESIGN SYSTEM (THE "BLUE CHIP" FOUNDATION)
 // -----------------------------------------------------------------------------
@@ -128,6 +145,9 @@ const ICONS = {
   operations: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>,
   communications: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,
   trading: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M2.5 2v18h20"/><path d="M7 16V8l4 4 4-4v8"/></svg>,
+  strategy: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M18 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M12 12m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>,
+  gein: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="2"></circle><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.93 19.07l1.41-1.41"/><path d="M17.66 6.34l1.41-1.41"/></svg>,
+  research: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>,
 };
 
 const GLOBAL_ASSETS: Asset[] = [
@@ -140,7 +160,9 @@ const GLOBAL_ASSETS: Asset[] = [
   { id: 'SPC-001', category: 'SPACE', title: 'Orbital Station "Nexus" Module', description: 'Private research and leisure module attached to commercial station.', specs: { Orbit: 'LEO', Capacity: '4', Duration: '14 Days', Training: 'Required' }, availability: 'Launch Window Q4', value: '$55,000,000', roi: 'Intangible', imageGradient: 'linear-gradient(135deg, #020024 0%, #090979 35%, #00d4ff 100%)', aiAnalysis: 'Pre-flight medical clearance pending. Zero-G adaptation protocol generated.' },
   { id: 'SAT-001', category: 'SATELLITES', title: 'Orion Constellation (x3)', description: 'Private low-earth orbit satellite network for secure, high-bandwidth global communication.', specs: { Orbit: 'LEO 550km', Bandwidth: '100 Gbps', Coverage: 'Global', Encryption: 'Quantum-Resistant' }, availability: 'Online', value: '$1,200,000,000', roi: 'Strategic', imageGradient: 'linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)', aiAnalysis: 'Network integrity at 99.999%. Optimal for routing sensitive data during Operation Nightfall.' },
   { id: 'Q-001', category: 'QUANTUM', title: 'Aethelred Quantum Core', description: 'On-premise 4,096-qubit quantum computer for complex simulations and cryptography.', specs: { Qubits: '4,096', Coherence: '150μs', Location: 'Sub-level 7, Geneva', Status: 'Calibrating' }, availability: 'Restricted', value: 'Priceless', roi: 'Exponential', imageGradient: 'linear-gradient(135deg, #4776E6 0%, #8E54E9 100%)', aiAnalysis: 'Currently simulating market collapse scenarios. 1.2M variables processed per second.' },
-  { id: 'CYBER-001', category: 'CYBERNETICS', title: 'Project Chimera Augments', description: 'Suite of neural interface and physical enhancement cybernetics for executive team.', specs: { Type: 'Neural Lace', Bandwidth: '40 Tbps', Enhancement: 'Cognitive/Reflex', Users: '3' }, availability: 'Active', value: 'N/A', roi: 'Operational Supremacy', imageGradient: 'linear-gradient(135deg, #1D2B64 0%, #F8CDDA 100%)', aiAnalysis: 'Biometric data streams are nominal. Cognitive load is within acceptable parameters.' }
+  { id: 'CYBER-001', category: 'CYBERNETICS', title: 'Project Chimera Augments', description: 'Suite of neural interface and physical enhancement cybernetics for executive team.', specs: { Type: 'Neural Lace', Bandwidth: '40 Tbps', Enhancement: 'Cognitive/Reflex', Users: '3' }, availability: 'Active', value: 'N/A', roi: 'Operational Supremacy', imageGradient: 'linear-gradient(135deg, #1D2B64 0%, #F8CDDA 100%)', aiAnalysis: 'Biometric data streams are nominal. Cognitive load is within acceptable parameters.' },
+  { id: 'BIO-001', category: 'BIO_TECH', title: 'CRISPR-GeneSys Platform', description: 'Automated genetic engineering suite for rapid prototyping of bespoke biological solutions.', specs: { Throughput: '10,000 samples/hr', Precision: '99.998%', Application: 'Longevity/Disease' }, availability: 'Online', value: '$4,500,000,000', roi: '+25.8% / yr', imageGradient: 'linear-gradient(135deg, #00467F 0%, #A5CC82 100%)', aiAnalysis: 'Predictive modeling indicates high probability of breakthrough in cellular regeneration within 6 months.' },
+  { id: 'FUS-001', category: 'FUSION_ENERGY', title: 'Tokamak "Helios" Core', description: 'Compact, stable fusion reactor providing clean, virtually limitless energy for private installations.', specs: { Output: '500 MW', Plasma Temp: '150M °C', Uptime: '98.2%', Fuel: 'Deuterium-Tritium' }, availability: 'Operational', value: '$15,000,000,000', roi: 'Paradigm Shift', imageGradient: 'linear-gradient(135deg, #ff9a00 0%, #ff5400 100%)', aiAnalysis: 'Energy grid dependency reduced to zero. Excess power can be sold for strategic advantage.' },
 ];
 
 // -----------------------------------------------------------------------------
@@ -156,6 +178,9 @@ const ConciergeService: React.FC = () => {
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
   const [currentTime, setCurrentTime] = useState<string>('');
   const [aiStatus, setAiStatus] = useState<AIStatus>('IDLE');
+  const [cognitiveModel, setCognitiveModel] = useState<CognitiveModel>('GEMINI_2.5_PRO');
+  const [thinkingBudget, setThinkingBudget] = useState<number>(100);
+  const [systemInstruction, setSystemInstruction] = useState<string>('You are a hyper-intelligent AI concierge. Be concise, precise, and proactive.');
   const [chatInput, setChatInput] = useState('');
   
   const [userProfile] = useState<UserProfile>({ name: 'Alexander V.', title: 'Global Chairman', clearanceLevel: 'OMEGA-1', netWorth: '$42,850,000,000', liquidAssets: '$1,250,000,000', reputationScore: 99.8, biometrics: { heartRate: 62, stressLevel: 12, focusIndex: 94 } });
@@ -164,6 +189,8 @@ const ConciergeService: React.FC = () => {
   const [notifications] = useState<Notification[]>([ { id: 'n1', title: 'Asset Acquisition', message: 'The Tokyo commercial district deal has closed.', priority: 'HIGH', timestamp: Date.now(), read: false }, { id: 'n2', title: 'Maintenance Alert', message: 'Gulfstream G800 requires scheduled avionics update.', priority: 'MEDIUM', timestamp: Date.now(), read: false } ]);
   const [marketData, setMarketData] = useState<MarketData[]>([]);
   const [operations] = useState<Operation[]>([ { id: 'OP-001', codename: 'Nightfall', objective: 'Secure compromised data server', location: 'Singapore', status: 'ACTIVE', personnel: 8, assets: ['SEC-001', 'JET-001'], riskLevel: 'HIGH' }, { id: 'OP-002', codename: 'Golden Fleece', objective: 'Acquire target asset', location: 'Geneva', status: 'PLANNING', personnel: 3, assets: [], riskLevel: 'MEDIUM' }, { id: 'OP-003', codename: 'Echo Shard', objective: 'Monitor competitor comms', location: 'Global', status: 'SUCCESS', personnel: 5, assets: ['SAT-001'], riskLevel: 'LOW' } ]);
+  const [geopoliticalData] = useState<GeopoliticalData[]>([ { region: 'East Asia', stabilityIndex: 7.2, opportunityScore: 9.1, threatLevel: 'MEDIUM' }, { region: 'Eurozone', stabilityIndex: 6.8, opportunityScore: 7.5, threatLevel: 'LOW' }, { region: 'North America', stabilityIndex: 8.1, opportunityScore: 8.2, threatLevel: 'LOW' }, { region: 'Sub-Saharan Africa', stabilityIndex: 4.5, opportunityScore: 8.8, threatLevel: 'HIGH' }, ]);
+  const [researchProjects] = useState<ResearchProject[]>([ { id: 'RP-001', field: 'Quantum Physics', title: 'Stable Wormhole Transference', status: 'THEORETICAL', breakthroughProbability: 12.5, leadScientist: 'Dr. Aris Thorne' }, { id: 'RP-002', field: 'Bio-Technology', title: 'Project Lazarus: Cellular De-aging', status: 'EXPERIMENTAL', breakthroughProbability: 68.2, leadScientist: 'Dr. Lena Petrova' }, { id: 'RP-003', field: 'AI', title: 'True General Consciousness', status: 'CLASSIFIED', breakthroughProbability: 99.9, leadScientist: 'SYSTEM' }, ]);
 
   // ---------------------------------------------------------------------------
   // ASYNCHRONOUS LOGIC & SIMULATED REALITY ENGINE
@@ -191,17 +218,6 @@ const ConciergeService: React.FC = () => {
     return () => clearInterval(marketTimer);
   }, []);
 
-  useEffect(() => {
-    if (aiStatus !== 'IDLE' && aiStatus !== 'ANALYZING') {
-      const nextStatus: Record<string, AIStatus> = { PROCESSING: 'GENERATING', GENERATING: 'IDLE', EXECUTING_TRADE: 'IDLE', SIMULATING: 'IDLE' };
-      const next = nextStatus[aiStatus];
-      if (next) {
-        const timer = setTimeout(() => setAiStatus(next), 1500);
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [aiStatus]);
-
   // ---------------------------------------------------------------------------
   // CORE FUNCTIONALITY & EVENT HANDLERS
   // ---------------------------------------------------------------------------
@@ -213,16 +229,27 @@ const ConciergeService: React.FC = () => {
     setChatInput('');
     setAiStatus('ANALYZING');
 
-    setTimeout(() => {
-      setAiStatus('PROCESSING');
+    const processRequest = () => {
       setTimeout(() => {
-        const responses = [ "I've analyzed the request. Initiating protocols.", "Cross-referencing with global database. One moment.", "Optimization complete. The asset has been allocated.", "I detect a 94% probability of success for this directive.", "Updating the ledger. Your privacy is secured." ];
-        const randomResponse = responses[Math.floor(Math.random() * responses.length)];
-        setMessages(prev => [...prev, { id: (Date.now() + 1).toString(), sender: 'AI_CORE', content: randomResponse, timestamp: Date.now() }]);
-        setAiStatus('GENERATING');
-      }, 1500);
-    }, 1000);
-  }, [chatInput]);
+        setAiStatus('PROCESSING');
+        setTimeout(() => {
+          const responses = [ "I've analyzed the request. Initiating protocols.", "Cross-referencing with global database. One moment.", "Optimization complete. The asset has been allocated.", "I detect a 94% probability of success for this directive.", "Updating the ledger. Your privacy is secured." ];
+          const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+          setMessages(prev => [...prev, { id: (Date.now() + 1).toString(), sender: 'AI_CORE', content: randomResponse, timestamp: Date.now() }]);
+          setAiStatus('GENERATING');
+          setTimeout(() => setAiStatus('IDLE'), 1000);
+        }, 1500);
+      }, 1000);
+    };
+
+    if (cognitiveModel !== 'GEMINI_2.5_FLASH' || thinkingBudget > 0) {
+      setAiStatus('THINKING');
+      const thinkingTime = 1000 + (thinkingBudget / 100) * 1500;
+      setTimeout(processRequest, thinkingTime);
+    } else {
+      processRequest();
+    }
+  }, [chatInput, cognitiveModel, thinkingBudget]);
 
   const formatCurrency = (val: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val);
 
@@ -269,6 +296,9 @@ const ConciergeService: React.FC = () => {
       <div style={styles.sidebarIcon(view === 'OPERATIONS')} onClick={() => setView('OPERATIONS')}>{ICONS.operations}</div>
       <div style={styles.sidebarIcon(view === 'SECURITY')} onClick={() => setView('SECURITY')}>{ICONS.security}</div>
       <div style={styles.sidebarIcon(view === 'COMMUNICATIONS')} onClick={() => setView('COMMUNICATIONS')}>{ICONS.communications}</div>
+      <div style={styles.sidebarIcon(view === 'STRATEGY')} onClick={() => setView('STRATEGY')}>{ICONS.strategy}</div>
+      <div style={styles.sidebarIcon(view === 'GEIN_VIEW')} onClick={() => setView('GEIN_VIEW')}>{ICONS.gein}</div>
+      <div style={styles.sidebarIcon(view === 'RESEARCH')} onClick={() => setView('RESEARCH')}>{ICONS.research}</div>
       <div style={{ flex: 1 }} />
       <div style={styles.sidebarIcon(view === 'PROFILE')} onClick={() => setView('PROFILE')}>{ICONS.profile}</div>
     </div>
@@ -301,7 +331,7 @@ const ConciergeService: React.FC = () => {
     <div style={{ animation: 'fadeIn 0.5s ease' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
         <h2 style={{ fontSize: '2rem', fontWeight: 300, margin: 0 }}>Asset Portfolio</h2>
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>{(['JETS', 'YACHTS', 'REAL_ESTATE', 'SECURITY', 'SPACE', 'SATELLITES', 'QUANTUM', 'CYBERNETICS'] as AssetCategory[]).map(cat => (<button key={cat} onClick={() => setActiveCategory(cat)} style={{ background: activeCategory === cat ? THEME.colors.primary : 'transparent', color: activeCategory === cat ? '#000' : '#888', border: `1px solid ${activeCategory === cat ? THEME.colors.primary : '#333'}`, padding: '8px 16px', borderRadius: '20px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold', transition: 'all 0.3s' }}>{cat.replace('_', ' ')}</button>))}</div>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>{(['JETS', 'YACHTS', 'REAL_ESTATE', 'SECURITY', 'SPACE', 'SATELLITES', 'QUANTUM', 'CYBERNETICS', 'BIO_TECH', 'FUSION_ENERGY'] as AssetCategory[]).map(cat => (<button key={cat} onClick={() => setActiveCategory(cat)} style={{ background: activeCategory === cat ? THEME.colors.primary : 'transparent', color: activeCategory === cat ? '#000' : '#888', border: `1px solid ${activeCategory === cat ? THEME.colors.primary : '#333'}`, padding: '8px 16px', borderRadius: '20px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold', transition: 'all 0.3s' }}>{cat.replace('_', ' ')}</button>))}</div>
       </div>
       <div style={styles.assetGrid}>{GLOBAL_ASSETS.filter(a => a.category === activeCategory).map(asset => (<div key={asset.id} style={styles.assetCard} onClick={() => setSelectedAsset(asset)} onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-5px)'; e.currentTarget.style.boxShadow = THEME.shadows.card; }} onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none'; }}><div style={{ height: '200px', background: asset.imageGradient, position: 'relative', padding: '20px' }}><div style={{ position: 'absolute', top: '20px', right: '20px', background: 'rgba(0,0,0,0.5)', padding: '5px 10px', borderRadius: '4px', backdropFilter: 'blur(5px)', fontSize: '0.8rem' }}>{asset.availability}</div><div style={{ position: 'absolute', bottom: '20px', left: '20px' }}><h3 style={{ margin: 0, fontSize: '1.4rem', textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>{asset.title}</h3></div></div><div style={{ padding: '20px' }}><div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px', fontSize: '0.9rem', color: '#888' }}><span>ID: {asset.id}</span><span style={{ color: THEME.colors.primary }}>{asset.value}</span></div><p style={{ color: '#ccc', fontSize: '0.95rem', lineHeight: '1.5', marginBottom: '20px' }}>{asset.description}</p><div style={{ borderTop: '1px solid #222', paddingTop: '15px', display: 'flex', flexWrap: 'wrap', gap: '10px' }}>{Object.entries(asset.specs).slice(0, 3).map(([key, val]) => (<span key={key} style={styles.tag}>{key}: {val}</span>))}</div></div></div>))}</div>
     </div>
@@ -324,6 +354,80 @@ const ConciergeService: React.FC = () => {
     </div>
   );
 
+  const renderStrategyView = () => (
+    <div style={{ animation: 'fadeIn 0.5s ease', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '30px', height: 'calc(100vh - 160px)' }}>
+      <div>
+        <h2 style={{ fontSize: '2rem', fontWeight: 300, marginBottom: '20px' }}>Geopolitical Dashboard</h2>
+        <div style={{ backgroundColor: THEME.colors.surface, border: `1px solid ${THEME.colors.border}`, borderRadius: '8px', padding: '20px' }}>
+          <div style={{ height: '300px', background: '#111', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#444', marginBottom: '20px', border: `1px solid ${THEME.colors.border}` }}>WORLD MAP VISUALIZATION</div>
+          {geopoliticalData.map(d => (
+            <div key={d.region} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: `1px solid ${THEME.colors.border}` }}>
+              <span>{d.region}</span>
+              <span style={{ color: d.threatLevel === 'HIGH' || d.threatLevel === 'CRITICAL' ? THEME.colors.danger : THEME.colors.warning }}>Threat: {d.threatLevel}</span>
+              <span style={{ color: THEME.colors.success }}>Opportunity: {d.opportunityScore}/10</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div>
+        <h2 style={{ fontSize: '2rem', fontWeight: 300, marginBottom: '20px' }}>Long-Term Directives</h2>
+        <div style={{ backgroundColor: THEME.colors.surface, border: `1px solid ${THEME.colors.border}`, borderRadius: '8px', padding: '20px' }}>
+          <div style={styles.formGroup}>
+            <label style={styles.formLabel}>Directive Prime: Project Genesis</label>
+            <p style={{ color: '#ccc', margin: '5px 0 15px' }}>Achieve technological singularity and ensure benevolent outcome for stakeholders.</p>
+          </div>
+          <div style={styles.formGroup}>
+            <label style={styles.formLabel}>Directive Beta: Market Hegemony</label>
+            <p style={{ color: '#ccc', margin: '5px 0 15px' }}>Attain a controlling interest in all key emerging technology sectors by 2040.</p>
+          </div>
+          <button style={{ ...styles.button, width: '100%', marginTop: '20px' }}>Run Scenario Simulations</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderGeinView = () => (
+    <div style={{ animation: 'fadeIn 0.5s ease', height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <h2 style={{ fontSize: '2rem', fontWeight: 300, marginBottom: '30px' }}>Global Entity Interaction Network (GEIN)</h2>
+      <div style={{ flex: 1, background: THEME.colors.surface, border: `1px solid ${THEME.colors.border}`, borderRadius: '8px', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', textAlign: 'center', color: THEME.colors.primary, zIndex: 1 }}>
+          <div style={{ color: THEME.colors.ai, fontSize: '3rem' }}>{ICONS.gein}</div>
+          <h3 style={{ margin: '10px 0' }}>VISUALIZATION ACTIVE</h3>
+          <p style={{ color: '#888', margin: 0 }}>Parsing 1.2 ZB of relational data...</p>
+        </div>
+        <svg width="100%" height="100%" style={{ position: 'absolute', top: 0, left: 0, zIndex: 0, opacity: 0.05 }}>
+          <defs><radialGradient id="gein-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor={THEME.colors.ai} /><stop offset="100%" stopColor={THEME.colors.background} /></radialGradient></defs>
+          <circle cx="50%" cy="50%" r="25%" fill="url(#gein-glow)" />
+          {[...Array(50)].map((_, i) => (<line key={i} x1={`${Math.random() * 100}%`} y1={`${Math.random() * 100}%`} x2={`${Math.random() * 100}%`} y2={`${Math.random() * 100}%`} stroke={THEME.colors.border} strokeWidth="0.5" />))}
+        </svg>
+      </div>
+    </div>
+  );
+
+  const renderResearchView = () => (
+    <div style={{ animation: 'fadeIn 0.5s ease' }}>
+      <h2 style={{ fontSize: '2rem', fontWeight: 300, marginBottom: '30px' }}>R&D Nexus</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: '30px' }}>
+        {researchProjects.map(p => (
+          <div key={p.id} style={styles.kpiCard}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+              <h3 style={{ margin: 0, color: THEME.colors.primary }}>{p.title}</h3>
+              <span style={styles.tag}>{p.field}</span>
+            </div>
+            <p style={{ color: '#aaa', fontSize: '0.9rem' }}>Lead: {p.leadScientist}</p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px' }}>
+              <span style={{ color: '#888' }}>Status: {p.status}</span>
+              <span style={{ color: THEME.colors.ai, fontWeight: 'bold' }}>{p.breakthroughProbability}%</span>
+            </div>
+            <div style={{ height: '4px', background: '#222', borderRadius: '2px', marginTop: '5px' }}>
+              <div style={{ width: `${p.breakthroughProbability}%`, height: '100%', background: `linear-gradient(90deg, ${THEME.colors.accent}, ${THEME.colors.ai})`, borderRadius: '2px' }}></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
   const renderPlaceholder = (title: string, message: string) => (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#444', flexDirection: 'column', animation: 'fadeIn 0.5s ease' }}>
       <div style={{ fontSize: '4rem', marginBottom: '20px' }}>✑</div>
@@ -334,8 +438,38 @@ const ConciergeService: React.FC = () => {
 
   const renderAI = () => (
     <div style={styles.aiPanel}>
-      <div style={{ padding: '20px', borderBottom: `1px solid ${THEME.colors.border}`, display: 'flex', alignItems: 'center', gap: '10px' }}><div style={{ color: THEME.colors.ai }}>{ICONS.ai}</div><div><div style={{ fontWeight: 'bold', color: '#fff' }}>Concierge AI Core</div><div style={{ fontSize: '0.7rem', color: aiStatus === 'IDLE' ? '#666' : THEME.colors.ai }}>{aiStatus === 'IDLE' ? 'STANDBY' : aiStatus + '...'}</div></div></div>
-      <div style={styles.chatWindow}>{messages.map(msg => (<div key={msg.id} style={styles.messageBubble(msg.sender)}>{msg.content}<div style={{ fontSize: '0.6rem', opacity: 0.5, marginTop: '5px', textAlign: 'right' }}>{new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div></div>))}{aiStatus !== 'IDLE' && (<div style={{ alignSelf: 'flex-start', color: '#666', fontSize: '0.8rem', fontStyle: 'italic' }}>AI is typing...</div>)}</div>
+      <div style={{ padding: '20px', borderBottom: `1px solid ${THEME.colors.border}` }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '15px' }}>
+          <div style={{ color: THEME.colors.ai }}>{ICONS.ai}</div>
+          <div>
+            <div style={{ fontWeight: 'bold', color: '#fff' }}>Concierge AI Core</div>
+            <div style={{ fontSize: '0.7rem', color: aiStatus === 'IDLE' ? '#666' : THEME.colors.ai }}>{aiStatus === 'IDLE' ? 'STANDBY' : aiStatus.replace('_', ' ') + '...'}</div>
+          </div>
+        </div>
+        <div style={styles.formGroup}>
+          <label style={styles.formLabel}>Cognitive Model</label>
+          <select value={cognitiveModel} onChange={e => setCognitiveModel(e.target.value as CognitiveModel)} style={{...styles.formInput, padding: '8px'}}>
+            <option value="GEMINI_2.5_PRO">Gemini 2.5 Pro</option>
+            <option value="GEMINI_2.5_FLASH">Gemini 2.5 Flash</option>
+            <option value="AETHELRED_CORE_V3">Aethelred Core v3 (Classified)</option>
+          </select>
+        </div>
+        {cognitiveModel === 'GEMINI_2.5_FLASH' && (
+          <div style={styles.formGroup}>
+            <label style={styles.formLabel}>Thinking Budget: {thinkingBudget}% {thinkingBudget === 0 && '(Disabled)'}</label>
+            <input type="range" min="0" max="100" value={thinkingBudget} onChange={e => setThinkingBudget(Number(e.target.value))} style={{ width: '100%' }} />
+          </div>
+        )}
+      </div>
+      <div style={{ padding: '20px', borderBottom: `1px solid ${THEME.colors.border}` }}>
+        <label style={styles.formLabel}>System Instruction</label>
+        <textarea 
+          style={{ ...styles.formInput, height: '60px', resize: 'none', fontSize: '0.8rem' }} 
+          value={systemInstruction}
+          onChange={e => setSystemInstruction(e.target.value)}
+        />
+      </div>
+      <div style={styles.chatWindow}>{messages.map(msg => (<div key={msg.id} style={styles.messageBubble(msg.sender)}>{msg.content}<div style={{ fontSize: '0.6rem', opacity: 0.5, marginTop: '5px', textAlign: 'right' }}>{new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div></div>))}{aiStatus !== 'IDLE' && aiStatus !== 'AWAITING_INPUT' && (<div style={{ alignSelf: 'flex-start', color: '#666', fontSize: '0.8rem', fontStyle: 'italic' }}>AI is processing...</div>)}</div>
       <div style={styles.inputArea}><input style={styles.input} placeholder="Command the system..." value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()} /><button onClick={handleSendMessage} style={{ background: THEME.colors.primary, border: 'none', borderRadius: '6px', width: '40px', cursor: 'pointer', color: '#000' }}>{ICONS.send}</button></div>
     </div>
   );
@@ -354,6 +488,9 @@ const ConciergeService: React.FC = () => {
           {view === 'ASSETS' && renderAssets()}
           {view === 'TRADING' && renderTrading()}
           {view === 'OPERATIONS' && renderOperations()}
+          {view === 'STRATEGY' && renderStrategyView()}
+          {view === 'GEIN_VIEW' && renderGeinView()}
+          {view === 'RESEARCH' && renderResearchView()}
           {view === 'INTELLIGENCE' && renderPlaceholder('Global Intelligence Matrix', 'Data streams are being decrypted. Stand by.')}
           {view === 'SECURITY' && renderPlaceholder('Cyber-Security Nexus', 'Network integrity scan in progress. All systems nominal.')}
           {view === 'COMMUNICATIONS' && renderPlaceholder('Secure Communications', 'Quantum-encrypted channels are standing by.')}
