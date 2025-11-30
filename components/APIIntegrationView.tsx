@@ -3,6 +3,7 @@ import { DataContext } from '../context/DataContext';
 import { APIStatus } from '../types';
 import Card from './Card';
 import { ResponsiveContainer, AreaChart, Area, Tooltip as RechartsTooltip, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend, PieChart, Pie, Cell, RadialBarChart, RadialBar } from 'recharts';
+import { GoogleGenerativeAI, ChatSession } from "@google/generative-ai";
 
 function SettingsIcon(props: React.SVGProps<SVGSVGElement>) {
     return (
@@ -68,67 +69,88 @@ const AIChatAssistant: React.FC<{ geminiApiKey: string | null }> = ({ geminiApiK
     const [chatMessages, setChatMessages] = useState<{ sender: 'user' | 'ai', text: string, timestamp: string }[]>([]);
     const [chatInput, setChatInput] = useState('');
     const [isTyping, setIsTyping] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const chatSessionRef = useRef<ChatSession | null>(null);
+    const chatContainerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (geminiApiKey) {
+            try {
+                const genAI = new GoogleGenerativeAI(geminiApiKey);
+                const model = genAI.getGenerativeModel({
+                    model: "gemini-2.5-flash",
+                    systemInstruction: "You are GEIN (Global Enterprise Intelligence Network), an AI Business Assistant integrated into an Enterprise Operating System. Your purpose is to help users with API monitoring, financial insights, high-frequency trading, legal compliance, supply chain logistics, HR, workflow automation, and business intelligence. Be concise, professional, and helpful.",
+                });
+                chatSessionRef.current = model.startChat({
+                    history: [],
+                });
+                setError(null);
+            } catch (e: any) {
+                console.error("Error initializing Gemini:", e);
+                setError("Failed to initialize AI. Please check your API key.");
+            }
+        }
+    }, [geminiApiKey]);
 
     const handleSendMessage = async () => {
-        if (chatInput.trim() === '') return;
+        if (chatInput.trim() === '' || !geminiApiKey || !chatSessionRef.current || isTyping) return;
 
-        const newUserMessage = { sender: 'user' as const, text: chatInput, timestamp: new Date().toLocaleTimeString() };
+        const userMessageText = chatInput;
+        const newUserMessage = { sender: 'user' as const, text: userMessageText, timestamp: new Date().toLocaleTimeString() };
         setChatMessages(prev => [...prev, newUserMessage]);
         setChatInput('');
         setIsTyping(true);
+        setError(null);
 
-        setTimeout(() => {
-            const aiResponse = generateAIResponse(chatInput, geminiApiKey);
-            setChatMessages(prev => [...prev, { sender: 'ai' as const, text: aiResponse, timestamp: new Date().toLocaleTimeString() }]);
+        try {
+            const stream = await chatSessionRef.current.sendMessageStream(userMessageText);
+
+            let aiResponseText = '';
+            setChatMessages(prev => [...prev, { sender: 'ai' as const, text: '', timestamp: new Date().toLocaleTimeString() }]);
+
+            for await (const chunk of stream.stream) {
+                const chunkText = chunk.text();
+                aiResponseText += chunkText;
+                setChatMessages(prev => {
+                    const newMessages = [...prev];
+                    const lastMessage = newMessages[newMessages.length - 1];
+                    if (lastMessage && lastMessage.sender === 'ai') {
+                        lastMessage.text = aiResponseText;
+                        lastMessage.timestamp = new Date().toLocaleTimeString();
+                    }
+                    return newMessages;
+                });
+            }
+        } catch (e: any) {
+            console.error("Error sending message to Gemini:", e);
+            const errorMessage = e instanceof Error ? e.message : "An error occurred while communicating with the AI.";
+            setError(`AI Error: ${errorMessage}`);
+            setChatMessages(prev => {
+                const newMessages = [...prev];
+                const lastMessage = newMessages[newMessages.length - 1];
+                if (lastMessage && lastMessage.sender === 'ai' && lastMessage.text === '') {
+                    newMessages.pop();
+                }
+                return newMessages;
+            });
+        } finally {
             setIsTyping(false);
-        }, 1500 + Math.random() * 1000);
-    };
-
-    const generateAIResponse = (query: string, apiKey: string | null): string => {
-        if (!apiKey) {
-            return "Please configure your Google Gemini API key to enable AI functionalities.";
         }
-        query = query.toLowerCase();
-        if (query.includes("hello") || query.includes("hi")) {
-            return "Hello! How can I assist you with your business operations today? I can provide insights, automate tasks, or answer questions.";
-        } else if (query.includes("api status")) {
-            return "The system APIs are currently operational. Google Gemini: 85ms, Modern Treasury: 120ms. Would you like a detailed report?";
-        } else if (query.includes("cash flow")) {
-            return "Your projected cash flow for the next quarter shows a 15% increase, primarily driven by new subscription revenues. I can generate a detailed forecast report for you.";
-        } else if (query.includes("fraud detection")) {
-            return "Our AI-powered fraud detection system has flagged 3 suspicious transactions in the last 24 hours. Review is recommended. Would you like to see the details?";
-        } else if (query.includes("optimize workflow")) {
-            return "Based on your recent activities, I recommend automating the reconciliation process for Modern Treasury payments. This could save approximately 5 hours per week. Shall I initiate a setup wizard?";
-        } else if (query.includes("kpis")) {
-            return "Your key performance indicators are looking strong. Customer acquisition cost is down 8%, and customer lifetime value is up 12%. What specific KPIs are you interested in?";
-        } else if (query.includes("hft") || query.includes("trading")) {
-            return "The High-Frequency Trading module is active. The 'QuantumLeap' algorithm is currently showing a 2.5% intraday profit. Market volatility is moderate. I can execute a new strategy if you'd like.";
-        } else if (query.includes("legal") || query.includes("compliance")) {
-            return "The Legal & Compliance AI has scanned 5 new regulatory updates from the SEC and FINRA in the last 24 hours. No immediate action is required, but a summary report has been generated for your review.";
-        } else if (query.includes("supply chain") || query.includes("logistics")) {
-            return "AI analysis of the supply chain indicates a potential 7-day delay for shipments from our East Asia supplier due to port congestion. I have already calculated three alternative routing options to mitigate the impact.";
-        } else if (query.includes("hr") || query.includes("human resources")) {
-            return "The HR dashboard shows a 5% increase in employee engagement this quarter. AI sentiment analysis of internal communications is 85% positive. I can also show you the top candidates for the Senior Engineer role.";
-        } else if (query.includes("help")) {
-            return "I can help with API monitoring, financial insights, HFT, legal, supply chain, HR, workflow automation, business intelligence, and more. Just ask!";
-        }
-        return "I'm sorry, I couldn't find a direct answer to that. Could you please rephrase or ask about a different topic? I'm still learning!";
     };
 
     useEffect(() => {
-        const chatContainer = document.getElementById('chat-messages');
-        if (chatContainer) {
-            chatContainer.scrollTop = chatContainer.scrollHeight;
+        if (chatContainerRef.current) {
+            chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
         }
     }, [chatMessages]);
 
     return (
-        <Card title="AI Business Assistant">
+        <Card title="AI Business Assistant (GEIN)">
             <div className="flex flex-col h-96">
-                <div id="chat-messages" className="flex-grow overflow-y-auto p-4 space-y-4 bg-gray-900 rounded-lg border border-gray-700 mb-4">
+                <div ref={chatContainerRef} id="chat-messages" className="flex-grow overflow-y-auto p-4 space-y-4 bg-gray-900 rounded-lg border border-gray-700 mb-4">
                     {chatMessages.length === 0 && (
                         <div className="text-center text-gray-500 italic">
-                            Type a message to start a conversation with your AI Business Assistant.
+                            Type a message to start a conversation with GEIN, your AI Business Assistant.
                         </div>
                     )}
                     {chatMessages.map((msg, index) => (
@@ -136,20 +158,14 @@ const AIChatAssistant: React.FC<{ geminiApiKey: string | null }> = ({ geminiApiK
                             <div className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-md ${
                                 msg.sender === 'user' ? 'bg-cyan-700 text-white' : 'bg-gray-700 text-gray-100'
                             }`}>
-                                <p className="text-sm">{msg.text}</p>
+                                <p className="text-sm whitespace-pre-wrap">{msg.text}</p>
                                 <span className="block text-right text-xs text-gray-400 mt-1">{msg.timestamp}</span>
                             </div>
                         </div>
                     ))}
-                    {isTyping && (
-                        <div className="flex justify-start">
-                            <div className="max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-md bg-gray-700 text-gray-100">
-                                <div className="flex items-center space-x-1">
-                                    <span className="block w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0s' }}></span>
-                                    <span className="block w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></span>
-                                    <span className="block w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></span>
-                                </div>
-                            </div>
+                     {error && (
+                        <div className="text-center text-red-400 italic p-2">
+                            {error}
                         </div>
                     )}
                 </div>
@@ -159,14 +175,14 @@ const AIChatAssistant: React.FC<{ geminiApiKey: string | null }> = ({ geminiApiK
                         value={chatInput}
                         onChange={(e) => setChatInput(e.target.value)}
                         onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-                        placeholder={geminiApiKey ? "Ask your AI assistant..." : "Please configure Gemini API key to chat..."}
+                        placeholder={geminiApiKey ? "Ask GEIN..." : "Please configure Gemini API key to chat..."}
                         className="flex-grow bg-gray-700/50 border border-gray-600 rounded-l-lg px-4 py-2 text-white focus:outline-none focus:ring-1 focus:ring-cyan-500"
-                        disabled={!geminiApiKey}
+                        disabled={!geminiApiKey || isTyping}
                     />
                     <button
                         onClick={handleSendMessage}
-                        className="bg-cyan-600 hover:bg-cyan-700 text-white rounded-r-lg px-4 py-2 transition-colors duration-200"
-                        disabled={!geminiApiKey || chatInput.trim() === ''}
+                        className="bg-cyan-600 hover:bg-cyan-700 text-white rounded-r-lg px-4 py-2 transition-colors duration-200 disabled:bg-gray-500 disabled:cursor-not-allowed"
+                        disabled={!geminiApiKey || chatInput.trim() === '' || isTyping}
                     >
                         Send
                     </button>
