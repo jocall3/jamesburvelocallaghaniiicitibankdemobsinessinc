@@ -52,6 +52,11 @@ interface PricePoint {
   volume: number;
 }
 
+interface PNLHistoryPoint {
+  time: number;
+  netWorth: number;
+}
+
 interface PortfolioItem {
   commodityId: string;
   quantity: number;
@@ -66,6 +71,7 @@ interface Transaction {
   price: number;
   quantity: number;
   timestamp: number;
+  pnl?: number;
 }
 
 interface OrderBookEntry {
@@ -83,11 +89,11 @@ interface NewsItem {
   timestamp: number;
   headline: string;
   impact: 'High' | 'Medium' | 'Low';
-  affectedSymbol: string | 'ALL';
+  affectedSymbol: string | 'ALL' | string; // Can affect one, all, or a category
 }
 
 interface AlgoBot {
-  id: string;
+  id:string;
   name: string;
   description: string;
   isActive: boolean;
@@ -109,6 +115,13 @@ const COMMODITIES: Commodity[] = [
   { id: '9', name: 'Rare Earth Basket', symbol: 'REE-B', basePrice: 12500.00, volatility: 0.015, description: 'Neodymium/Praseodymium mix', category: 'Exotic Matter', riskFactor: 'Medium', marketCap: 18.4 },
   { id: '10', name: 'Thorium Fission Rods', symbol: 'TH-232', basePrice: 78000.00, volatility: 0.018, description: 'Next-gen nuclear fuel source', category: 'Energy', riskFactor: 'Medium', marketCap: 62.7 },
 ];
+
+const CORRELATION_MATRIX: { [key: string]: { [key: string]: number } } = {
+  '2': { '5': 0.3, '3': 0.4 }, // Antimatter (AMC) positively correlates with Helium-3 (HE3) and QCC
+  '5': { '2': 0.3, '10': 0.5 }, // Helium-3 (HE3) correlates with AMC and Thorium (TH-232)
+  '6': { '8': -0.2 }, // Carbon Credits (C-SEQ) negatively correlate with Water Rights (H2O-G)
+  '7': { '3': 0.6 }, // Neural Lace (NLB) strongly correlates with QCC
+};
 
 const INITIAL_CASH = 10000000; // $10,000,000 start
 const HISTORY_LENGTH = 200;
@@ -164,6 +177,32 @@ const MarketChart = React.memo(({ data, color, height = 300 }: { data: PricePoin
       </svg>
       <div style={{ position: 'absolute', right: 5, top: 5, fontSize: '10px', color: '#888' }}>{formatCurrency(maxPrice)}</div>
       <div style={{ position: 'absolute', right: 5, bottom: 5, fontSize: '10px', color: '#888' }}>{formatCurrency(minPrice)}</div>
+    </div>
+  );
+});
+
+const PerformanceChart = React.memo(({ data, height = 100 }: { data: PNLHistoryPoint[]; height?: number }) => {
+  if (data.length < 2) return <div style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', fontSize: '0.8rem' }}>Gathering performance data...</div>;
+
+  const maxWorth = Math.max(...data.map(d => d.netWorth));
+  const minWorth = Math.min(...data.map(d => d.netWorth));
+  const range = maxWorth - minWorth === 0 ? 1 : maxWorth - minWorth;
+  
+  const firstWorth = data[0].netWorth;
+  const lastWorth = data[data.length - 1].netWorth;
+  const color = lastWorth >= firstWorth ? '#10b981' : '#ef4444';
+
+  const points = data.map((d, i) => {
+    const x = (i / (data.length - 1)) * 100;
+    const y = 100 - (((d.netWorth - minWorth) / range) * 100);
+    return `${x},${y}`;
+  }).join(' ');
+
+  return (
+    <div style={{ position: 'relative', width: '100%', height: `${height}px`, overflow: 'hidden' }}>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
+        <polyline fill="none" stroke={color} strokeWidth="2" points={points} vectorEffect="non-scaling-stroke" />
+      </svg>
     </div>
   );
 });
@@ -234,6 +273,9 @@ export default function CommoditiesExchange() {
   const [limitPrice, setLimitPrice] = useState<string>('');
   const [isBuy, setIsBuy] = useState<boolean>(true);
   const [notification, setNotification] = useState<string | null>(null);
+  const [realizedPNL, setRealizedPNL] = useState<number>(0);
+  const [pnlHistory, setPnlHistory] = useState<PNLHistoryPoint[]>([]);
+  const [globalMarketSentiment, setGlobalMarketSentiment] = useState<number>(0); // -1 to 1
   const lastPriceRef = useRef<{ [key: string]: number }>({});
 
   // --- Initialization & Simulation Engine ---
@@ -257,6 +299,7 @@ export default function CommoditiesExchange() {
 
     setPrices(initialHistory);
     setCurrentPrices(initialCurrent);
+    setPnlHistory([{ time: Date.now(), netWorth: INITIAL_CASH }]);
   }, []);
 
   useEffect(() => {
@@ -265,6 +308,12 @@ export default function CommoditiesExchange() {
       const newHistory = { ...prices };
       const newCurrent: { [key: string]: number } = {};
       const newOrderBooks: { [key: string]: OrderBook } = {};
+      const priceDeltas: { [key: string]: number } = {};
+
+      // Global Market Sentiment Drift
+      let sentimentChange = (Math.random() - 0.5) * 0.05;
+      const newSentiment = Math.max(-1, Math.min(1, globalMarketSentiment + sentimentChange));
+      setGlobalMarketSentiment(newSentiment);
 
       // Market Event Simulation
       if (Math.random() < 0.02) { // 2% chance of a news event per tick
@@ -278,20 +327,40 @@ export default function CommoditiesExchange() {
           affectedSymbol: randomCommodity.id,
         };
         setNewsFeed(prev => [newItem, ...prev].slice(0, MAX_NEWS));
+        if (newItem.impact === 'High') {
+            setGlobalMarketSentiment(prev => Math.max(-1, Math.min(1, prev + (Math.random() > 0.5 ? 0.5 : -0.5))));
+        }
       }
 
+      // First pass: calculate base price changes
       COMMODITIES.forEach(c => {
         const currentHistory = prices[c.id] || [];
         const lastPrice = currentHistory[currentHistory.length - 1]?.price || c.basePrice;
-        
         const sentiment = Math.random() > 0.5 ? 1 : -1;
         const magnitude = Math.random() * c.volatility;
-        const delta = lastPrice * magnitude * sentiment;
-        let newPrice = Math.max(0.01, lastPrice + delta);
+        const globalInfluence = lastPrice * (globalMarketSentiment * 0.005); // Global sentiment has a small but broad effect
+        const delta = lastPrice * magnitude * sentiment + globalInfluence;
+        priceDeltas[c.id] = delta;
+      });
 
+      // Second pass: apply correlations
+      const correlatedDeltas = { ...priceDeltas };
+      Object.keys(priceDeltas).forEach(id => {
+        if (CORRELATION_MATRIX[id]) {
+          Object.keys(CORRELATION_MATRIX[id]).forEach(correlatedId => {
+            const correlationFactor = CORRELATION_MATRIX[id][correlatedId];
+            correlatedDeltas[correlatedId] += priceDeltas[id] * correlationFactor * 0.5; // Dampen the effect
+          });
+        }
+      });
+
+      // Final pass: update prices
+      COMMODITIES.forEach(c => {
+        const currentHistory = prices[c.id] || [];
+        const lastPrice = currentHistory[currentHistory.length - 1]?.price || c.basePrice;
+        let newPrice = Math.max(0.01, lastPrice + correlatedDeltas[c.id]);
         newCurrent[c.id] = newPrice;
         lastPriceRef.current[c.id] = lastPrice;
-        
         const newPoints = [...currentHistory, { time: now, price: newPrice, volume: Math.random() * 2000 }];
         if (newPoints.length > HISTORY_LENGTH) newPoints.shift();
         newHistory[c.id] = newPoints;
@@ -311,10 +380,19 @@ export default function CommoditiesExchange() {
       setCurrentPrices(newCurrent);
       setPrices(newHistory);
       setOrderBook(newOrderBooks);
+
+      // Update PNL History
+      if (pnlHistory.length === 0 || now - pnlHistory[pnlHistory.length - 1].time > 5000) { // every 5s
+        const currentNetWorth = cash + Object.values(portfolio).reduce((acc, item) => {
+            return acc + (item.quantity * (newCurrent[item.commodityId] || 0));
+        }, 0);
+        setPnlHistory(prev => [...prev, { time: now, netWorth: currentNetWorth }].slice(-HISTORY_LENGTH));
+      }
+
     }, TICK_RATE_MS);
 
     return () => clearInterval(simulationTick);
-  }, [prices]);
+  }, [prices, cash, portfolio, globalMarketSentiment, pnlHistory]);
 
   // --- Handlers & Logic ---
 
@@ -323,8 +401,8 @@ export default function CommoditiesExchange() {
     setTimeout(() => setNotification(null), 3000);
   }, []);
 
-  const recordTransaction = useCallback((type: 'BUY' | 'SELL', commodityId: string, price: number, quantity: number, status: 'EXECUTED' | 'PENDING' = 'EXECUTED') => {
-    const tx: Transaction = { id: generateId(), type, commodityId, price, quantity, timestamp: Date.now(), status };
+  const recordTransaction = useCallback((type: 'BUY' | 'SELL', commodityId: string, price: number, quantity: number, status: 'EXECUTED' | 'PENDING' = 'EXECUTED', pnl?: number) => {
+    const tx: Transaction = { id: generateId(), type, commodityId, price, quantity, timestamp: Date.now(), status, pnl };
     setTransactions(prev => [tx, ...prev].slice(0, MAX_TRANSACTIONS));
   }, []);
 
@@ -354,6 +432,8 @@ export default function CommoditiesExchange() {
     } else { // Sell
       const currentItem = portfolio[selectedId];
       if (currentItem && currentItem.quantity >= qty) {
+        const salePNL = (price - currentItem.averageBuyPrice) * qty;
+        setRealizedPNL(prev => prev + salePNL);
         setCash(prev => prev + totalCost);
         setPortfolio(prev => {
           const newQty = currentItem.quantity - qty;
@@ -363,8 +443,8 @@ export default function CommoditiesExchange() {
           }
           return { ...prev, [selectedId]: { ...currentItem, quantity: newQty } };
         });
-        recordTransaction('SELL', selectedId, price, qty);
-        showNotification(`Sold ${qty} ${commodity.symbol} for ${formatCurrency(totalCost)}`);
+        recordTransaction('SELL', selectedId, price, qty, 'EXECUTED', salePNL);
+        showNotification(`Sold ${qty} ${commodity.symbol} for ${formatCurrency(totalCost)}. P/L: ${formatCurrency(salePNL)}`);
       } else {
         showNotification("Insufficient Quantity");
       }
@@ -387,6 +467,11 @@ export default function CommoditiesExchange() {
     return acc + (item.quantity * (currentPrices[item.commodityId] || 0));
   }, 0), [portfolio, currentPrices]);
   
+  const totalPortfolioCost = useMemo(() => Object.values(portfolio).reduce((acc, item) => {
+    return acc + (item.quantity * item.averageBuyPrice);
+  }, 0), [portfolio]);
+
+  const unrealizedPNL = useMemo(() => totalPortfolioValue - totalPortfolioCost, [totalPortfolioValue, totalPortfolioCost]);
   const totalNetWorth = useMemo(() => cash + totalPortfolioValue, [cash, totalPortfolioValue]);
 
   // --- Styles Object ---
@@ -420,7 +505,13 @@ export default function CommoditiesExchange() {
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: '0.85rem', color: '#94a3b8' }}>Net Worth</div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fbbf24' }}>{formatCurrency(totalNetWorth)}</div>
+          <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fbbf24' }}>
+            {formatCurrency(totalNetWorth)}
+            <span style={{ fontSize: '1rem', marginLeft: '0.5rem', color: (totalNetWorth - INITIAL_CASH) >= 0 ? styles.priceUp.color : styles.priceDown.color }}>
+              {(totalNetWorth - INITIAL_CASH) >= 0 ? '▲' : '▼'}
+              {formatCurrency(Math.abs(totalNetWorth - INITIAL_CASH))}
+            </span>
+          </div>
         </div>
       </header>
 
@@ -432,6 +523,7 @@ export default function CommoditiesExchange() {
             const price = currentPrices[c.id] || c.basePrice;
             const prev = lastPriceRef.current[c.id] || price;
             const isGain = price >= prev;
+            const portfolioItem = portfolio[c.id];
             return (
               <div key={c.id} style={{ ...styles.card, ...styles.cardSelectable, ...(selectedId === c.id ? styles.cardSelected : {}) }} onClick={() => setSelectedId(c.id)}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
@@ -444,6 +536,14 @@ export default function CommoditiesExchange() {
                   <span style={{ color: '#94a3b8', maxWidth: '60%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</span>
                   <span style={isGain ? styles.priceUp : styles.priceDown}>{isGain ? '▲' : '▼'} {Math.abs(price - prev).toFixed(2)}</span>
                 </div>
+                {portfolioItem && (
+                  <div style={{ fontSize: '0.75rem', marginTop: '0.25rem', borderTop: '1px solid #334155', paddingTop: '0.25rem' }}>
+                    <span style={{ color: '#94a3b8' }}>P/L: </span>
+                    <span style={{ fontWeight: 'bold', color: (price - portfolioItem.averageBuyPrice) >= 0 ? styles.priceUp.color : styles.priceDown.color }}>
+                      {formatCurrency((price - portfolioItem.averageBuyPrice) * portfolioItem.quantity)}
+                    </span>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -484,16 +584,25 @@ export default function CommoditiesExchange() {
              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff' }}>{formatCurrency(cash)}</div>
           </div>
           <div style={styles.card}>
-            <div style={styles.label}>Position: {selectedCommodity.symbol}</div>
-            {portfolio[selectedId] ? (
-               <div>
-                 <div style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>{portfolio[selectedId].quantity.toFixed(4)} <span style={{ fontSize: '0.8rem', color: '#64748b' }}>units</span></div>
-                 <div style={{ fontSize: '0.9rem', color: '#94a3b8' }}>Avg Price: {formatCurrency(portfolio[selectedId].averageBuyPrice)}</div>
-                 <div style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: (selectedPrice - portfolio[selectedId].averageBuyPrice) >= 0 ? '#10b981' : '#ef4444' }}>
-                    P/L: {formatCurrency((selectedPrice - portfolio[selectedId].averageBuyPrice) * portfolio[selectedId].quantity)}
-                 </div>
-               </div>
-            ) : <div style={{ color: '#64748b', fontStyle: 'italic' }}>No open position</div>}
+            <h4 style={{ margin: '0 0 1rem 0', color: '#e2e8f0' }}>Performance Overview</h4>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', fontSize: '0.9rem' }}>
+                <div>
+                    <div style={styles.label}>Unrealized P/L</div>
+                    <div style={{ fontWeight: 'bold', color: unrealizedPNL >= 0 ? styles.priceUp.color : styles.priceDown.color }}>
+                        {formatCurrency(unrealizedPNL)}
+                    </div>
+                </div>
+                <div>
+                    <div style={styles.label}>Realized P/L</div>
+                    <div style={{ fontWeight: 'bold', color: realizedPNL >= 0 ? styles.priceUp.color : styles.priceDown.color }}>
+                        {formatCurrency(realizedPNL)}
+                    </div>
+                </div>
+            </div>
+            <div style={{ marginTop: '1rem' }}>
+                <div style={styles.label}>Net Worth Trajectory</div>
+                <PerformanceChart data={pnlHistory} />
+            </div>
           </div>
           <div style={{ ...styles.card, border: '1px solid #475569' }}>
             <h4 style={{ margin: '0 0 1rem 0', color: '#e2e8f0' }}>High-Frequency Order Entry</h4>
@@ -501,7 +610,7 @@ export default function CommoditiesExchange() {
               <button onClick={() => setIsBuy(true)} style={{ ...styles.button, marginTop: 0, backgroundColor: isBuy ? '#10b981' : '#1e293b', border: isBuy ? 'none' : '1px solid #334155', color: isBuy ? '#fff' : '#94a3b8' }}>Buy</button>
               <button onClick={() => setIsBuy(false)} style={{ ...styles.button, marginTop: 0, backgroundColor: !isBuy ? '#ef4444' : '#1e293b', border: !isBuy ? 'none' : '1px solid #334155', color: !isBuy ? '#fff' : '#94a3b8' }}>Sell</button>
             </div>
-            <label style={styles.label}>Quantity</label>
+            <label style={styles.label}>Quantity ({selectedCommodity.symbol})</label>
             <input type="number" value={orderAmount} onChange={(e) => setOrderAmount(e.target.value)} placeholder="0.00" style={styles.input} />
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '1rem' }}>
                <span>Est. Total</span>
