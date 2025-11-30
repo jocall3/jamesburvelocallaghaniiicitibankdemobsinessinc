@@ -234,8 +234,21 @@ const InvestmentsView: React.FC = () => {
 
         try {
             const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
-            const context = `Context: High-frequency trading AI assistant. Asset: ${selectedStock.symbol} @ $${selectedStock.price.toFixed(2)}. Sentiment: ${selectedStock.sentiment}. Volatility: ${(selectedStock.volatilityIndex * 100).toFixed(1)}%. Respond as NEXUS-7.`;
-            const result = await ai.models.generateContent({ model: 'gemini-2.5-flash', contents: [{ role: 'user', parts: [{ text: context + "\n\nUser: " + userMsg.text }] }] });
+            const systemInstruction = "You are NEXUS-7, a high-frequency trading AI assistant. Provide concise, actionable insights based on the provided context.";
+            const context = `Context: Asset is ${selectedStock.symbol} at $${selectedStock.price.toFixed(2)}. Current sentiment is ${selectedStock.sentiment}, with a volatility index of ${selectedStock.volatilityIndex.toFixed(2)}.`;
+            
+            const result = await ai.models.generateContent({
+                model: 'gemini-2.5-flash',
+                contents: [{ role: 'user', parts: [{ text: `${context}\n\nUser: ${userMsg.text}` }] }],
+                config: {
+                    systemInstruction: systemInstruction,
+                    temperature: 0.2, // Lower for more deterministic, factual responses in a financial context.
+                    thinkingConfig: {
+                        thinkingBudget: 0, // Disables thinking for faster HFT-style responses.
+                    },
+                }
+            });
+
             const aiMsg: ChatMessage = { id: (Date.now() + 1).toString(), sender: 'nexus', text: result.response.text(), timestamp: new Date().toLocaleTimeString() };
             setChatHistory(prev => [...prev, aiMsg]);
         } catch (error) {
