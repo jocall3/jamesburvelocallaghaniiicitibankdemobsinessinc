@@ -67,6 +67,19 @@ interface Algorithm {
     winRate: number;
     maxDrawdown: number;
   };
+  // "GEIN" implementation
+  geinFactor: number;
+  interactionMatrix: number[][];
+  dataPointSensitivity: Record<string, number>;
+  layerMetrics: Record<string, { gein: number; activation: number }>;
+  executionPriority: 'low' | 'normal' | 'high' | 'critical' | 'quantum';
+  computeProfile: 'cpu-bound' | 'memory-bound' | 'io-bound' | 'gpu-accelerated';
+  dataSources: string[];
+  dependencies: { name: string; version: string }[];
+  permissions: string[];
+  ownerTeam: string;
+  isAudited: boolean;
+  auditHistory: { date: string; auditor: string; result: 'pass' | 'fail' }[];
 }
 
 interface BacktestResult {
@@ -164,7 +177,19 @@ const initialAlgorithms: Algorithm[] = [
       { name: 'Trade Size', type: 'number', value: 100, range: [10, 1000], description: 'Number of units per trade.' }
     ],
     deploymentTarget: 'cloud-cluster-a',
-    performanceMetrics: { pnl: 125000, return: 45.2, sharpe: 2.1, sortino: 2.8, alpha: 0.15, beta: 0.8, volatility: 12.5, winRate: 68, maxDrawdown: -8.2 }
+    performanceMetrics: { pnl: 125000, return: 45.2, sharpe: 2.1, sortino: 2.8, alpha: 0.15, beta: 0.8, volatility: 12.5, winRate: 68, maxDrawdown: -8.2 },
+    geinFactor: 0.98,
+    interactionMatrix: [[1, 0.2, -0.1], [0.2, 1, 0.5], [-0.1, 0.5, 1]],
+    dataPointSensitivity: { 'L2.bid_price': 0.8, 'L2.ask_price': 0.8, 'volatility': 0.9 },
+    layerMetrics: { 'input': { gein: 1.0, activation: 0.95 }, 'quantum_core': { gein: 0.99, activation: 0.98 }, 'output': { gein: 1.0, activation: 0.96 } },
+    executionPriority: 'quantum',
+    computeProfile: 'gpu-accelerated',
+    dataSources: ['L2 Market Data Stream', 'Global News Feed API'],
+    dependencies: [{ name: 'quantum-tensor-lib', version: '2.5.1' }],
+    permissions: ['read:market_data', 'execute:trades'],
+    ownerTeam: 'Quantum Core Team',
+    isAudited: true,
+    auditHistory: [{ date: '2023-09-15', auditor: 'Internal Security', result: 'pass' }]
   },
   { 
     id: 'algo-2', 
@@ -184,7 +209,19 @@ const initialAlgorithms: Algorithm[] = [
       { name: 'Sentiment Weight', type: 'number', value: 0.3, range: [0, 1], description: 'Influence of news sentiment on trade logic.' }
     ],
     deploymentTarget: 'edge-node-tokyo',
-    performanceMetrics: { pnl: 45000, return: 12.5, sharpe: 1.8, sortino: 1.9, alpha: 0.05, beta: 0.2, volatility: 4.2, winRate: 55, maxDrawdown: -4.1 }
+    performanceMetrics: { pnl: 45000, return: 12.5, sharpe: 1.8, sortino: 1.9, alpha: 0.05, beta: 0.2, volatility: 4.2, winRate: 55, maxDrawdown: -4.1 },
+    geinFactor: 0.85,
+    interactionMatrix: [[1, 0.7], [0.7, 1]],
+    dataPointSensitivity: { 'spread': 0.9, 'sentiment': 0.6 },
+    layerMetrics: { 'input': { gein: 1.0, activation: 0.9 }, 'neural_net': { gein: 0.8, activation: 0.92 }, 'output': { gein: 1.0, activation: 0.88 } },
+    executionPriority: 'high',
+    computeProfile: 'cpu-bound',
+    dataSources: ['Order Book Depth', 'News Feeds'],
+    dependencies: [{ name: 'sentiment-analyzer', version: '4.2.0' }],
+    permissions: ['read:market_data', 'execute:trades'],
+    ownerTeam: 'AI Research',
+    isAudited: true,
+    auditHistory: [{ date: '2023-08-20', auditor: 'External Audit Co.', result: 'pass' }]
   },
   { 
     id: 'algo-3', 
@@ -204,6 +241,18 @@ const initialAlgorithms: Algorithm[] = [
       { name: 'Sigma Threshold', type: 'number', value: 2, range: [1, 3], description: 'Standard deviation for divergence signal.' }
     ],
     deploymentTarget: 'quantum-fabric-1',
+    geinFactor: 0.7,
+    interactionMatrix: [[1, 0.85, 0.7], [0.85, 1, 0.75], [0.7, 0.75, 1]],
+    dataPointSensitivity: { 'correlation_divergence': 0.95 },
+    layerMetrics: { 'input': { gein: 1.0, activation: 0.99 }, 'logic': { gein: 0.9, activation: 0.9 }, 'output': { gein: 1.0, activation: 0.92 } },
+    executionPriority: 'normal',
+    computeProfile: 'memory-bound',
+    dataSources: ['Global Indices API', 'Forex Rates API'],
+    dependencies: [],
+    permissions: ['read:market_data', 'execute:trades'],
+    ownerTeam: 'Macro Analysis Desk',
+    isAudited: false,
+    auditHistory: []
   },
 ];
 
@@ -324,22 +373,24 @@ const Select = ({ label, value, onChange, children, name }: any) => (
 );
 
 const Tabs = ({ tabs, activeTab, setActiveTab }: { tabs: string[], activeTab: string, setActiveTab: (tab: string) => void }) => (
-    <div className="border-b border-gray-700">
-        <nav className="-mb-px flex space-x-6 px-6" aria-label="Tabs">
-            {tabs.map((tab) => (
-                <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className={`${
-                        tab === activeTab
-                            ? 'border-indigo-500 text-indigo-400'
-                            : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-500'
-                    } whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm transition-colors`}
-                >
-                    {tab}
-                </button>
-            ))}
-        </nav>
+    <div className="border-b border-gray-700 overflow-hidden">
+        <div className="overflow-x-auto custom-scrollbar">
+            <nav className="-mb-px flex space-x-6 px-6" aria-label="Tabs">
+                {tabs.map((tab) => (
+                    <button
+                        key={tab}
+                        onClick={() => setActiveTab(tab)}
+                        className={`${
+                            tab === activeTab
+                                ? 'border-indigo-500 text-indigo-400'
+                                : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-500'
+                        } whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm transition-colors`}
+                    >
+                        {tab}
+                    </button>
+                ))}
+            </nav>
+        </div>
     </div>
 );
 
@@ -634,6 +685,13 @@ const NAV_ITEMS = [
     { name: 'Algo-Trading Lab', icon: Code, category: 'Core', current: true },
     { name: 'Quantum Weaver AI', icon: BrainCircuit, category: 'Core' },
     { name: 'AI Financial Advisor', icon: Bot, category: 'Core' },
+    { name: 'Advanced Charting', icon: BarChart2, category: 'Core' },
+    { name: 'Market Scanner', icon: Search, category: 'Core' },
+    { name: 'Gemini Thinking Console', icon: Sparkles, category: 'Gemini 2.5' },
+    { name: 'Multimodal Input Analysis', icon: Eye, category: 'Gemini 2.5' },
+    { name: 'Streaming Response Monitor', icon: Zap, category: 'Gemini 2.5' },
+    { name: 'System Instruction Editor', icon: Terminal, category: 'Gemini 2.5' },
+    { name: 'Chat History Explorer', icon: MessageSquare, category: 'Gemini 2.5' },
     { name: 'Global Transactions', icon: History, category: 'Treasury' },
     { name: 'Liquidity Transfer', icon: Send, category: 'Treasury' },
     { name: 'Budgetary Control', icon: Target, category: 'Treasury' },
@@ -644,15 +702,27 @@ const NAV_ITEMS = [
     { name: 'Investment Portfolio', icon: Briefcase, category: 'Strategy' },
     { name: 'Venture Capital', icon: Rocket, category: 'Strategy' },
     { name: 'Private Equity', icon: Briefcase, category: 'Strategy' },
+    { name: 'Mutual Fund Screener', icon: Filter, category: 'Strategy' },
+    { name: 'ETF Hub', icon: PieChart, category: 'Strategy' },
+    { name: 'Robo-Advisor Config', icon: Bot, category: 'Strategy' },
     { name: 'Web3 & Crypto Bridge', icon: Link, category: 'Markets' },
     { name: 'Forex Arbitrage Arena', icon: Scale, category: 'Markets' },
     { name: 'Commodities Exchange', icon: Wheat, category: 'Markets' },
     { name: 'Real Estate Empire', icon: Building, category: 'Markets' },
     { name: 'Art & NFT Vault', icon: Palette, category: 'Markets' },
     { name: 'Derivatives Desk', icon: PieChart, category: 'Markets' },
+    { name: 'Options Chain', icon: Link, category: 'Markets' },
+    { name: 'Futures Contracts', icon: FileText, category: 'Markets' },
+    { name: 'Bond Analytics', icon: Scale, category: 'Markets' },
+    { name: 'Dark Pool Routing', icon: Network, category: 'Markets' },
+    { name: 'Exotic Derivatives', icon: Sparkles, category: 'Markets' },
+    { name: 'Carbon Credit Trading', icon: Wheat, category: 'Markets' },
     { name: 'Tax Optimization AI', icon: Receipt, category: 'Finance' },
     { name: 'Legacy Planning', icon: BookOpen, category: 'Finance' },
     { name: 'Wealth Management', icon: Crown, category: 'Finance' },
+    { name: 'Billing & Invoicing', icon: CreditCard, category: 'Finance' },
+    { name: 'Expense Management', icon: Receipt, category: 'Finance' },
+    { name: 'Capital Call Management', icon: Phone, category: 'Finance' },
     { name: 'Card Issuance (Marqeta)', icon: CreditCard, category: 'Integrations' },
     { name: 'Data Aggregation (Plaid)', icon: Link, category: 'Integrations' },
     { name: 'Payment Rails (Stripe)', icon: Zap, category: 'Integrations' },
@@ -662,12 +732,72 @@ const NAV_ITEMS = [
     { name: 'Ad Studio AI', icon: Megaphone, category: 'Platform' },
     { name: 'Card Customization', icon: CreditCard, category: 'Platform' },
     { name: 'DAO Governance', icon: Handshake, category: 'Platform' },
+    { name: 'API Key Management', icon: Key, category: 'Platform' },
+    { name: 'Webhook Subscriptions', icon: Send, category: 'Platform' },
     { name: 'System Status', icon: Activity, category: 'System' },
     { name: 'Security Center', icon: Shield, category: 'System' },
     { name: 'System Manifesto', icon: Eye, category: 'System' },
+    { name: 'Audit Logs', icon: History, category: 'System' },
+    { name: 'Disaster Recovery', icon: Server, category: 'System' },
     { name: 'Concierge', icon: Phone, category: 'Support' },
     { name: 'Philanthropy', icon: Heart, category: 'Support' },
     { name: 'Personalization', icon: Sparkles, category: 'Support' },
+    { name: 'Knowledge Base', icon: BookOpen, category: 'Support' },
+    { name: 'Live Chat Support', icon: MessageSquare, category: 'Support' },
+    { name: 'Feature Requests', icon: Megaphone, category: 'Support' },
+    { name: 'Risk Dashboard', icon: Shield, category: 'Risk Management' },
+    { name: 'VaR Simulation', icon: BarChart2, category: 'Risk Management' },
+    { name: 'Stress Testing', icon: Activity, category: 'Risk Management' },
+    { name: 'Counterparty Risk', icon: Users, category: 'Risk Management' },
+    { name: 'Credit Default Swaps', icon: FileText, category: 'Risk Management' },
+    { name: 'Liquidity Risk', icon: LifeBuoy, category: 'Risk Management' },
+    { name: 'Operational Risk', icon: SlidersHorizontal, category: 'Risk Management' },
+    { name: 'Geopolitical Risk Map', icon: Globe, category: 'Risk Management' },
+    { name: 'Model Risk Governance', icon: BrainCircuit, category: 'Risk Management' },
+    { name: 'Compliance Hub', icon: CheckSquare, category: 'Compliance' },
+    { name: 'Regulatory Reporting', icon: FileText, category: 'Compliance' },
+    { name: 'Audit Trail', icon: History, category: 'Compliance' },
+    { name: 'AML Monitoring', icon: Eye, category: 'Compliance' },
+    { name: 'Trade Surveillance', icon: Search, category: 'Compliance' },
+    { name: 'Policy Management', icon: BookOpen, category: 'Compliance' },
+    { name: 'SEC Rule 15c3-5', icon: CheckSquare, category: 'Compliance' },
+    { name: 'MiFID II Reporting', icon: FileText, category: 'Compliance' },
+    { name: 'Data Lake Explorer', icon: Database, category: 'Data Science' },
+    { name: 'Jupyter Notebooks', icon: BookOpen, category: 'Data Science' },
+    { name: 'Model Training', icon: Cpu, category: 'Data Science' },
+    { name: 'Feature Store', icon: HardDrive, category: 'Data Science' },
+    { name: 'Data Visualization Lab', icon: BarChart2, category: 'Data Science' },
+    { name: 'ETL Pipelines', icon: Repeat, category: 'Data Science' },
+    { name: 'Alternative Data Hub', icon: HardDrive, category: 'Data Science' },
+    { name: 'Cloud Infrastructure', icon: Cloud, category: 'Infrastructure' },
+    { name: 'Network Topology', icon: Network, category: 'Infrastructure' },
+    { name: 'Server Fleet Management', icon: Server, category: 'Infrastructure' },
+    { name: 'CI/CD Pipelines', icon: GitBranch, category: 'Infrastructure' },
+    { name: 'Terminal Access', icon: Terminal, category: 'Infrastructure' },
+    { name: 'Quantum Fabric Status', icon: Atom, category: 'Infrastructure' },
+    { name: 'Kubernetes Cluster', icon: Cloud, category: 'Infrastructure' },
+    { name: 'Quarterly Reports', icon: PieChart, category: 'Reporting' },
+    { name: 'Performance Attribution', icon: Trophy, category: 'Reporting' },
+    { name: 'Client Statements', icon: Receipt, category: 'Reporting' },
+    { name: 'P&L Analytics', icon: TrendingUp, category: 'Reporting' },
+    { name: 'AUM Tracker', icon: DollarSign, category: 'Reporting' },
+    { name: 'Investor Relations Portal', icon: Users, category: 'Client Relations' },
+    { name: 'CRM Integration', icon: Handshake, category: 'Client Relations' },
+    { name: 'Support Tickets', icon: LifeBuoy, category: 'Client Relations' },
+    { name: 'Onboarding Wizard', icon: User, category: 'Client Relations' },
+    { name: 'Global News Feed', icon: Globe, category: 'Market Intel' },
+    { name: 'SEC Filings', icon: FileText, category: 'Market Intel' },
+    { name: 'Social Media Sentiment', icon: Megaphone, category: 'Market Intel' },
+    { name: 'Economic Calendar', icon: Calendar, category: 'Market Intel' },
+    { name: 'Insider Trading Monitor', icon: Eye, category: 'Market Intel' },
+    { name: 'Back Office Operations', icon: Briefcase, category: 'Operations' },
+    { name: 'Settlements & Clearing', icon: CheckSquare, category: 'Operations' },
+    { name: 'Corporate Actions', icon: Megaphone, 'category': 'Operations' },
+    { name: 'Reconciliation Engine', icon: Repeat, category: 'Operations' },
+    { name: 'Multi-Factor Auth', icon: Lock, category: 'Security' },
+    { name: 'Intrusion Detection', icon: Shield, category: 'Security' },
+    { name: 'Penetration Testing', icon: Target, category: 'Security' },
+    { name: 'Bug Bounty Program', icon: Trophy, category: 'Security' },
 ];
 
 const AppSidebar = ({ onNavigate, activeView }: any) => {
@@ -770,6 +900,33 @@ const QuantumWeaverAIView = () => (
     </Card>
 );
 
+const GeminiThinkingConsole = () => (
+    <Card title="Gemini 2.5 Pro - Thinking Console" subtitle="Live Cognitive Stream" className="h-full flex flex-col" noPadding>
+        <div className="flex-grow bg-gray-900/50 p-4 rounded-t-lg border border-gray-700 overflow-y-auto custom-scrollbar font-mono text-sm text-green-400 space-y-2 flex flex-col">
+            <div className="flex-grow space-y-2">
+                <p>&gt; Initializing Gemini 2.5 Pro model...</p>
+                <p>&gt; Thinking enabled by default. Budget: UNLIMITED.</p>
+                <p>&gt; System Instruction: You are Quantum OS's core strategic AI. Your name is GEIN (Global Entangled Intelligence Network).</p>
+                <p className="text-cyan-400">&gt; [COGNITIVE_STREAM_START]</p>
+                <p>&gt; Analyzing market microstructure... detected anomalous volume in dark pools for ticker: $XYZ.</p>
+                <p>&gt; Cross-referencing with geopolitical sentiment data... correlation with recent supply chain disruption news found (confidence: 0.89).</p>
+                <p>&gt; Simulating impact on 'Quantum Momentum Scalper v4' strategy...</p>
+                <p className="text-yellow-400">&gt; [THINKING]... Evaluating 1,337,420 possible outcomes...</p>
+                <p className="text-yellow-400">&gt; [THINKING]... Refactoring risk parameters for algo-1 to hedge against predicted volatility spike.</p>
+                <p>&gt; Recommendation: Decrease trade size parameter from 100 to 75 for the next 60 minutes.</p>
+                <p>&gt; Actionable insight generated. Pushing notification to user 'Trader'.</p>
+            </div>
+            <p className="animate-pulse flex-shrink-0">&gt; _</p>
+        </div>
+        <div className="flex-shrink-0 p-4 bg-gray-800/50 rounded-b-lg border-t-0 border border-gray-700">
+            <div className="relative">
+                <input type="text" placeholder="Send instruction to GEIN..." className="w-full bg-gray-900 border border-gray-600 rounded-md pl-4 pr-12 py-2 text-white focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
+                <Button icon={Send} variant="ghost" className="absolute right-1 top-1/2 -translate-y-1/2" />
+            </div>
+        </div>
+    </Card>
+);
+
 const UserProfileView = () => {
     const [profile, setProfile] = useState(mockUserProfile);
     const [activeTab, setActiveTab] = useState('Preferences');
@@ -806,6 +963,17 @@ const UserProfileView = () => {
 
 // --- Main Application Component ---
 
+const algoTabs = [
+  'Builder', 'Parameters', 'Deployment', 'Performance', 'Risk Analysis', 'Code', 'Version History', 'Logs', 'AI Insights', 'Optimization', 'Security', 'Dependencies', 'Team Access', 'Alerts', 'Notes',
+  'Backtests', 'Live Monitoring', 'Source Code', 'Execution Log', 'Trade Journal', 'Configuration', 'Environment Vars', 'Secrets', 'Permissions', 'Audit Trail', 'Metrics', 'Visualizations', 'Reports',
+  'Compliance Checks', 'Stress Tests', 'Monte Carlo', 'What-If Scenarios', 'Data Sources', 'Input Schema', 'Output Schema', 'API Endpoints', 'Webhooks', 'Triggers', 'Scheduling', 'Cost Analysis',
+  'Resource Usage', 'CPU Profile', 'Memory Profile', 'Network I/O', 'Disk I/O', 'GPU Usage', 'Quantum Entanglement', 'Neural Links', 'Hyperparameters', 'Feature Importance', 'Model Explainability',
+  'Data Lineage', 'Ownership', 'Stakeholders', 'Documentation', 'README', 'Changelog', 'License', 'Support', 'Issues', 'Pull Requests', 'Code Reviews', 'Static Analysis', 'Security Scans',
+  'Unit Tests', 'Integration Tests', 'E2E Tests', 'Fuzzing', 'Formal Verification', 'Peer Review', 'Community Forum', 'Live Chat', 'Video Tutorials', 'API Docs', 'SDKs', 'Client Libraries',
+  'Sample Code', 'Use Cases', 'Case Studies', 'Whitepapers', 'Benchmarks', 'Leaderboard', 'Competitions', 'Bounties', 'Grants', 'Partnerships', 'Integrations', 'App Store', 'Plugins',
+  'Extensions', 'Themes', 'Customization', 'Personalization', 'Settings', 'Preferences', 'Notifications', 'Billing', 'Subscription', 'Invoices', 'Payment History', 'Referrals', 'Affiliates'
+];
+
 const AlgoTradingLab: React.FC = () => {
   const [algorithms, setAlgorithms] = useState<Algorithm[]>(initialAlgorithms);
   const [selectedAlgoId, setSelectedAlgoId] = useState<string>(initialAlgorithms[0].id);
@@ -839,6 +1007,18 @@ const AlgoTradingLab: React.FC = () => {
       aiScore: 50,
       parameters: [],
       deploymentTarget: 'cloud-cluster-a',
+      geinFactor: 0.5,
+      interactionMatrix: [[1]],
+      dataPointSensitivity: {},
+      layerMetrics: {},
+      executionPriority: 'normal',
+      computeProfile: 'cpu-bound',
+      dataSources: [],
+      dependencies: [],
+      permissions: [],
+      ownerTeam: 'User',
+      isAudited: false,
+      auditHistory: []
     };
     setAlgorithms([...algorithms, newAlgo]);
     setSelectedAlgoId(newAlgo.id);
@@ -851,6 +1031,7 @@ const AlgoTradingLab: React.FC = () => {
     switch (currentView) {
       case 'System Manifesto': return <SystemManifesto />;
       case 'Quantum Weaver AI': return <QuantumWeaverAIView />;
+      case 'Gemini Thinking Console': return <GeminiThinkingConsole />;
       case 'Profile': return <UserProfileView />;
       case 'Executive Dashboard':
         return (
@@ -880,11 +1061,11 @@ const AlgoTradingLab: React.FC = () => {
             <div className="col-span-12 lg:col-span-3 h-full"><AlgoList algorithms={algorithms} selectedAlgo={selectedAlgorithm} onSelect={(a: Algorithm) => setSelectedAlgoId(a.id)} onCreate={handleCreate} /></div>
             <div className="col-span-12 lg:col-span-6 h-full flex flex-col">
               <Card title={`Editor: ${selectedAlgorithm.name}`} subtitle={`v${selectedAlgorithm.version} • ${selectedAlgorithm.status.toUpperCase()}`} className="h-full flex flex-col" noPadding>
-                <Tabs tabs={['Builder', 'Parameters', 'Deployment']} activeTab={activeAlgoTab} setActiveTab={setActiveAlgoTab} />
+                <Tabs tabs={algoTabs} activeTab={activeAlgoTab} setActiveTab={setActiveAlgoTab} />
                 <div className="flex-grow overflow-auto">
                     {activeAlgoTab === 'Builder' && <NoCodeEditor algorithm={selectedAlgorithm} onUpdateCode={handleUpdateCode} />}
                     {activeAlgoTab === 'Parameters' && <AlgorithmParametersForm algorithm={selectedAlgorithm} onUpdate={handleUpdateParams} />}
-                    {activeAlgoTab === 'Deployment' && <div className="p-6 text-gray-400">Deployment configuration interface.</div>}
+                    {activeAlgoTab !== 'Builder' && activeAlgoTab !== 'Parameters' && <div className="p-6 text-gray-400">{activeAlgoTab} interface placeholder.</div>}
                 </div>
               </Card>
             </div>
@@ -898,7 +1079,7 @@ const AlgoTradingLab: React.FC = () => {
 
   return (
     <div className="h-screen w-full flex bg-gray-900 font-sans overflow-hidden text-gray-200">
-      <style>{`.custom-scrollbar::-webkit-scrollbar { width: 8px; } .custom-scrollbar::-webkit-scrollbar-track { background: #1f2937; } .custom-scrollbar::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 4px; }`}</style>
+      <style>{`.custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; } .custom-scrollbar::-webkit-scrollbar-track { background: #1f2937; } .custom-scrollbar::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 4px; }`}</style>
       <AppSidebar onNavigate={setCurrentView} activeView={currentView} />
       
       <div className="flex-grow flex flex-col h-full overflow-hidden relative">
