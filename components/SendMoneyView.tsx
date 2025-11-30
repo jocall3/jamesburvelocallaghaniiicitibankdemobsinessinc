@@ -5,18 +5,19 @@
 // After a decade of upgrades, Remitrax has evolved into an unparalleled financial ecosystem,
 // incorporating AI, quantum-resistant security, DLT, and even neuro-link technologies.
 
-import React, { useState, useContext, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useContext, useRef, useEffect, useCallback, useReducer } from 'react';
 import Card from './Card';
 import { DataContext } from '../context/DataContext';
 import { View } from '../types';
 import type { Transaction } from '../types';
 
 // ================================================================================================
-// GLOBAL REMITRAX PLATFORM WIDE TYPE DEFINITIONS
+// GLOBAL REMITRAX PLATFORM WIDE TYPE DEFINITIONS (EXPANDED)
 // ================================================================================================
 
 export type PaymentRail = 'quantumpay' | 'cashapp' | 'swift_global' | 'blockchain_dlt' | 'interstellar_p2p' | 'neuro_link' | 'ai_contract_escrow';
 export type ScanState = 'scanning' | 'success' | 'verifying' | 'error' | 'recalibrating' | 'quantum_sync' | 'ai_negotiating';
+export type TransactionStep = 'input' | 'review' | 'processing' | 'success';
 
 export interface RemitraxRecipientProfile {
   id: string;
@@ -40,6 +41,8 @@ export interface RemitraxRecipientProfile {
   category?: 'personal' | 'business' | 'charity' | 'government';
   multiEntitySupport?: { parentId: string; subEntities: { id: string; name: string; type: string; }[]; };
   complianceFlags?: ('high_risk' | 'sanctioned_entity' | 'PEP' | 'low_risk' | 'verified_entity')[];
+  transactionHistorySummary?: { totalSent: number; totalReceived: number; lastTransaction: string; };
+  riskProfile?: 'low' | 'medium' | 'high';
 }
 
 export interface RemitraxCurrency {
@@ -54,15 +57,17 @@ export interface RemitraxCurrency {
   maxTransactionAmount?: number;
   liquidityScore?: number;
   marketCap?: number;
-  regulatoryStatus?: 'regulated' | 'unregulated' | 'experimental';
+  regulatoryStatus?: 'regulated' | 'unregulated' | 'experimental' | 'cbdc';
   crossChainCompatible?: boolean;
+  smartContractCapabilities?: ('erc20' | 'erc721' | 'custom')[];
+  volatilityIndex?: number;
 }
 
 export interface ScheduledPaymentRule {
   frequency: 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'annually' | 'once_on_date' | 'conditional_event';
   startDate: string;
   endDate?: string;
-  executionCondition?: string;
+  executionCondition?: string; // e.g., "BTC_USD > 70000"
   nextExecutionDate?: string;
   maxExecutions?: number;
   triggerEventId?: string;
@@ -87,6 +92,12 @@ export interface AdvancedTransactionSettings {
   transactionExpiryMinutes?: number;
   regulatoryReportingFlags?: ('FATCA' | 'CRS' | 'AML' | 'CFT' | 'none')[];
   postQuantumSecurityEnabled?: boolean;
+  hftParameters?: {
+    enabled: boolean;
+    algorithm: 'momentum' | 'mean_reversion' | 'arbitrage';
+    triggerCondition: string; // e.g., "ETH/BTC < 0.05"
+    slippageTolerance: number; // percentage
+  };
 }
 
 export interface SecurityAuditResult {
@@ -117,12 +128,20 @@ export interface RailSpecificDetails {
     quantumpay?: { channelProtocol: 'quantum_tunnel_v2' | 'entanglement_link_v1'; encryptionStandard: 'QRC-256' | 'hybrid_post_quantum'; quantumSignatureAlgorithm?: string; }
 }
 
+export interface TransactionSimulationResult {
+    expectedArrivalTime: string;
+    estimatedFee: number;
+    successProbability: number;
+    potentialFailurePoints: string[];
+    optimalRoute: string[];
+}
+
 interface SendMoneyViewProps {
   setActiveView: (view: View) => void;
 }
 
 // ================================================================================================
-// ANIMATED UI SUB-COMPONENTS
+// ANIMATED UI SUB-COMPONENTS (EXPANDED)
 // ================================================================================================
 
 export const AnimatedCheckmarkIcon: React.FC = () => (
@@ -254,8 +273,7 @@ export const BiometricModal: React.FC<{
         const quantumSyncTimer = setTimeout(() => setScanState('quantum_sync'), 7500);
         const aiNegotiatingTimer = setTimeout(() => setScanState('ai_negotiating'), 10500);
         const successActionTimer = setTimeout(onSuccess, 15000);
-        const closeTimer = setTimeout(onClose, 16000);
-        return () => { clearTimeout(successTimer); clearTimeout(verifyTimer); clearTimeout(quantumSyncTimer); clearTimeout(aiNegotiatingTimer); clearTimeout(successActionTimer); clearTimeout(closeTimer); clearInterval(scanProgressInterval); if (stream) stream.getTracks().forEach(track => track.stop()); };
+        return () => { clearTimeout(successTimer); clearTimeout(verifyTimer); clearTimeout(quantumSyncTimer); clearTimeout(aiNegotiatingTimer); clearTimeout(successActionTimer); if (stream) stream.getTracks().forEach(track => track.stop()); clearInterval(scanProgressInterval); };
     }, [isOpen, onSuccess, onClose, activeAuthMethod]);
 
     useEffect(() => {
@@ -298,107 +316,206 @@ export const BiometricModal: React.FC<{
 };
 
 // ================================================================================================
-// REMITRAX MAIN VIEW COMPONENT
+// REMITRAX MAIN VIEW COMPONENT (RE-ARCHITECTED WITH useReducer and Multi-Step Flow)
 // ================================================================================================
+
+type State = {
+    step: TransactionStep;
+    amount: string;
+    recipientName: string;
+    paymentMethod: PaymentRail;
+    advancedSettings: AdvancedTransactionSettings;
+    securityAudit: SecurityAuditResult | null;
+    showBiometricModal: boolean;
+    lastTransactionId: string | null;
+};
+
+type Action =
+    | { type: 'SET_FIELD'; field: keyof State; payload: any }
+    | { type: 'SET_ADVANCED_SETTING'; field: keyof AdvancedTransactionSettings; payload: any }
+    | { type: 'NEXT_STEP' }
+    | { type: 'PREVIOUS_STEP' }
+    | { type: 'INITIATE_SEND' }
+    | { type: 'TRANSACTION_SUCCESS'; payload: string }
+    | { type: 'RESET' };
+
+const initialState: State = {
+    step: 'input',
+    amount: '',
+    recipientName: '',
+    paymentMethod: 'quantumpay',
+    advancedSettings: {
+        priority: 'normal',
+        carbonOffsetRatio: 0,
+        privacyLevel: 'standard',
+        receiptPreference: 'email',
+        notificationPreferences: { email: true, sms: false, push: true, holo_alert: false },
+        dataEncryptionStandard: 'quantum_resistant_hybrid',
+        routeOptimizationPreference: 'speed',
+        postQuantumSecurityEnabled: true,
+    },
+    securityAudit: null,
+    showBiometricModal: false,
+    lastTransactionId: null,
+};
+
+function transactionReducer(state: State, action: Action): State {
+    switch (action.type) {
+        case 'SET_FIELD':
+            return { ...state, [action.field]: action.payload };
+        case 'SET_ADVANCED_SETTING':
+            return { ...state, advancedSettings: { ...state.advancedSettings, [action.field]: action.payload } };
+        case 'NEXT_STEP':
+            if (state.step === 'input') return { ...state, step: 'review' };
+            return state;
+        case 'PREVIOUS_STEP':
+            if (state.step === 'review') return { ...state, step: 'input' };
+            return state;
+        case 'INITIATE_SEND':
+            return { ...state, step: 'processing', showBiometricModal: true };
+        case 'TRANSACTION_SUCCESS':
+            return { ...state, step: 'success', showBiometricModal: false, lastTransactionId: action.payload };
+        case 'RESET':
+            return { ...initialState };
+        default:
+            return state;
+    }
+}
 
 const SendMoneyView: React.FC<SendMoneyViewProps> = ({ setActiveView }) => {
     const context = useContext(DataContext);
     if (!context) throw new Error("SendMoneyView must be used within a DataProvider");
     const { addTransaction } = context;
 
-    const [amount, setAmount] = useState('');
-    const [recipientName, setRecipientName] = useState('');
-    const [paymentMethod, setPaymentMethod] = useState<PaymentRail>('quantumpay');
-    const [showBiometricModal, setShowBiometricModal] = useState(false);
-    const [securityAudit, setSecurityAudit] = useState<SecurityAuditResult | null>(null);
-    const [currentStep, setCurrentStep] = useState(1); // 1: Input, 2: Review, 3: Processing
+    const [state, dispatch] = useReducer(transactionReducer, initialState);
+    const { step, amount, recipientName, paymentMethod, securityAudit, showBiometricModal } = state;
 
     useEffect(() => {
-        // Simulate security audit when amount or recipient changes
         const auditTimeout = setTimeout(() => {
             if (parseFloat(amount) > 0 && recipientName) {
-                setSecurityAudit({
-                    riskScore: parseFloat(amount) > 5000 ? 60 : 10,
-                    fraudProbability: 0.05,
-                    amlCompliance: 'pass',
-                    sanctionScreening: 'pass',
-                    quantumSignatureIntegrity: 'verified',
-                    recommendations: parseFloat(amount) > 5000 ? ["High value. Verify recipient."] : [],
-                    complianceAlerts: [],
-                    threatVectorAnalysis: []
+                dispatch({
+                    type: 'SET_FIELD',
+                    field: 'securityAudit',
+                    payload: {
+                        riskScore: parseFloat(amount) > 5000 ? 60 : 10,
+                        fraudProbability: 0.05,
+                        amlCompliance: 'pass',
+                        sanctionScreening: 'pass',
+                        quantumSignatureIntegrity: 'verified',
+                        recommendations: parseFloat(amount) > 5000 ? ["High value. Verify recipient."] : [],
+                    }
                 });
             }
         }, 800);
         return () => clearTimeout(auditTimeout);
     }, [amount, recipientName]);
 
-    const handleSendClick = () => {
-        if (currentStep === 1) setCurrentStep(2);
-        else if (currentStep === 2) setShowBiometricModal(true);
-    };
-
     const handleSuccess = () => {
+        const newTxId = `tx_qtm_${Date.now()}`;
         const newTx: Transaction = {
-            id: `tx_${Date.now()}`,
+            id: newTxId,
             type: 'expense',
             category: 'Transfer',
             description: `Sent to ${recipientName} via ${paymentMethod}`,
             amount: parseFloat(amount),
             date: new Date().toISOString().split('T')[0],
-            carbonFootprint: 0.5
+            carbonFootprint: 0.5,
+            metadata: {
+                rail: paymentMethod,
+                ...state.advancedSettings
+            }
         };
         addTransaction(newTx);
-        setShowBiometricModal(false);
-        setCurrentStep(1);
-        setAmount('');
-        setRecipientName('');
-        alert("Transfer Successful!");
+        dispatch({ type: 'TRANSACTION_SUCCESS', payload: newTxId });
+    };
+
+    const renderStep = () => {
+        switch (step) {
+            case 'input':
+                return (
+                    <>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-400">Recipient</label>
+                            <input type="text" value={recipientName} onChange={e => dispatch({ type: 'SET_FIELD', field: 'recipientName', payload: e.target.value })} className="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white" placeholder="Name, @tag, or ID" />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-400">Amount</label>
+                            <input type="number" value={amount} onChange={e => dispatch({ type: 'SET_FIELD', field: 'amount', payload: e.target.value })} className="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white" placeholder="0.00" />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-400">Rail</label>
+                            <select value={paymentMethod} onChange={e => dispatch({ type: 'SET_FIELD', field: 'paymentMethod', payload: e.target.value as PaymentRail })} className="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white">
+                                <option value="quantumpay">QuantumPay (Instant DLT)</option>
+                                <option value="cashapp">Cash App</option>
+                                <option value="swift_global">SWIFT Global</option>
+                                <option value="blockchain_dlt">Blockchain DLT</option>
+                                <option value="interstellar_p2p">Interstellar P2P</option>
+                                <option value="neuro_link">Neuro-Link Direct</option>
+                                <option value="ai_contract_escrow">AI Contract Escrow</option>
+                            </select>
+                        </div>
+                        <SecurityAuditDisplay auditResult={securityAudit} />
+                    </>
+                );
+            case 'review':
+                return (
+                    <div className="space-y-3 text-gray-300 p-4 bg-gray-800 rounded-lg">
+                        <h3 className="text-xl font-bold text-white mb-2">Review Transaction Details</h3>
+                        <div className="flex justify-between"><span className="font-semibold text-gray-400">To:</span> <span>{recipientName}</span></div>
+                        <div className="flex justify-between"><span className="font-semibold text-gray-400">Amount:</span> <span className="text-cyan-400 font-bold text-lg">${amount}</span></div>
+                        <div className="flex justify-between"><span className="font-semibold text-gray-400">Method:</span> <span>{paymentMethod}</span></div>
+                        <div className="flex justify-between"><span className="font-semibold text-gray-400">Priority:</span> <span>{state.advancedSettings.priority}</span></div>
+                        <div className="flex justify-between"><span className="font-semibold text-gray-400">Security:</span> <span>{state.advancedSettings.postQuantumSecurityEnabled ? 'Post-Quantum Enabled' : 'Standard'}</span></div>
+                        <p className="text-sm text-yellow-400 pt-2 border-t border-gray-700">Estimated Time: Instant (Quantum)</p>
+                    </div>
+                );
+            case 'success':
+                return (
+                    <div className="text-center p-6 bg-gray-800 rounded-lg">
+                        <AnimatedCheckmarkIcon />
+                        <h3 className="text-2xl font-bold text-green-400 mt-4">Transaction Successful</h3>
+                        <p className="text-gray-300 mt-2">Your payment to {recipientName} has been sent.</p>
+                        <p className="text-xs text-gray-500 mt-4">Transaction ID: {state.lastTransactionId}</p>
+                        <button onClick={() => dispatch({ type: 'RESET' })} className="mt-6 px-6 py-2 bg-cyan-600 hover:bg-cyan-500 rounded text-white font-bold">
+                            New Transaction
+                        </button>
+                    </div>
+                );
+            default:
+                return null;
+        }
     };
 
     return (
         <div className="space-y-6">
             <h2 className="text-3xl font-bold text-white tracking-wider">Remitrax: Quantum Secure Payments</h2>
-            <Card title={currentStep === 1 ? "Initiate Transfer" : "Review Transaction"}>
+            <Card title={step === 'input' ? "Initiate Transfer" : step === 'review' ? "Review Transaction" : "Transaction Complete"}>
                 <div className="space-y-4">
-                    {currentStep === 1 ? (
-                        <>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-400">Recipient</label>
-                                <input type="text" value={recipientName} onChange={e => setRecipientName(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white" placeholder="Name, @tag, or ID" />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-400">Amount</label>
-                                <input type="number" value={amount} onChange={e => setAmount(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white" placeholder="0.00" />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-400">Rail</label>
-                                <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value as PaymentRail)} className="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white">
-                                    <option value="quantumpay">QuantumPay (Instant DLT)</option>
-                                    <option value="cashapp">Cash App</option>
-                                    <option value="swift_global">SWIFT Global</option>
-                                    <option value="blockchain_dlt">Blockchain DLT</option>
-                                </select>
-                            </div>
-                            <SecurityAuditDisplay auditResult={securityAudit} />
-                        </>
-                    ) : (
-                        <div className="space-y-2 text-gray-300">
-                            <p><strong>To:</strong> {recipientName}</p>
-                            <p><strong>Amount:</strong> ${amount}</p>
-                            <p><strong>Method:</strong> {paymentMethod}</p>
-                            <p className="text-sm text-yellow-400">Estimated Time: Instant (Quantum)</p>
+                    {renderStep()}
+                    
+                    {step !== 'success' && (
+                        <div className="flex justify-end gap-3 mt-6">
+                            {step === 'review' && <button onClick={() => dispatch({ type: 'PREVIOUS_STEP' })} className="px-4 py-2 bg-gray-600 rounded text-white">Back</button>}
+                            <button 
+                                onClick={() => step === 'input' ? dispatch({ type: 'NEXT_STEP' }) : dispatch({ type: 'INITIATE_SEND' })} 
+                                disabled={!amount || !recipientName} 
+                                className="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 rounded text-white font-bold disabled:opacity-50"
+                            >
+                                {step === 'input' ? "Review" : "Confirm & Send"}
+                            </button>
                         </div>
                     )}
-                    
-                    <div className="flex justify-end gap-3 mt-6">
-                         {currentStep === 2 && <button onClick={() => setCurrentStep(1)} className="px-4 py-2 bg-gray-600 rounded text-white">Back</button>}
-                         <button onClick={handleSendClick} disabled={!amount || !recipientName} className="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 rounded text-white font-bold disabled:opacity-50">
-                            {currentStep === 1 ? "Review" : "Confirm & Send"}
-                         </button>
-                    </div>
                 </div>
             </Card>
-            <BiometricModal isOpen={showBiometricModal} onSuccess={handleSuccess} onClose={() => setShowBiometricModal(false)} amount={amount} recipient={recipientName} paymentMethod={paymentMethod} securityContext="personal" />
+            <BiometricModal 
+                isOpen={showBiometricModal} 
+                onSuccess={handleSuccess} 
+                onClose={() => dispatch({ type: 'SET_FIELD', field: 'showBiometricModal', payload: false })} 
+                amount={amount} 
+                recipient={recipientName} 
+                paymentMethod={paymentMethod} 
+                securityContext="personal" 
+            />
         </div>
     );
 };
