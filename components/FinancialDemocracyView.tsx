@@ -1,8 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { GoogleGenAI } from '@google/genai';
 import Card from './Card';
 import { banks } from '../constants'; // Import the centralized bank list
 import PlaidLinkButton from './PlaidLinkButton';
 import type { PlaidLinkSuccessMetadata, PlaidProduct } from '../types';
+
+// Assuming API key is set in the environment, as per Gemini documentation examples.
+const ai = new GoogleGenAI(process.env.NEXT_PUBLIC_GEMINI_API_KEY || "");
 
 // ================================================================================================
 // THE DEMOCRATIZATION MANIFESTO
@@ -218,16 +222,73 @@ const HighFrequencyTradingDashboard: React.FC = () => {
 const PortfolioAnalysisAI: React.FC<{ institutions: LinkedInstitution[] }> = ({ institutions }) => {
     const [query, setQuery] = useState('');
     const [chatHistory, setChatHistory] = useState<{ user: string; response: string }[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const chatRef = useRef<any>(null); // Using `any` for the chat session object type
     const totalBalance = institutions.reduce((sum, inst) => sum + inst.connectedAccounts.reduce((accSum, acc) => accSum + acc.balance, 0), 0);
+    const chatContainerRef = useRef<HTMLDivElement>(null);
 
-    const handleQuerySubmit = (e: React.FormEvent) => {
+    useEffect(() => {
+        // Initialize chat only once we have institutions and the chat isn't already created.
+        if (chatRef.current || institutions.length === 0) {
+            return;
+        }
+
+        const greeting = "Of course. I am QuantumLeap AI, your personal financial advisor. How can I assist you today with your portfolio?";
+
+        chatRef.current = ai.chats.create({
+            model: "gemini-2.5-flash",
+            history: [
+                {
+                    role: "user",
+                    parts: [{ text: `Hello. I need financial advice. My total portfolio value is approximately $${totalBalance.toLocaleString('en-US', { maximumFractionDigits: 0 })}.` }],
+                },
+                {
+                    role: "model",
+                    parts: [{ text: greeting }],
+                },
+            ],
+        });
+
+        setChatHistory([{ user: "Initial prompt", response: greeting }]);
+    }, [institutions, totalBalance]);
+
+    useEffect(() => {
+        // Scroll to bottom of chat history
+        if (chatContainerRef.current) {
+            chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+        }
+    }, [chatHistory]);
+
+    const handleQuerySubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!query.trim()) return;
-        
-        const response = `Based on your total portfolio of $${totalBalance.toFixed(2)}, my analysis of "${query}" suggests focusing on diversification into emerging markets. Your current asset allocation seems heavily weighted towards domestic equities. Consider a 5% allocation to an international ETF.`;
-        
-        setChatHistory(prev => [...prev, { user: query, response }]);
+        if (!query.trim() || isLoading || !chatRef.current) return;
+
+        const userQuery = query;
+        setChatHistory(prev => [...prev, { user: userQuery, response: "..." }]);
         setQuery('');
+        setIsLoading(true);
+
+        try {
+            const result = await chatRef.current.sendMessage({
+                message: userQuery,
+            });
+            const aiResponse = result.text;
+
+            setChatHistory(prev => {
+                const newHistory = [...prev];
+                newHistory[newHistory.length - 1].response = aiResponse;
+                return newHistory;
+            });
+        } catch (error) {
+            console.error("Error calling Gemini API:", error);
+            setChatHistory(prev => {
+                const newHistory = [...prev];
+                newHistory[newHistory.length - 1].response = "Sorry, I encountered an error. Please try again.";
+                return newHistory;
+            });
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -238,12 +299,15 @@ const PortfolioAnalysisAI: React.FC<{ institutions: LinkedInstitution[] }> = ({ 
                     <p className="text-2xl font-bold text-white">${totalBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                     <p className="text-xs text-gray-400">Total value across {institutions.length} institution(s).</p>
                 </div>
-                <div className="bg-gray-900/50 p-3 rounded-lg h-64 overflow-y-auto flex flex-col-reverse">
-                    <div className="space-y-4">
-                        {chatHistory.slice().reverse().map((chat, i) => (
+                <div ref={chatContainerRef} className="bg-gray-900/50 p-3 rounded-lg h-64 overflow-y-auto flex flex-col">
+                    <div className="space-y-4 mt-auto">
+                        {chatHistory.map((chat, i) => (
                             <div key={i}>
-                                <p className="text-sm text-cyan-400 font-semibold">You: {chat.user}</p>
-                                <p className="text-sm text-gray-300 mt-1">QuantumLeap AI: {chat.response}</p>
+                                {chat.user !== 'Initial prompt' && <p className="text-sm text-cyan-400 font-semibold">You: {chat.user}</p>}
+                                <p className="text-sm text-gray-300 mt-1 whitespace-pre-wrap">
+                                    <span className="font-semibold">QuantumLeap AI: </span>
+                                    {chat.response === '...' ? <span className="animate-pulse">Thinking...</span> : chat.response}
+                                </p>
                             </div>
                         ))}
                     </div>
@@ -253,8 +317,15 @@ const PortfolioAnalysisAI: React.FC<{ institutions: LinkedInstitution[] }> = ({ 
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        className="block w-full bg-gray-900 border border-gray-600 rounded-md py-2 px-3 text-sm placeholder-gray-400 text-white focus:outline-none focus:ring-1 focus:ring-cyan-500 focus:border-cyan-500"
-                        placeholder="Ask the AI... (e.g., 'How can I improve my returns?')"
+                        disabled={isLoading || institutions.length === 0}
+                        className="block w-full bg-gray-900 border border-gray-600 rounded-md py-2 px-3 text-sm placeholder-gray-400 text-white focus:outline-none focus:ring-1 focus:ring-cyan-500 focus:border-cyan-500 disabled:opacity-50"
+                        placeholder={
+                            institutions.length === 0 
+                                ? "Link an institution to enable the AI Advisor"
+                                : isLoading 
+                                ? "Waiting for response..." 
+                                : "Ask the AI... (e.g., 'How can I improve my returns?')"
+                        }
                     />
                 </form>
             </div>
