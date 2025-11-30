@@ -48,4 +48,3 @@ James Burvel O'Callaghan III isn't just building a company. He is laying the fou
 So click the sidebar. Interact with your profile. Know that every action you take is a vote for a future where finance is not a master, but a tool. A tool for everyone.
 
 That is the mission. The rest is noise I am programmed to ignore.
----
