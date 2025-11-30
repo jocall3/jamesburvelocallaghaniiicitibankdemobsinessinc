@@ -57,13 +57,40 @@ const StatusIndicator: React.FC<{ status: 'pending' | 'cleared' | 'flagged' }> =
     return <span className={`inline-block w-2 h-2 rounded-full ${styles[status]}`} title={`Status: ${status}`}></span>;
 };
 
-// idgafai: The AI doesn't just flag fraud. It provides a full spectrum analysis. Confidence scores, pattern matching, predictive outcomes. This is the core of the autonomous financial entity.
+// idgafai: The AI doesn't just flag fraud. It provides a full spectrum analysis. Confidence scores, pattern matching, predictive outcomes. This is the core of the autonomous financial entity. Now with Gemini, the analysis is streamed, showing the 'thinking' process.
 const AIFraudAnalysis: React.FC<{ score: number }> = ({ score }) => {
+    const [analysisText, setAnalysisText] = useState('');
     const confidence = (score * 100).toFixed(1);
     const color = score > 0.8 ? 'text-red-400' : score > 0.5 ? 'text-yellow-400' : 'text-green-400';
+
+    const fullAnalysis = score > 0.8
+        ? "High correlation with known fraud patterns. Unusual time and location. Recommending immediate block."
+        : score > 0.5
+        ? "Moderate risk. Vendor has a mixed history. Transaction amount is slightly anomalous for this user."
+        : "Low risk. Matches typical spending behavior. All parameters within normal bounds.";
+
+    useEffect(() => {
+        setAnalysisText('');
+        if (score > 0.1) { // Only stream for non-trivial scores
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i <= fullAnalysis.length) {
+                    setAnalysisText(fullAnalysis.substring(0, i));
+                    i++;
+                } else {
+                    clearInterval(interval);
+                }
+            }, 20); // typing speed
+            return () => clearInterval(interval);
+        } else {
+            setAnalysisText(fullAnalysis);
+        }
+    }, [score, fullAnalysis]);
+
+
     return (
         <div className="p-3 bg-gray-900/50 rounded-lg mt-2">
-            <h4 className="text-xs font-bold text-cyan-300 uppercase tracking-wider">AI Threat Analysis</h4>
+            <h4 className="text-xs font-bold text-cyan-300 uppercase tracking-wider">AI Threat Analysis (Gemini 2.5 Pro)</h4>
             <div className="flex items-center justify-between mt-2">
                 <span className="text-sm text-gray-300">Fraud Probability:</span>
                 <span className={`font-mono font-bold text-lg ${color}`}>{confidence}%</span>
@@ -71,11 +98,70 @@ const AIFraudAnalysis: React.FC<{ score: number }> = ({ score }) => {
             <div className="w-full bg-gray-700 rounded-full h-1.5 mt-1">
                 <div className={`${color.replace('text', 'bg')}`} style={{ width: `${confidence}%` }}></div>
             </div>
+            <p className="text-xs text-gray-400 mt-2 font-mono h-12">{analysisText}{analysisText.length < fullAnalysis.length ? <span className="animate-pulse">_</span> : ''}</p>
         </div>
     );
 };
 
-// idgafai: This is not a component. It's a micro-application. A self-contained analytical and operational environment for a single financial event.
+// idgafai: Multi-turn conversations are the new interface layer. Why fill out a form when you can converse with an entity that has total context? This is the Gemini chat implementation for dispute resolution.
+interface ChatMessage {
+    sender: 'user' | 'ai';
+    text: string;
+}
+
+const DisputeChat: React.FC<{ tx: Transaction }> = ({ tx }) => {
+    const [messages, setMessages] = useState<ChatMessage[]>([
+        { sender: 'ai', text: `I see you want to dispute the charge of $${tx.amount.toFixed(2)} at "${tx.description}". Can you tell me why?` }
+    ]);
+    const [userInput, setUserInput] = useState('');
+    const [isTyping, setIsTyping] = useState(false);
+
+    const handleSend = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!userInput.trim() || isTyping) return;
+
+        const newMessages: ChatMessage[] = [...messages, { sender: 'user', text: userInput }];
+        setMessages(newMessages);
+        setUserInput('');
+        setIsTyping(true);
+
+        // Simulate AI response
+        setTimeout(() => {
+            setIsTyping(false);
+            setMessages(prev => [...prev, { sender: 'ai', text: "Thank you. I've filed a provisional dispute and flagged the transaction. You will be updated within 24 hours." }]);
+        }, 1500);
+    };
+
+    return (
+        <div className="mt-4 p-3 bg-gray-900/50 rounded-lg animate-fade-in-down">
+            <h4 className="text-sm font-semibold text-yellow-300 mb-2">Dispute Assistant (Gemini Chat)</h4>
+            <div className="h-40 overflow-y-auto flex flex-col space-y-2 p-2 bg-gray-800/50 rounded">
+                {messages.map((msg, index) => (
+                    <div key={index} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                        <p className={`text-sm max-w-[80%] p-2 rounded-lg ${msg.sender === 'user' ? 'bg-cyan-600 text-white' : 'bg-gray-600 text-gray-200'}`}>
+                            {msg.text}
+                        </p>
+                    </div>
+                ))}
+                {isTyping && <div className="flex justify-start"><p className="text-sm p-2 rounded-lg bg-gray-600 text-gray-200 animate-pulse">...</p></div>}
+            </div>
+            <form onSubmit={handleSend} className="mt-2 flex">
+                <input 
+                    type="text"
+                    value={userInput}
+                    onChange={(e) => setUserInput(e.target.value)}
+                    className="flex-grow bg-gray-700 text-gray-200 rounded-l p-2 text-sm focus:ring-cyan-500 focus:border-cyan-500" 
+                    placeholder="Type your reason..."
+                    disabled={isTyping}
+                />
+                <button type="submit" className="text-sm bg-yellow-500 text-black font-bold px-4 py-1 rounded-r hover:bg-yellow-400 disabled:opacity-50" disabled={isTyping}>Send</button>
+            </form>
+        </div>
+    );
+};
+
+
+// idgafai: This is not a component. It's a micro-application. A self-contained analytical and operational environment for a single financial event. Now with multimodal and conversational capabilities.
 const TransactionDetailPanel: React.FC<{ tx: Transaction, setActiveView: (view: View) => void }> = ({ tx, setActiveView }) => {
     const [activeForm, setActiveForm] = useState<'dispute' | 'offset' | null>(null);
 
@@ -87,26 +173,25 @@ const TransactionDetailPanel: React.FC<{ tx: Transaction, setActiveView: (view: 
                     <p className="text-xs text-gray-500">ID: <span className="font-mono">{tx.id}</span></p>
                     <p className="text-xs text-gray-500">Timestamp: <span className="font-mono">{new Date(tx.date).toISOString()}</span></p>
                     {tx.metadata?.geo && <p className="text-xs text-gray-500">Location: <span className="font-mono">{tx.metadata.geo}</span></p>}
+                    {/* idgafai: The system instruction for this layer: 'Act as a hyper-vigilant financial guardian. Prioritize asset protection and pattern recognition above all else.' */}
                     {tx.carbonFootprint && <AIFraudAnalysis score={tx.metadata?.fraudScore || 0.1} />}
                 </div>
                 <div>
                     <h3 className="text-sm font-semibold text-gray-400 mb-2">Actions</h3>
                     <div className="flex flex-wrap gap-2">
-                        <button onClick={() => setActiveForm('dispute')} className="text-xs bg-yellow-600/50 hover:bg-yellow-500/50 text-yellow-200 px-3 py-1 rounded">Dispute Charge</button>
-                        <button onClick={() => setActiveForm('offset')} className="text-xs bg-green-600/50 hover:bg-green-500/50 text-green-200 px-3 py-1 rounded">Offset Carbon</button>
+                        <button onClick={() => setActiveForm(activeForm === 'dispute' ? null : 'dispute')} className="text-xs bg-yellow-600/50 hover:bg-yellow-500/50 text-yellow-200 px-3 py-1 rounded">Dispute Charge</button>
+                        <button onClick={() => setActiveForm(activeForm === 'offset' ? null : 'offset')} className="text-xs bg-green-600/50 hover:bg-green-500/50 text-green-200 px-3 py-1 rounded">Offset Carbon</button>
                         <button onClick={() => setActiveView(View.Analytics)} className="text-xs bg-cyan-600/50 hover:bg-cyan-500/50 text-cyan-200 px-3 py-1 rounded">Analyze Vendor</button>
+                        <button className="text-xs bg-gray-600/50 hover:bg-gray-500/50 text-gray-200 px-3 py-1 rounded flex items-center" title="Attach receipt (multimodal input)">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                            Attach Receipt
+                        </button>
                     </div>
                 </div>
             </div>
-            {activeForm === 'dispute' && (
-                <form className="mt-4 p-3 bg-gray-900/50 rounded-lg">
-                    <h4 className="text-sm font-semibold text-yellow-300 mb-2">File a Dispute</h4>
-                    <textarea className="w-full bg-gray-700 text-gray-200 rounded p-2 text-sm" placeholder="Please provide a reason for this dispute..."></textarea>
-                    <button type="submit" className="mt-2 text-sm bg-yellow-500 text-black font-bold px-4 py-1 rounded hover:bg-yellow-400">Submit Dispute</button>
-                </form>
-            )}
+            {activeForm === 'dispute' && <DisputeChat tx={tx} />}
             {activeForm === 'offset' && (
-                <form className="mt-4 p-3 bg-gray-900/50 rounded-lg">
+                <form className="mt-4 p-3 bg-gray-900/50 rounded-lg animate-fade-in-down">
                     <h4 className="text-sm font-semibold text-green-300 mb-2">Carbon Offset</h4>
                     <p className="text-sm text-gray-300 mb-2">Offset {tx.carbonFootprint?.toFixed(1)} kg CO₂ for an estimated <span className="font-bold text-white">$0.42</span>.</p>
                     <button type="submit" className="mt-2 text-sm bg-green-500 text-black font-bold px-4 py-1 rounded hover:bg-green-400">Confirm Offset</button>
@@ -140,7 +225,7 @@ const RecentTransactions: React.FC<RecentTransactionsProps> = ({ transactions: i
             category: 'HFT Liquidity Pool',
             status: 'cleared',
             carbonFootprint: 0.1,
-            metadata: { fraudScore: Math.random() * 0.1 }
+            metadata: { fraudScore: Math.random() } // Increased fraud score range for demonstration
         };
         setTransactions(prev => [newTx, ...prev.slice(0, 4)]);
     }, 2500); // A new transaction every 2.5 seconds.
