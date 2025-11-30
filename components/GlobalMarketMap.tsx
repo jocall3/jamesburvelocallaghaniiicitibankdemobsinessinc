@@ -18,14 +18,16 @@ import { motion, AnimatePresence } from 'framer-motion';
 // Self-contained app-like data models defining the future of finance.
 
 type Region = 'NA' | 'EU' | 'APAC' | 'LATAM' | 'META' | 'ORBITAL';
+type Sector = 'Tech' | 'Finance' | 'BioSynth' | 'Energy' | 'Logistics' | 'Media';
 type Trend = 'up' | 'down' | 'stable' | 'volatile';
-type ViewMode = 'BALCONY' | 'HFT_TERMINAL' | 'SENTIMENT_NEXUS' | 'QUANTUM_RISK_MATRIX';
+type ViewMode = 'BALCONY' | 'HFT_TERMINAL' | 'SENTIMENT_NEXUS' | 'QUANTUM_RISK_MATRIX' | 'GEOPOLITICAL_DASHBOARD' | 'SECTOR_ANALYSIS';
 
 interface CompanyData {
   id: string;
   name: string;
   index: number;
   region: Region;
+  sector: Sector;
   trend: Trend;
   marketCap: number; // In Billions
   volatility: number; // 0 to 1
@@ -33,6 +35,10 @@ interface CompanyData {
   aiConfidence: number; // 0 to 1, AI's confidence in its sentiment analysis
   quantumRisk: number; // 0 to 1, exposure to quantum computing threats
   daoInfluence: number; // 0 to 1, influence from decentralized autonomous orgs
+  esgScore: number; // 0-100
+  debtRatio: number; // 0-1
+  memeFactor: number; // 0-1, social media influence
+  geopoliticalExposure: { [key in Region]?: number }; // 0-1 exposure to other regions
   lastTrade: { price: number; size: number; time: number };
   tradeHistory: { price: number; time: number }[];
 }
@@ -48,9 +54,25 @@ interface HFTLog {
   algo: 'Momentum' | 'Arbitrage' | 'MeanReversion';
 }
 
+interface RegionData {
+  risk: number; // 0-1
+  economicGrowth: number; // -0.1 to 0.1
+}
+
+interface NewsEvent {
+  id: number;
+  title: string;
+  target: 'sector' | 'region' | 'company';
+  targetId: string;
+  impact: number; // -1 to 1
+  timestamp: number;
+}
+
 interface AppState {
   companies: CompanyData[];
   hftLogs: HFTLog[];
+  regions: { [key in Region]: RegionData };
+  newsEvents: NewsEvent[];
   time: number;
   viewMode: ViewMode;
   selectedCompanyId: string | null;
@@ -58,6 +80,7 @@ interface AppState {
 }
 
 type AppAction =
+  | { type: 'INIT'; payload: { companies: CompanyData[]; regions: { [key in Region]: RegionData } } }
   | { type: 'TICK_UPDATE' }
   | { type: 'HFT_BURST' }
   | { type: 'CHANGE_VIEW'; payload: ViewMode }
@@ -82,16 +105,19 @@ const COMPANY_NAMES = [
 ];
 
 const REGIONS: Region[] = ['NA', 'EU', 'APAC', 'LATAM', 'META', 'ORBITAL'];
+const SECTORS: Sector[] = ['Tech', 'Finance', 'BioSynth', 'Energy', 'Logistics', 'Media'];
 
 const generateInitialData = (): CompanyData[] => {
   return COMPANY_NAMES.map((name, i) => {
     const baseIndex = 1000 + Math.random() * 500;
     const initialPrice = parseFloat(baseIndex.toFixed(2));
+    const region = REGIONS[i % REGIONS.length];
     return {
       id: `${name}-${i}`,
       name,
       index: initialPrice,
-      region: REGIONS[i % REGIONS.length],
+      region,
+      sector: SECTORS[i % SECTORS.length],
       trend: ['up', 'down', 'stable', 'volatile'][i % 4] as Trend,
       marketCap: 100 + Math.pow(Math.random(), 3) * 5000,
       volatility: Math.random() * 0.5 + 0.1,
@@ -99,26 +125,106 @@ const generateInitialData = (): CompanyData[] => {
       aiConfidence: Math.random() * 0.4 + 0.6,
       quantumRisk: name.includes('Ledger') || name.includes('Secure') ? Math.random() * 0.6 + 0.2 : Math.random() * 0.2,
       daoInfluence: Math.random() * 0.3,
+      esgScore: 40 + Math.random() * 50, // 40-90
+      debtRatio: Math.random() * 0.8, // 0-0.8
+      memeFactor: Math.random() > 0.9 ? Math.random() : 0, // 10% chance of being a meme stock
+      geopoliticalExposure: Object.fromEntries(
+        REGIONS.filter(r => r !== region).map(r => [r, Math.random() * 0.5])
+      ) as { [key in Region]?: number },
       lastTrade: { price: initialPrice, size: 0, time: Date.now() },
       tradeHistory: Array.from({ length: 50 }, (_, k) => ({ price: initialPrice * (1 + (Math.random() - 0.5) * 0.02), time: Date.now() - (50 - k) * 1000 })),
     };
   });
 };
 
+const generateInitialRegions = (): { [key in Region]: RegionData } => {
+  return Object.fromEntries(
+    REGIONS.map(r => [r, { risk: Math.random() * 0.3, economicGrowth: (Math.random() - 0.4) * 0.01 }])
+  ) as { [key in Region]: RegionData };
+};
+
 // --- SECTION 3: STATE MANAGEMENT (REDUCER LOGIC) ---
 // Fully coded logical conclusions for market state transitions.
 
 let hftLogCounter = 0;
+let newsEventCounter = 0;
 const appReducer = (state: AppState, action: AppAction): AppState => {
   switch (action.type) {
+    case 'INIT':
+      return {
+        ...state,
+        companies: action.payload.companies,
+        regions: action.payload.regions,
+        selectedCompanyId: action.payload.companies[0]?.id || null,
+      };
     case 'TICK_UPDATE':
+      // Update regional data
+      const updatedRegions = { ...state.regions };
+      for (const regionKey in updatedRegions) {
+        const region = updatedRegions[regionKey as Region];
+        region.risk += (Math.random() - 0.5) * 0.01;
+        region.risk = Math.max(0, Math.min(1, region.risk));
+        region.economicGrowth += (Math.random() - 0.5) * 0.0005;
+        region.economicGrowth = Math.max(-0.1, Math.min(0.1, region.economicGrowth));
+      }
+
+      // Check for new news events
+      let newEvent: NewsEvent | null = null;
+      if (Math.random() < 0.05) { // 5% chance of a news event per tick
+        const targetType = ['sector', 'region'][Math.floor(Math.random() * 2)];
+        const targetId = targetType === 'sector'
+          ? SECTORS[Math.floor(Math.random() * SECTORS.length)]
+          : REGIONS[Math.floor(Math.random() * REGIONS.length)];
+        const impact = (Math.random() - 0.5) * 0.5; // -0.25 to 0.25
+        newEvent = {
+          id: newsEventCounter++,
+          title: `Major ${impact > 0 ? 'Breakthrough' : 'Setback'} in ${targetId} ${targetType}`,
+          target: targetType as 'sector' | 'region',
+          targetId,
+          impact,
+          timestamp: Date.now(),
+        };
+      }
+      const updatedNewsEvents = newEvent ? [newEvent, ...state.newsEvents].slice(0, 10) : state.newsEvents;
+
       return {
         ...state,
         time: state.time + 1,
+        regions: updatedRegions,
+        newsEvents: updatedNewsEvents,
         companies: state.companies.map(c => {
+          // Base factors
           const sentimentDrift = (c.sentiment * 0.005) + ((Math.random() - 0.5) * 0.001);
           const volatilityFactor = (Math.random() - 0.5) * c.volatility * 0.1;
-          let newIndex = c.index * (1 + sentimentDrift + volatilityFactor);
+
+          // GEIN - Global Economic Interaction Network factors
+          const homeRegion = updatedRegions[c.region];
+          const regionalRiskFactor = -homeRegion.risk * 0.002;
+          const regionalGrowthFactor = homeRegion.economicGrowth * 0.1;
+          
+          const geopoliticalExposureFactor = Object.entries(c.geopoliticalExposure)
+            .reduce((acc, [region, exposure]) => {
+              return acc - (updatedRegions[region as Region].risk * (exposure ?? 0) * 0.001);
+            }, 0);
+
+          // News event impact
+          const eventImpactFactor = updatedNewsEvents.reduce((acc, event) => {
+            if ((event.target === 'region' && event.targetId === c.region) ||
+                (event.target === 'sector' && event.targetId === c.sector)) {
+              return acc + event.impact * 0.01;
+            }
+            return acc;
+          }, 0);
+
+          // Internal company factors
+          const esgFactor = (c.esgScore - 60) / 1000 * 0.005; // bonus for >60, penalty for <60
+          const debtFactor = -c.debtRatio * 0.001;
+          const memeFactor = c.memeFactor > 0 ? (Math.random() - 0.5) * c.memeFactor * 0.2 : 0;
+
+          // Combine all factors for the new index
+          const totalDrift = sentimentDrift + volatilityFactor + regionalRiskFactor + regionalGrowthFactor + geopoliticalExposureFactor + eventImpactFactor + esgFactor + debtFactor + memeFactor;
+          let newIndex = c.index * (1 + totalDrift);
+
           if (newIndex < 800) newIndex = 800 + Math.random() * 50;
           if (newIndex > 1800) newIndex = 1800 - Math.random() * 50;
           
@@ -178,7 +284,7 @@ const MarketViewControls: React.FC<{ dispatch: React.Dispatch<AppAction>; curren
     <div className="p-4 bg-gray-900 border-r border-yellow-700 flex flex-col space-y-4">
       <h3 className="text-lg font-bold text-yellow-400">Control Nexus</h3>
       <div className="flex flex-col space-y-2">
-        {(['BALCONY', 'HFT_TERMINAL', 'SENTIMENT_NEXUS', 'QUANTUM_RISK_MATRIX'] as ViewMode[]).map(v => (
+        {(['BALCONY', 'HFT_TERMINAL', 'SENTIMENT_NEXUS', 'QUANTUM_RISK_MATRIX', 'GEOPOLITICAL_DASHBOARD', 'SECTOR_ANALYSIS'] as ViewMode[]).map(v => (
           <button
             key={v}
             onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: v })}
@@ -221,9 +327,13 @@ const CustomTooltip = ({ active, payload }: any) => {
         <p>Index: <span className={`font-bold ${data.trend === 'up' ? 'text-green-400' : data.trend === 'down' ? 'text-red-400' : 'text-white'}`}>{data.index.toFixed(2)}</span></p>
         <p>Market Cap: <span className="font-semibold">${data.marketCap.toFixed(0)}B</span></p>
         <div className="mt-2 pt-2 border-t border-gray-700 space-y-1">
+          <p>Sector: <span className="font-semibold">{data.sector}</span></p>
           <p>Sentiment: <span className="text-blue-300">{(data.sentiment * 100).toFixed(1)}%</span> (AI Conf: {(data.aiConfidence * 100).toFixed(0)}%)</p>
           <p>Quantum Risk: <span className="text-purple-400">{(data.quantumRisk * 100).toFixed(1)}%</span></p>
           <p>DAO Influence: <span className="text-pink-400">{(data.daoInfluence * 100).toFixed(1)}%</span></p>
+          <p>ESG Score: <span className="text-teal-400">{data.esgScore.toFixed(1)}</span></p>
+          <p>Debt Ratio: <span className="text-orange-400">{(data.debtRatio * 100).toFixed(1)}%</span></p>
+          {data.memeFactor > 0 && <p className="text-yellow-300 animate-pulse">Meme Factor: {(data.memeFactor * 100).toFixed(0)}%</p>}
         </div>
       </div>
     );
@@ -393,6 +503,88 @@ const QuantumRiskMatrixView: React.FC<{ companies: CompanyData[] }> = ({ compani
     );
 };
 
+// --- 4.6 & 4.7: GEIN (Global Economic Interaction Network) Dashboards ---
+const GeopoliticalDashboardView: React.FC<{ regions: { [key in Region]: RegionData }, news: NewsEvent[] }> = ({ regions, news }) => {
+    const regionData = useMemo(() => {
+        return Object.entries(regions).map(([name, data]) => ({
+            name,
+            risk: data.risk * 100,
+            growth: data.economicGrowth * 1000, // Basis points
+        }));
+    }, [regions]);
+
+    return (
+        <div className="w-full h-full grid grid-cols-3 gap-4">
+            <div className="col-span-2 flex flex-col">
+                <h2 className="text-xl font-bold text-yellow-400 mb-1">Geopolitical Dashboard</h2>
+                <p className="text-sm text-gray-400 mb-4">Real-time risk and growth analysis by region.</p>
+                <ResponsiveContainer width="100%" height="100%">
+                    <ComposedChart data={regionData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                        <XAxis dataKey="name" stroke="#9CA3AF" />
+                        <YAxis yAxisId="left" orientation="left" stroke="#EC4899" label={{ value: 'Risk %', angle: -90, position: 'left', fill: '#EC4899' }} />
+                        <YAxis yAxisId="right" orientation="right" stroke="#6366F1" label={{ value: 'Growth (bps)', angle: 90, position: 'right', fill: '#6366F1' }} />
+                        <Tooltip contentStyle={{ backgroundColor: '#1F2937', border: '1px solid #F59E0B' }} />
+                        <Legend />
+                        <Bar yAxisId="left" dataKey="risk" name="Geopolitical Risk" fill="#EC4899" />
+                        <Line yAxisId="right" type="monotone" dataKey="growth" name="Economic Growth" stroke="#6366F1" />
+                    </ComposedChart>
+                </ResponsiveContainer>
+            </div>
+            <div className="col-span-1 bg-gray-900 p-2 rounded-lg flex flex-col">
+                <h3 className="text-yellow-400 font-bold mb-2">Live Event Feed</h3>
+                <div className="overflow-y-auto font-mono text-xs flex-grow space-y-2">
+                    {news.map(event => (
+                        <div key={event.id} className={`p-2 rounded ${event.impact > 0 ? 'bg-green-900/50' : 'bg-red-900/50'}`}>
+                            <p className="font-bold">{new Date(event.timestamp).toLocaleTimeString()}</p>
+                            <p>{event.title}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const SectorAnalysisView: React.FC<{ companies: CompanyData[] }> = ({ companies }) => {
+    const sectorData = useMemo(() => {
+        const sectorMap = new Map<Sector, { indexSum: number; count: number; marketCapSum: number }>();
+        for (const company of companies) {
+            if (!sectorMap.has(company.sector)) {
+                sectorMap.set(company.sector, { indexSum: 0, count: 0, marketCapSum: 0 });
+            }
+            const data = sectorMap.get(company.sector)!;
+            data.indexSum += company.index;
+            data.marketCapSum += company.marketCap;
+            data.count++;
+        }
+        return Array.from(sectorMap.entries()).map(([name, data]) => ({
+            name,
+            avgIndex: data.indexSum / data.count,
+            totalMarketCap: data.marketCapSum,
+        }));
+    }, [companies]);
+
+    return (
+        <div className="w-full h-full flex flex-col">
+            <h2 className="text-xl font-bold text-yellow-400 mb-1">Sector Analysis</h2>
+            <p className="text-sm text-gray-400 mb-4">Aggregated performance and market capitalization by sector.</p>
+            <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={sectorData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                    <XAxis dataKey="name" stroke="#9CA3AF" />
+                    <YAxis yAxisId="left" orientation="left" stroke="#3B82F6" domain={[900, 1700]} label={{ value: 'Avg. Index', angle: -90, position: 'left', fill: '#3B82F6' }} />
+                    <YAxis yAxisId="right" orientation="right" stroke="#10B981" label={{ value: 'Total Market Cap ($B)', angle: 90, position: 'right', fill: '#10B981' }} />
+                    <Tooltip contentStyle={{ backgroundColor: '#1F2937', border: '1px solid #F59E0B' }} />
+                    <Legend />
+                    <Bar yAxisId="left" dataKey="avgIndex" name="Average Index" fill="#3B82F6" />
+                    <Line yAxisId="right" type="monotone" dataKey="totalMarketCap" name="Total Market Cap" stroke="#10B981" />
+                </ComposedChart>
+            </ResponsiveContainer>
+        </div>
+    );
+};
+
 
 // --- SECTION 5: MAIN COMPONENT & RENDER LOGIC ---
 // The grand orchestrator, bringing all self-contained apps together.
@@ -401,6 +593,8 @@ const GlobalMarketMap: React.FC = () => {
   const [state, dispatch] = useReducer(appReducer, {
     companies: [],
     hftLogs: [],
+    regions: generateInitialRegions(),
+    newsEvents: [],
     time: 0,
     viewMode: 'BALCONY',
     selectedCompanyId: null,
@@ -408,27 +602,7 @@ const GlobalMarketMap: React.FC = () => {
   });
 
   useEffect(() => {
-    dispatch({ type: 'TICK_UPDATE', payload: generateInitialData() } as any); // Initial population
-    const initialCompanies = generateInitialData();
-    // Manually setting initial state to avoid reducer complexity for init
-    const initialState: AppState = {
-        companies: initialCompanies,
-        hftLogs: [],
-        time: 0,
-        viewMode: 'BALCONY',
-        selectedCompanyId: initialCompanies[0]?.id || null,
-        simulationSpeed: 1500,
-    };
-    // This is a bit of a hack to set the full initial state. In a real app, you might have an INIT action.
-    (appReducer as any)(initialState, { type: 'INIT' });
-    // For our purpose, we'll just update the state directly once.
-    // This is a simplified approach for this single-file component.
-    // A more robust solution would be an INIT action in the reducer.
-    // Let's re-dispatch to set the companies.
-    const companiesSetter = (s: AppState, a: any) => ({...s, companies: a.payload});
-    dispatch({type: 'SET_COMPANIES', payload: initialCompanies} as any);
-
-
+    dispatch({ type: 'INIT', payload: { companies: generateInitialData(), regions: generateInitialRegions() } });
   }, []);
 
   useEffect(() => {
@@ -458,6 +632,10 @@ const GlobalMarketMap: React.FC = () => {
         return <GlobalSentimentNexusView companies={state.companies} />;
       case 'QUANTUM_RISK_MATRIX':
         return <QuantumRiskMatrixView companies={state.companies} />;
+      case 'GEOPOLITICAL_DASHBOARD':
+        return <GeopoliticalDashboardView regions={state.regions} news={state.newsEvents} />;
+      case 'SECTOR_ANALYSIS':
+        return <SectorAnalysisView companies={state.companies} />;
       default:
         return null;
     }
