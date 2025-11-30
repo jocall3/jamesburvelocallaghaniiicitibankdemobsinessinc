@@ -4,7 +4,7 @@ import Card from './Card';
 import { View, MarqetaCardProduct } from '../types';
 import { Settings, RefreshCw, CreditCard, Zap, Activity, Shield, SlidersHorizontal, Globe, Link, Bell, Terminal, Cpu, Atom } from 'lucide-react';
 
-type SubView = 'PROGRAMS' | 'TRANSACTIONS' | 'VELOCITY' | 'FRAUD_AI' | 'GLOBAL_CONFIG';
+type SubView = 'PROGRAMS' | 'TRANSACTIONS' | 'VELOCITY' | 'FRAUD_AI' | 'GLOBAL_CONFIG' | 'WEBHOOKS' | 'ANALYTICS' | 'DEVELOPER_API';
 
 interface SimulatedTransaction {
     id: string;
@@ -83,6 +83,14 @@ const MarqetaDashboardView: React.FC = () => {
                 return renderVelocityControlView();
             case 'FRAUD_AI':
                 return renderFraudAIView();
+            case 'GLOBAL_CONFIG':
+                return renderGlobalConfigView();
+            case 'WEBHOOKS':
+                return renderWebhooksView();
+            case 'ANALYTICS':
+                return renderAnalyticsView();
+            case 'DEVELOPER_API':
+                return renderDeveloperApiView();
             default:
                 return renderProgramsView();
         }
@@ -311,9 +319,170 @@ const MarqetaDashboardView: React.FC = () => {
         </Card>
     );
 
+    const renderGlobalConfigView = () => (
+        <Card title="Global Platform Configuration" className="border-l-4 border-purple-500">
+            <div className="p-6 space-y-6">
+                <p className="text-gray-400">Settings here affect all card programs and transactions. Tread carefully.</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-gray-800 p-4 rounded-lg">
+                        <label className="flex items-center gap-2 text-sm font-medium text-gray-300 mb-2"><Globe className="w-4 h-4"/>Default Authorization Currency</label>
+                        <select className="w-full bg-gray-900 border border-gray-700 rounded p-2 text-white">
+                            <option>USD - United States Dollar</option>
+                            <option>EUR - Euro</option>
+                            <option>GBP - British Pound</option>
+                            <option>JPY - Japanese Yen</option>
+                        </select>
+                    </div>
+                    <div className="bg-gray-800 p-4 rounded-lg">
+                        <label className="flex items-center gap-2 text-sm font-medium text-gray-300 mb-2"><Shield className="w-4 h-4"/>Minimum KYC/AML Level</label>
+                        <select className="w-full bg-gray-900 border border-gray-700 rounded p-2 text-white">
+                            <option>Level 1 - Basic Identity</option>
+                            <option>Level 2 - Document Verification</option>
+                            <option>Level 3 - Enhanced Due Diligence</option>
+                        </select>
+                    </div>
+                </div>
+                <div className="flex items-center justify-between bg-gray-800 p-3 rounded-lg">
+                    <div className="flex items-center gap-3">
+                        <Atom className="w-6 h-6 text-cyan-400" />
+                        <div>
+                            <p className="font-semibold text-white">Enable Gemini-Powered JIT Decisions</p>
+                            <p className="text-xs text-gray-400">Leverage Google's most advanced models for real-time transaction authorization logic.</p>
+                        </div>
+                    </div>
+                    <div className="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                        <input type="checkbox" name="gemini-toggle" id="gemini-toggle" defaultChecked className="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+                        <label htmlFor="gemini-toggle" className="toggle-label block overflow-hidden h-6 rounded-full bg-gray-600 cursor-pointer"></label>
+                    </div>
+                </div>
+                <div className="bg-gray-800/50 p-4 mt-4 rounded-lg border border-gray-700">
+                    <button className="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-lg">Update Global Settings</button>
+                </div>
+            </div>
+        </Card>
+    );
+
+    const renderWebhooksView = () => (
+        <Card title="Webhook Subscriptions" className="border-l-4 border-indigo-500">
+            <div className="p-6">
+                <div className="flex justify-between items-center mb-4">
+                    <p className="text-gray-400">Configure endpoints to receive real-time event notifications.</p>
+                    <button className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg">Add New Endpoint</button>
+                </div>
+                <div className="space-y-3">
+                    <div className="bg-gray-800 p-4 rounded-lg flex justify-between items-center">
+                        <div>
+                            <p className="font-mono text-white">https://api.yourapp.com/webhooks/marqeta/transactions</p>
+                            <p className="text-xs text-gray-400">Events: transaction.*, jit_funding.*</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className="text-xs font-semibold text-green-400 bg-green-500/20 px-2 py-1 rounded-full">ACTIVE</span>
+                            <button className="text-gray-400 hover:text-white">...</button>
+                        </div>
+                    </div>
+                    <div className="bg-gray-800 p-4 rounded-lg flex justify-between items-center">
+                        <div>
+                            <p className="font-mono text-white">https://api.yourapp.com/webhooks/marqeta/fraud</p>
+                            <p className="text-xs text-gray-400">Events: fraud.case.opened, fraud.case.updated</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className="text-xs font-semibold text-green-400 bg-green-500/20 px-2 py-1 rounded-full">ACTIVE</span>
+                            <button className="text-gray-400 hover:text-white">...</button>
+                        </div>
+                    </div>
+                    <div className="bg-gray-800 p-4 rounded-lg flex justify-between items-center">
+                        <div>
+                            <p className="font-mono text-white">https://api.legacy-system.com/ingest/marqeta</p>
+                            <p className="text-xs text-gray-400">Events: *</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className="text-xs font-semibold text-red-400 bg-red-500/20 px-2 py-1 rounded-full">FAILED</span>
+                            <button className="text-gray-400 hover:text-white">...</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </Card>
+    );
+
+    const renderAnalyticsView = () => (
+        <Card title="Platform Analytics & Insights" className="border-l-4 border-teal-500">
+            <div className="p-6">
+                <p className="text-gray-400 mb-6">Real-time visualization of key platform metrics. Powered by a serverless data pipeline.</p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="bg-gray-800 p-4 rounded-lg text-center">
+                        <h4 className="text-gray-400 text-sm uppercase">Total Volume (24h)</h4>
+                        <p className="text-3xl font-bold text-white mt-2">$1,283,492.10</p>
+                    </div>
+                    <div className="bg-gray-800 p-4 rounded-lg text-center">
+                        <h4 className="text-gray-400 text-sm uppercase">Approval Rate</h4>
+                        <p className="text-3xl font-bold text-green-400 mt-2">98.1%</p>
+                    </div>
+                    <div className="bg-gray-800 p-4 rounded-lg text-center">
+                        <h4 className="text-gray-400 text-sm uppercase">JIT Timeouts</h4>
+                        <p className="text-3xl font-bold text-yellow-400 mt-2">1.2%</p>
+                    </div>
+                </div>
+                <div className="mt-8 bg-gray-800 p-4 rounded-lg">
+                    <h4 className="text-white font-semibold mb-4">Transaction Volume by Merchant Category</h4>
+                    <div className="h-64 flex items-center justify-center text-gray-500">
+                        [ Chart Component Placeholder: e.g., Recharts, Chart.js ]
+                    </div>
+                </div>
+            </div>
+        </Card>
+    );
+
+    const renderDeveloperApiView = () => (
+        <Card title="Developer & API Access" className="border-l-4 border-blue-500">
+            <div className="p-6 space-y-8">
+                <div>
+                    <h3 className="text-lg font-semibold text-white mb-2">API Keys</h3>
+                    <div className="space-y-3">
+                        <div className="bg-gray-800 p-4 rounded-lg flex justify-between items-center">
+                            <div>
+                                <p className="font-mono text-white">app_token_live_******************a4f2</p>
+                                <p className="text-xs text-gray-400">Created: 2023-01-15 | Scopes: read, write</p>
+                            </div>
+                            <button className="text-gray-400 hover:text-white">Revoke</button>
+                        </div>
+                        <div className="bg-gray-800 p-4 rounded-lg flex justify-between items-center">
+                            <div>
+                                <p className="font-mono text-white">app_token_test_******************b9c1</p>
+                                <p className="text-xs text-gray-400">Created: 2022-11-20 | Scopes: read</p>
+                            </div>
+                            <button className="text-gray-400 hover:text-white">Revoke</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 className="text-lg font-semibold text-white mb-2">Resources</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <a href="#" className="bg-gray-800 p-4 rounded-lg hover:bg-gray-700 transition">
+                            <p className="font-semibold text-cyan-400">API Documentation</p>
+                            <p className="text-xs text-gray-400">Explore endpoints and schemas.</p>
+                        </a>
+                        <a href="#" className="bg-gray-800 p-4 rounded-lg hover:bg-gray-700 transition">
+                            <p className="font-semibold text-cyan-400">SDKs & Libraries</p>
+                            <p className="text-xs text-gray-400">Download for Python, Node.js, Go.</p>
+                        </a>
+                        <a href="#" className="bg-gray-800 p-4 rounded-lg hover:bg-gray-700 transition">
+                            <p className="font-semibold text-cyan-400">API Status Page</p>
+                            <p className="text-xs text-gray-400">Check real-time system health.</p>
+                        </a>
+                        <a href="#" className="bg-gray-800 p-4 rounded-lg hover:bg-gray-700 transition">
+                            <p className="font-semibold text-cyan-400">Community Forum</p>
+                            <p className="text-xs text-gray-400">Get help from other developers.</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </Card>
+    );
+
     return (
         <div className="bg-gray-900 min-h-screen flex">
-            <nav className="w-64 bg-gray-900 border-r border-gray-800 p-4 space-y-4 flex-shrink-0">
+            <nav className="w-64 bg-gray-900 border-r border-gray-800 p-4 space-y-2 flex-shrink-0 overflow-y-auto">
                 <div className="flex items-center space-x-2 pb-4 border-b border-gray-800">
                     <CreditCard className="w-8 h-8 text-cyan-400" />
                     <div>
@@ -325,7 +494,12 @@ const MarqetaDashboardView: React.FC = () => {
                 <SubViewButton view="TRANSACTIONS" icon={<Activity className="w-5 h-5" />} label="Live Transactions" />
                 <SubViewButton view="VELOCITY" icon={<SlidersHorizontal className="w-5 h-5" />} label="Velocity Controls" />
                 <SubViewButton view="FRAUD_AI" icon={<Shield className="w-5 h-5" />} label="Fraud AI Engine" />
-                <div className="pt-4 border-t border-gray-800">
+                <div className="pt-2 mt-2 border-t border-gray-800" />
+                <SubViewButton view="GLOBAL_CONFIG" icon={<Globe className="w-5 h-5" />} label="Global Config" />
+                <SubViewButton view="WEBHOOKS" icon={<Bell className="w-5 h-5" />} label="Webhooks" />
+                <SubViewButton view="ANALYTICS" icon={<Atom className="w-5 h-5" />} label="Analytics" />
+                <SubViewButton view="DEVELOPER_API" icon={<Terminal className="w-5 h-5" />} label="Developer & API" />
+                <div className="pt-4 border-t border-gray-800 mt-4">
                     <button onClick={() => setIsConfigOpen(true)} className="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-gray-700/50 hover:text-white w-full">
                         <Settings className="w-5 h-5" />
                         <span className="font-semibold">System Configuration</span>
