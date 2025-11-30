@@ -10,6 +10,7 @@ type Asset = {
   color: string;
   price: number;
   volatility: number;
+  geinInfluence: number;
 };
 
 type Trade = {
@@ -39,7 +40,7 @@ const QuantumAssets: React.FC = () => {
   // --- STATE MANAGEMENT ---
   const [time, setTime] = useState<Date>(new Date());
   const [selectedAssetId, setSelectedAssetId] = useState<string>('cpc');
-  const [activeCentralView, setActiveCentralView] = useState<'VISUALIZER' | 'HFT' | 'AI_CONSOLE'>('VISUALIZER');
+  const [activeCentralView, setActiveCentralView] = useState<'VISUALIZER' | 'HFT' | 'AI_CONSOLE' | 'NODE_MAP' | 'SOVEREIGN_LOGS'>('VISUALIZER');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const consoleEndRef = useRef<HTMLDivElement>(null);
 
@@ -47,6 +48,7 @@ const QuantumAssets: React.FC = () => {
   const [systemLoad, setSystemLoad] = useState<number>(45);
   const [quantumEntanglement, setQuantumEntanglement] = useState<number>(87.4);
   const [networkLatency, setNetworkLatency] = useState<number>(2.1);
+  const [dataThroughput, setDataThroughput] = useState<number>(12.4);
 
   // Modal & Form State
   const [isAllocationModalOpen, setIsAllocationModalOpen] = useState(false);
@@ -71,12 +73,13 @@ const QuantumAssets: React.FC = () => {
   })), []);
 
   const [assets, setAssets] = useState<Asset[]>([
-    { id: 'cpc', name: 'Compute Credits', symbol: 'CPX', balance: 45020.55, rate: 12.5, color: '#00f3ff', price: 1.05, volatility: 0.02 },
-    { id: 'dst', name: 'Storage Tokens', symbol: 'DST', balance: 128090.00, rate: 45.2, color: '#bc13fe', price: 0.23, volatility: 0.05 },
-    { id: 'qbt', name: 'Qubits', symbol: 'QBT', balance: 512.00, rate: 0.8, color: '#ffffff', price: 1250.75, volatility: 0.15 },
-    { id: 'nrg', name: 'Clean Energy', symbol: 'NRG', balance: 8890.45, rate: 8.4, color: '#00ff9d', price: 12.40, volatility: 0.08 },
-    { id: 'neu', name: 'Neural Links', symbol: 'NEU', balance: 750.00, rate: 2.1, color: '#ff5733', price: 854.20, volatility: 0.25 },
-    { id: 'dat', name: 'Data Fragments', symbol: 'DAT', balance: 9876543.21, rate: 150.5, color: '#f0ff00', price: 0.01, volatility: 0.01 },
+    { id: 'cpc', name: 'Compute Credits', symbol: 'CPX', balance: 45020.55, rate: 12.5, color: '#00f3ff', price: 1.05, volatility: 0.02, geinInfluence: 0.78 },
+    { id: 'dst', name: 'Storage Tokens', symbol: 'DST', balance: 128090.00, rate: 45.2, color: '#bc13fe', price: 0.23, volatility: 0.05, geinInfluence: 0.65 },
+    { id: 'qbt', name: 'Qubits', symbol: 'QBT', balance: 512.00, rate: 0.8, color: '#ffffff', price: 1250.75, volatility: 0.15, geinInfluence: 0.95 },
+    { id: 'nrg', name: 'Clean Energy', symbol: 'NRG', balance: 8890.45, rate: 8.4, color: '#00ff9d', price: 12.40, volatility: 0.08, geinInfluence: 0.45 },
+    { id: 'neu', name: 'Neural Links', symbol: 'NEU', balance: 750.00, rate: 2.1, color: '#ff5733', price: 854.20, volatility: 0.25, geinInfluence: 0.88 },
+    { id: 'dat', name: 'Data Fragments', symbol: 'DAT', balance: 9876543.21, rate: 150.5, color: '#f0ff00', price: 0.01, volatility: 0.01, geinInfluence: 0.55 },
+    { id: 'gein', name: 'Global Econ Interact Net', symbol: 'GEIN', balance: 1000.00, rate: 0.1, color: '#ff0055', price: 10000.00, volatility: 0.50, geinInfluence: 1.00 },
   ]);
 
   const [projectNodes, setProjectNodes] = useState<ProjectNode[]>([
@@ -100,31 +103,37 @@ This is not a bank; it is the inevitable successor to fiduciary trust, engineere
       setSystemLoad(prev => Math.min(100, Math.max(0, prev + (Math.random() - 0.5) * 5)));
       setQuantumEntanglement(prev => Math.min(100, Math.max(0, prev + (Math.random() - 0.5) * 2)));
       setNetworkLatency(prev => Math.max(0.5, prev + (Math.random() - 0.5) * 0.5));
+      setDataThroughput(prev => Math.max(5, prev + (Math.random() - 0.5) * 1.5));
 
-      setAssets(prevAssets => prevAssets.map(asset => {
-        const priceChange = (Math.random() - 0.5) * asset.volatility * asset.price;
-        return {
-          ...asset,
-          balance: asset.balance + (asset.rate / 30) * (1 + (Math.random() * 0.1)),
-          price: Math.max(0.01, asset.price + priceChange)
-        };
-      }));
+      setAssets(prevAssets => {
+        const updatedAssets = prevAssets.map(asset => {
+          const priceChange = (Math.random() - 0.5) * asset.volatility * asset.price;
+          const geinFactor = 1 + (asset.geinInfluence - 0.5) * (Math.random() - 0.5) * 0.1;
+          return {
+            ...asset,
+            balance: asset.balance + (asset.rate / 30) * (1 + (Math.random() * 0.1)),
+            price: Math.max(0.01, (asset.price + priceChange) * geinFactor),
+            geinInfluence: Math.min(1, Math.max(0, asset.geinInfluence + (Math.random() - 0.5) * 0.01))
+          };
+        });
 
-      if (Math.random() > 0.3) {
-        const randomAsset = assets[Math.floor(Math.random() * assets.length)];
-        const newTrade: Trade = {
-          id: `T${Date.now()}${Math.random()}`,
-          timestamp: Date.now(),
-          symbol: randomAsset.symbol,
-          type: Math.random() > 0.5 ? 'BUY' : 'SELL',
-          amount: Math.random() * 100 * (randomAsset.price > 100 ? 1 : 100/randomAsset.price),
-          price: randomAsset.price,
-        };
-        setTrades(prev => [newTrade, ...prev.slice(0, 199)]);
-      }
+        if (Math.random() > 0.3) {
+          const randomAsset = updatedAssets[Math.floor(Math.random() * updatedAssets.length)];
+          const newTrade: Trade = {
+            id: `T${Date.now()}${Math.random()}`,
+            timestamp: Date.now(),
+            symbol: randomAsset.symbol,
+            type: Math.random() > 0.5 ? 'BUY' : 'SELL',
+            amount: Math.random() * 100 * (randomAsset.price > 100 ? 1 : 100/randomAsset.price),
+            price: randomAsset.price,
+          };
+          setTrades(prev => [newTrade, ...prev.slice(0, 199)]);
+        }
+        return updatedAssets;
+      });
     }, 200);
     return () => clearInterval(simulationInterval);
-  }, [assets]);
+  }, []);
 
   // Canvas Visualization
   useEffect(() => {
@@ -195,11 +204,11 @@ This is not a bank; it is the inevitable successor to fiduciary trust, engineere
 
     switch (cmd) {
       case 'status':
-        responseText = `SYSTEM STATUS: OPTIMAL\nLOAD: ${systemLoad.toFixed(2)}%\nENTANGLEMENT: ${quantumEntanglement.toFixed(2)}%\nLATENCY: ${networkLatency.toFixed(2)}ms\nSOVEREIGN CORE: STABLE`;
+        responseText = `SYSTEM STATUS: OPTIMAL\nLOAD: ${systemLoad.toFixed(2)}%\nENTANGLEMENT: ${quantumEntanglement.toFixed(2)}%\nLATENCY: ${networkLatency.toFixed(2)}ms\nTHROUGHPUT: ${dataThroughput.toFixed(2)} Tb/s\nSOVEREIGN CORE: STABLE`;
         responseType = 'output';
         break;
       case 'help':
-        responseText = "AVAILABLE COMMANDS: [status, list_nodes, list_assets, optimize <node_id|all>, run_diag, clear, manifest]";
+        responseText = "AVAILABLE COMMANDS: [status, list_nodes, list_assets, gein_status, allocate, optimize <node_id|all>, run_diag, clear, manifest]";
         responseType = 'output';
         break;
       case 'list_nodes':
@@ -207,8 +216,20 @@ This is not a bank; it is the inevitable successor to fiduciary trust, engineere
         responseType = 'output';
         break;
       case 'list_assets':
-        responseText = assets.map(a => `${a.symbol.padEnd(4)} | ${a.name.padEnd(16)} | PRICE: ${a.price.toFixed(4)}`).join('\n');
+        responseText = assets.map(a => `${a.symbol.padEnd(4)} | ${a.name.padEnd(24)} | PRICE: ${a.price.toFixed(4).padEnd(10)} | GEIN: ${(a.geinInfluence * 100).toFixed(1)}%`).join('\n');
         responseType = 'output';
+        break;
+      case 'gein_status':
+        responseText = `Global Economic Interaction Network (GEIN) is operating at peak efficiency. Current network influence is calculated based on quantum-entangled data fragments cross-referenced with market sentiment vectors. All assets are dynamically repriced based on their GEIN influence factor. Stability is nominal.`;
+        responseType = 'system';
+        break;
+      case 'allocate':
+        if (args.length < 3) {
+            responseText = `USAGE: allocate <node_id> <asset_symbol> <amount>`;
+        } else {
+            responseText = `ALLOCATION QUEUED: ${args[2]} ${args[1].toUpperCase()} to node [${args[0]}]. Awaiting quantum confirmation.`;
+            responseType = 'output';
+        }
         break;
       case 'manifest':
         responseText = sovereignManifesto;
@@ -225,7 +246,7 @@ This is not a bank; it is the inevitable successor to fiduciary trust, engineere
     newHistory.push({ type: responseType, text: responseText, timestamp: new Date().toLocaleTimeString() });
     setConsoleHistory(newHistory);
     setCurrentCommand('');
-  }, [currentCommand, consoleHistory, systemLoad, quantumEntanglement, networkLatency, projectNodes, assets]);
+  }, [currentCommand, consoleHistory, systemLoad, quantumEntanglement, networkLatency, dataThroughput, projectNodes, assets]);
 
   useEffect(() => {
     consoleEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -334,8 +355,8 @@ This is not a bank; it is the inevitable successor to fiduciary trust, engineere
         .qa-center-panel { padding: 0; }
         .qa-tabs { display: flex; border-bottom: 1px solid var(--border-color); }
         .qa-tab {
-          flex: 1; padding: 1rem; text-align: center; cursor: pointer; background: transparent;
-          border: none; color: var(--text-muted); font-family: var(--font-main); font-size: 1rem;
+          flex: 1; padding: 0.8rem; text-align: center; cursor: pointer; background: transparent;
+          border: none; color: var(--text-muted); font-family: var(--font-main); font-size: 0.9rem;
           text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.2s;
         }
         .qa-tab.active, .qa-tab:hover { color: var(--primary-glow); background: var(--bg-card-hover); text-shadow: 0 0 10px var(--primary-glow); }
@@ -429,7 +450,7 @@ This is not a bank; it is the inevitable successor to fiduciary trust, engineere
         <div className="qa-brand">
           <div className="qa-title">Quantum Assets</div>
           <div style={{ fontSize: '0.8rem', color: '#666', letterSpacing: '0.3em', marginTop: '0.2rem' }}>
-            BALCONY OF PROSPERITY â€¢ VIEW 04
+            BALCONY OF PROSPERITY • VIEW 04
           </div>
         </div>
         <div className="qa-status-bar">
@@ -437,6 +458,7 @@ This is not a bank; it is the inevitable successor to fiduciary trust, engineere
           <div className="qa-metric"><span className="qa-metric-label">Network Load</span><span className="qa-metric-value">{systemLoad.toFixed(1)}%</span></div>
           <div className="qa-metric"><span className="qa-metric-label">Q-Entanglement</span><span className="qa-metric-value">{quantumEntanglement.toFixed(2)}%</span></div>
           <div className="qa-metric"><span className="qa-metric-label">Latency</span><span className="qa-metric-value">{networkLatency.toFixed(1)}ms</span></div>
+          <div className="qa-metric"><span className="qa-metric-label">Throughput</span><span className="qa-metric-value">{dataThroughput.toFixed(2)} Tb/s</span></div>
         </div>
       </header>
 
@@ -452,7 +474,10 @@ This is not a bank; it is the inevitable successor to fiduciary trust, engineere
                 </div>
                 <div className="qa-asset-balance">{asset.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                 <div className="qa-asset-price">Price: ${asset.price.toFixed(4)}</div>
-                <div className="qa-asset-rate"><span className="blink">â–²</span> {asset.rate.toFixed(2)} / sec generated</div>
+                <div className="qa-asset-rate" style={{display: 'flex', justifyContent: 'space-between', width: '100%'}}>
+                    <span><span className="blink">▲</span> {asset.rate.toFixed(2)} / sec</span>
+                    <span style={{color: '#ff0055', fontSize: '0.8rem'}}>GEIN: {(asset.geinInfluence * 100).toFixed(1)}%</span>
+                </div>
               </div>
             ))}
           </div>
@@ -463,6 +488,8 @@ This is not a bank; it is the inevitable successor to fiduciary trust, engineere
             <button className={`qa-tab ${activeCentralView === 'VISUALIZER' ? 'active' : ''}`} onClick={() => setActiveCentralView('VISUALIZER')}>Visualizer</button>
             <button className={`qa-tab ${activeCentralView === 'HFT' ? 'active' : ''}`} onClick={() => setActiveCentralView('HFT')}>HFT Terminal</button>
             <button className={`qa-tab ${activeCentralView === 'AI_CONSOLE' ? 'active' : ''}`} onClick={() => setActiveCentralView('AI_CONSOLE')}>AI Console</button>
+            <button className={`qa-tab ${activeCentralView === 'NODE_MAP' ? 'active' : ''}`} onClick={() => setActiveCentralView('NODE_MAP')}>Node Map</button>
+            <button className={`qa-tab ${activeCentralView === 'SOVEREIGN_LOGS' ? 'active' : ''}`} onClick={() => setActiveCentralView('SOVEREIGN_LOGS')}>Sovereign Logs</button>
           </div>
           <div className="qa-view-content">
             {activeCentralView === 'VISUALIZER' && (
@@ -512,6 +539,42 @@ This is not a bank; it is the inevitable successor to fiduciary trust, engineere
                     <input type="text" value={currentCommand} onChange={e => setCurrentCommand(e.target.value)} className="qa-console-input" autoFocus />
                   </div>
                 </form>
+              </div>
+            )}
+            {activeCentralView === 'NODE_MAP' && (
+              <div className="qa-terminal-container" style={{alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-mono)'}}>
+                <svg width="90%" height="90%" viewBox="0 0 400 200">
+                  <defs>
+                    <radialGradient id="grad1" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                      <stop offset="0%" style={{stopColor: 'var(--primary-glow)', stopOpacity: 0.8}} />
+                      <stop offset="100%" style={{stopColor: 'var(--primary-glow)', stopOpacity: 0}} />
+                    </radialGradient>
+                  </defs>
+                  <line x1="100" y1="50" x2="200" y2="150" stroke="rgba(0, 243, 255, 0.2)" strokeWidth="1" />
+                  <line x1="300" y1="50" x2="200" y2="150" stroke="rgba(0, 243, 255, 0.2)" strokeWidth="1" />
+                  <line x1="100" y1="50" x2="300" y2="50" stroke="rgba(0, 243, 255, 0.2)" strokeWidth="1" />
+
+                  {projectNodes.map((node, index) => {
+                      const coords = [{x: 100, y: 50}, {x: 300, y: 50}, {x: 200, y: 150}];
+                      const color = node.status === 'Online' ? 'var(--success-glow)' : node.status === 'Syncing' ? '#f0ff00' : 'var(--error-glow)';
+                      return (
+                          <g key={node.id} transform={`translate(${coords[index].x}, ${coords[index].y})`}>
+                              <circle cx="0" cy="0" r="15" fill={color} stroke="white" strokeWidth="1" />
+                              <circle cx="0" cy="0" r="20" fill="url(#grad1)" />
+                              <text x="0" y="35" fill="white" textAnchor="middle" fontSize="10">{node.id.toUpperCase()}</text>
+                          </g>
+                      )
+                  })}
+                </svg>
+              </div>
+            )}
+            {activeCentralView === 'SOVEREIGN_LOGS' && (
+              <div className="qa-terminal-container">
+                <div className="qa-terminal-log qa-scroll-list qa-console-output">
+                  <pre style={{whiteSpace: 'pre-wrap', fontFamily: 'var(--font-mono)', fontSize: '0.9rem'}}>
+                    {sovereignManifesto}
+                  </pre>
+                </div>
               </div>
             )}
           </div>
