@@ -31,6 +31,11 @@ interface Company {
   currentPrice: number;
   volatilityIndex: number; // 0.1 (stable) to 2.0 (volatile)
   marketCap: number; // in billions
+  peRatio: number;
+  dividendYield: number;
+  esgRating: 'AAA' | 'AA' | 'A' | 'BBB' | 'BB' | 'B' | 'CCC';
+  analystConsensus: 'Strong Buy' | 'Buy' | 'Hold' | 'Sell' | 'Strong Sell';
+  newsSentiment: number; // -1 (very negative) to 1 (very positive)
 }
 
 interface Holding {
@@ -68,6 +73,11 @@ const MOCK_COMPANIES: Company[] = Array.from({ length: 100 }, (_, i) => ({
   currentPrice: parseFloat((Math.random() * 500 + 50).toFixed(2)),
   volatilityIndex: parseFloat((Math.random() * 1.5 + 0.2).toFixed(2)),
   marketCap: parseFloat((Math.random() * 2000 + 10).toFixed(2)),
+  peRatio: parseFloat((Math.random() * 40 + 5).toFixed(2)),
+  dividendYield: parseFloat((Math.random() * 5).toFixed(2)),
+  esgRating: ['AAA' , 'AA' , 'A' , 'BBB' , 'BB' , 'B' , 'CCC'][i % 7] as any,
+  analystConsensus: ['Strong Buy' , 'Buy' , 'Hold' , 'Sell' , 'Strong Sell'][i % 5] as any,
+  newsSentiment: parseFloat((Math.random() * 2 - 1).toFixed(2)),
 }));
 
 // Simulate a complex, multi-lot user portfolio
@@ -89,27 +99,70 @@ const analyzeTaxHarvesting = (portfolio: Holding[]): TaxHarvestingSuggestion[] =
   const oneYearAgo = new Date();
   oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
 
-  portfolio.forEach(holding => {
+  const potentialTrades = portfolio.map(holding => {
     const company = getCompanyById(holding.companyId);
-    if (!company) return;
-
+    if (!company) return null;
     const totalGainLoss = (company.currentPrice - holding.costBasis) * holding.shares;
     const gainType = holding.purchaseDate < oneYearAgo ? 'Long-Term' : 'Short-Term';
+    return { ...holding, company, totalGainLoss, gainType };
+  }).filter((x): x is NonNullable<typeof x> => x !== null);
 
-    if (totalGainLoss < -100) { // Only suggest significant losses
-      const lossAmount = Math.abs(totalGainLoss);
-      suggestions.push({
-        ticker: company.ticker,
-        sharesToSell: holding.shares,
-        realizedGainLoss: totalGainLoss,
-        gainType,
-        strategy: 'Tax Loss Carryforward',
-        recommendation: `Sell all ${holding.shares} shares to realize a ${gainType} loss of $${lossAmount.toFixed(2)} to offset capital gains.`,
-      });
-    }
+  const losses = potentialTrades.filter(p => p.totalGainLoss < 0);
+  const gains = potentialTrades.filter(p => p.totalGainLoss > 0);
+
+  const shortTermGains = gains.filter(g => g.gainType === 'Short-Term');
+  const longTermGains = gains.filter(g => g.gainType === 'Long-Term');
+  
+  let totalLossesHarvested = losses.reduce((sum, l) => sum + l.totalGainLoss, 0);
+
+  // Strategy 1: Harvest all available losses.
+  losses.sort((a, b) => a.totalGainLoss - b.totalGainLoss).forEach(loss => {
+    suggestions.push({
+      ticker: loss.company.ticker,
+      sharesToSell: loss.shares,
+      realizedGainLoss: loss.totalGainLoss,
+      gainType: loss.gainType,
+      strategy: 'Tax Loss Carryforward',
+      recommendation: `Sell ${loss.shares} shares to realize a ${loss.gainType} loss of $${Math.abs(loss.totalGainLoss).toFixed(2)}. This can offset other capital gains.`,
+    });
   });
 
-  return suggestions.sort((a, b) => a.realizedGainLoss - b.realizedGainLoss); // Largest loss first
+  // Strategy 2: If we have harvested losses, suggest realizing gains to utilize the offset.
+  if (totalLossesHarvested < 0) {
+    let remainingOffset = Math.abs(totalLossesHarvested);
+    
+    const allGains = [...shortTermGains, ...longTermGains].sort((a,b) => a.totalGainLoss - b.totalGainLoss); // Realize smaller gains first to spread diversification
+
+    for (const gain of allGains) {
+      if (remainingOffset <= 0) break;
+      const realizableGain = Math.min(gain.totalGainLoss, remainingOffset);
+      const sharesToSell = Math.floor(gain.shares * (realizableGain / gain.totalGainLoss));
+      if (sharesToSell > 0) {
+        const realizedGainForShares = (gain.company.currentPrice - gain.costBasis) * sharesToSell;
+        suggestions.push({
+          ticker: gain.company.ticker,
+          sharesToSell: sharesToSell,
+          realizedGainLoss: realizedGainForShares,
+          gainType: gain.gainType,
+          strategy: 'Gain Offset',
+          recommendation: `Sell ${sharesToSell} shares to realize a $${realizedGainForShares.toFixed(2)} ${gain.gainType} gain, offsetting it with harvested losses.`,
+        });
+        remainingOffset -= realizedGainForShares;
+      }
+    }
+  }
+  
+  // Add a wash sale avoidance warning to loss harvesting suggestions
+  return suggestions.map(s => {
+      if (s.strategy === 'Tax Loss Carryforward') {
+          return {
+              ...s,
+              strategy: 'Wash Sale Avoidance',
+              recommendation: s.recommendation + " Ensure you do not repurchase this stock or a substantially identical one within 30 days."
+          }
+      }
+      return s;
+  }).sort((a, b) => a.realizedGainLoss - b.realizedGainLoss);
 };
 
 // --- App-in-App: High-Frequency Trading (HFT) Micro-Loss Harvesting Simulator ---
@@ -212,8 +265,95 @@ const AI_ControlDeck: React.FC = () => {
                         <option>Paranoid (90-day predictive)</option>
                     </select>
                 </div>
+                <div className="bg-indigo-50 p-4 rounded-lg border border-indigo-200 col-span-1 md:col-span-2">
+                    <label htmlFor="systemInstruction" className="block text-sm font-medium text-gray-700">System Instruction</label>
+                    <textarea id="systemInstruction" rows={3} className="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" defaultValue="You are a sovereign financial AI. Your goal is to maximize tax efficiency with a long-term growth perspective. Adhere to all ethical directives."></textarea>
+                    <p className="text-xs text-gray-500 mt-1">Guides the AI's core behavior and personality.</p>
+                </div>
+                <div className="bg-indigo-50 p-4 rounded-lg border border-indigo-200">
+                    <label htmlFor="temperature" className="block text-sm font-medium text-gray-700">Creativity (Temperature)</label>
+                    <input id="temperature" type="range" min="0" max="2" step="0.1" defaultValue="0.8" className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700" />
+                    <p className="text-xs text-gray-500 mt-1">Higher values mean more novel, but potentially riskier strategies.</p>
+                </div>
+                <div className="bg-indigo-50 p-4 rounded-lg border border-indigo-200">
+                    <h4 className="text-sm font-medium text-gray-700 mb-2">Gemini 2.5 Pro Config</h4>
+                     <label className="flex items-center space-x-2 text-xs">
+                        <input type="checkbox" defaultChecked className="form-checkbox h-4 w-4 text-indigo-600"/>
+                        <span>Enable 'Thinking' (Enhanced Quality)</span>
+                    </label>
+                    <label className="flex items-center space-x-2 text-xs mt-1">
+                        <input type="checkbox" className="form-checkbox h-4 w-4 text-indigo-600"/>
+                        <span>Enable Multimodal Analysis (News/Charts)</span>
+                    </label>
+                </div>
             </div>
         </div>
+    );
+};
+
+// --- App-in-App: Tabbed Analysis View ---
+const AnalysisTabs: React.FC<{ suggestions: TaxHarvestingSuggestion[], isLoading: boolean }> = ({ suggestions, isLoading }) => {
+    const [activeTab, setActiveTab] = useState('suggestions');
+
+    const renderSuggestionsContent = () => {
+        if (isLoading) {
+            return <p className="text-indigo-400 text-center mt-6 animate-pulse">Analyzing portfolio against 100 integrated market entities...</p>;
+        }
+        if (suggestions.length === 0) {
+            return <p className="text-gray-500 text-center mt-6">No macro-scale tax-loss harvesting opportunities found. Activate HFT for micro-harvesting.</p>;
+        }
+        return (
+            <div className="space-y-4 mt-6 max-h-96 overflow-y-auto pr-2">
+                {suggestions.map((s, index) => (
+                    <div key={index} className={`p-4 border rounded-lg shadow-md transition duration-300 hover:shadow-lg ${s.realizedGainLoss < 0 ? 'border-red-700 bg-red-50/50 hover:border-red-900' : 'border-green-700 bg-green-50/50 hover:border-green-900'}`}>
+                        <h4 className={`text-lg font-bold ${s.realizedGainLoss < 0 ? 'text-red-700' : 'text-green-800'}`}>{s.ticker} {s.realizedGainLoss < 0 ? 'Harvest Alert' : 'Gain Realization'}</h4>
+                        <p className="mt-1 text-sm text-gray-700">Strategy: <span className="font-semibold bg-yellow-200 px-2 rounded">{s.strategy}</span> | Type: <span className="font-semibold bg-blue-200 px-2 rounded">{s.gainType}</span></p>
+                        <p className="mt-2 text-base font-medium">{s.recommendation}</p>
+                        <p className={`text-sm font-bold mt-1 ${s.realizedGainLoss < 0 ? 'text-green-700' : 'text-green-700'}`}>
+                            {s.realizedGainLoss < 0 ? 'Projected Realized Loss' : 'Projected Realized Gain'}: ${Math.abs(s.realizedGainLoss).toFixed(2)}
+                        </p>
+                    </div>
+                ))}
+            </div>
+        );
+    };
+
+    return (
+        <section className="p-4 border rounded-lg bg-white shadow-lg">
+            <div className="flex border-b border-gray-200">
+                <h3 className="text-2xl font-semibold text-gray-800 flex items-center mr-6"><GlobeIcon /> Macro Harvesting Intelligence</h3>
+                <button onClick={() => setActiveTab('suggestions')} className={`px-4 py-2 font-medium ${activeTab === 'suggestions' ? 'border-b-2 border-indigo-500 text-indigo-600' : 'text-gray-500 hover:text-gray-700'}`}>
+                    AI Suggestions
+                </button>
+                <button onClick={() => setActiveTab('thought_process')} className={`px-4 py-2 font-medium ${activeTab === 'thought_process' ? 'border-b-2 border-indigo-500 text-indigo-600' : 'text-gray-500 hover:text-gray-700'}`}>
+                    AI Thought Process
+                </button>
+                <button onClick={() => setActiveTab('market_sim')} className={`px-4 py-2 font-medium ${activeTab === 'market_sim' ? 'border-b-2 border-indigo-500 text-indigo-600' : 'text-gray-500 hover:text-gray-700'}`}>
+                    Market Simulation
+                </button>
+            </div>
+            <div className="min-h-48 bg-gray-50 p-3 rounded-b-lg">
+                {activeTab === 'suggestions' && renderSuggestionsContent()}
+                {activeTab === 'thought_process' && (
+                    <div className="p-4 font-mono text-xs text-gray-600">
+                        <p>&gt; INITIATING SOVEREIGN ANALYSIS CORE v3.0...</p>
+                        <p>&gt; LOADING PORTFOLIO STATE: {suggestions.length > 0 || !isLoading ? 'COMPLETE' : 'PENDING'}</p>
+                        <p>&gt; CROSS-REFERENCING 100 GLOBAL ENTITIES...</p>
+                        <p>&gt; EVALUATING TAX VECTORS: SHORT-TERM, LONG-TERM, WASH-SALE CONSTRAINTS...</p>
+                        {isLoading && <p className="animate-pulse">&gt; SIMULATING 1,000,000 MARKET SCENARIOS... (TEMP: 0.8)</p>}
+                        {suggestions.length > 0 && !isLoading && <p>&gt; ANALYSIS COMPLETE. {suggestions.filter(s => s.realizedGainLoss < 0).length} LOSS HARVESTING & {suggestions.filter(s => s.realizedGainLoss > 0).length} GAIN REALIZATION VECTORS IDENTIFIED.</p>}
+                        <p>&gt; STRATEGY: MAXIMIZE TAX ALPHA VIA GAIN/LOSS OFFSET.</p>
+                        <p>&gt; AWAITING COMMAND.</p>
+                    </div>
+                )}
+                {activeTab === 'market_sim' && (
+                    <div className="p-4 text-center text-gray-500">
+                        <p>Market simulation module offline.</p>
+                        <p className="text-xs mt-2">Future integration with Quantum-Fidelity Market Models pending.</p>
+                    </div>
+                )}
+            </div>
+        </section>
     );
 };
 
@@ -252,27 +392,6 @@ const TaxOptimizationChamber: React.FC = () => {
     const totalMarketValue = summary.reduce((sum, item) => sum + item.marketValue, 0);
     return { summary, totalMarketValue };
   }, [portfolioData]);
-
-  const renderSuggestions = () => {
-    if (isLoading) {
-      return <p className="text-indigo-400 text-center mt-6 animate-pulse">Analyzing portfolio against 100 integrated market entities...</p>;
-    }
-    if (analysisResults.length === 0) {
-      return <p className="text-gray-500 text-center mt-6">No macro-scale tax-loss harvesting opportunities found. Activate HFT for micro-harvesting.</p>;
-    }
-    return (
-      <div className="space-y-4 mt-6 max-h-96 overflow-y-auto pr-2">
-        {analysisResults.map((s, index) => (
-          <div key={index} className="p-4 border border-red-700 bg-red-50/50 rounded-lg shadow-md transition duration-300 hover:shadow-lg hover:border-red-900">
-            <h4 className="text-lg font-bold text-red-700">{s.ticker} Harvest Alert</h4>
-            <p className="mt-1 text-sm text-gray-700">Strategy: <span className="font-semibold bg-yellow-200 px-2 rounded">{s.strategy}</span> | Type: <span className="font-semibold bg-blue-200 px-2 rounded">{s.gainType}</span></p>
-            <p className="mt-2 text-base font-medium">{s.recommendation}</p>
-            <p className="text-sm font-bold mt-1 text-green-700">Projected Realized Loss: ${Math.abs(s.realizedGainLoss).toFixed(2)}</p>
-          </div>
-        ))}
-      </div>
-    );
-  };
 
   return (
     <div className="p-6 bg-gray-100 shadow-2xl rounded-xl border-t-8 border-indigo-600 min-h-screen">
@@ -313,12 +432,7 @@ const TaxOptimizationChamber: React.FC = () => {
         <HFT_Simulator isRunning={isHftRunning} />
       </main>
 
-      <section className="p-4 border rounded-lg bg-white shadow-lg">
-          <h3 className="text-2xl font-semibold mb-2 text-gray-800 flex items-center"><GlobeIcon /> Macro Harvesting Intelligence</h3>
-          <div className="min-h-48 bg-gray-50 p-3 rounded-lg border border-dashed border-gray-300">
-            {renderSuggestions()}
-          </div>
-      </section>
+      <AnalysisTabs suggestions={analysisResults} isLoading={isLoading} />
 
       <AI_ControlDeck />
 
