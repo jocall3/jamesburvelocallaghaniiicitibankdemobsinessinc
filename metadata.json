@@ -1,0 +1,8 @@
+{
+  "name": "James burvel ocallaghan IIICitibank demo business inc ",
+  "description": "A next-generation banking dashboard for Demo Bank, providing AI-driven insights and advanced financial management tools for personal and corporate clients.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
