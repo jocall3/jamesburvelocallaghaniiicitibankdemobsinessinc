@@ -1,4 +1,3 @@
-
 import React, { useContext, useMemo, useState, useEffect, useCallback } from 'react';
 import BalanceSummary from './BalanceSummary';
 import RecentTransactions from './RecentTransactions';
@@ -10,7 +9,7 @@ import Card from './Card';
 import { GamificationState, Subscription, CreditScore, SavingsGoal, MarketMover, UpcomingBill, Transaction, BudgetCategory, RewardPoints, View, LinkedAccount } from '../types';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, Legend, AreaChart, Area } from 'recharts';
 import PlaidLinkButton from './PlaidLinkButton';
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI } from '@google/generative-ai';
 
 // ================================================================================================
 // CORE UTILITY COMPONENTS (Modal & Overlays)
@@ -107,7 +106,7 @@ const WIDGET_ICONS: { [key: string]: React.FC<{ className?: string }> } = {
     plane: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>,
     rocket: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>,
     send: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>,
-    bill: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>,
+bill: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>,
     deposit: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>,
     shield: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>,
     trendingUp: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>,
@@ -288,7 +287,7 @@ const CreditScoreMonitor: React.FC<{ creditScore: CreditScore; onClick: () => vo
                     <p className={`text-xl font-bold ${config.color}`}>{rating}</p>
                     <p className="text-sm text-gray-400 mt-1">{config.description}</p>
                     <p className={change >= 0 ? 'text-green-400 text-sm mt-2' : 'text-red-400 text-sm mt-2'}>
-                        {change >= 0 ? 'â–²' : 'â–¼'} {Math.abs(change)} points (30 Days)
+                        {change >= 0 ? '▲' : '▼'} {Math.abs(change)} points (30 Days)
                     </p>
                 </div>
             </div>
@@ -534,7 +533,7 @@ const MarketMovers: React.FC<{ movers: MarketMover[]; onSelect: (mover: MarketMo
  */
 const AIPredictiveBundle: React.FC = () => {
     const context = useContext(DataContext);
-    const [bundle, setBundle] = useState<{ title: string; description: string; products: { name: string; imagePrompt: string; }[] } | null>(null);
+    const [bundle, setBundle] = useState<{ title: string; description: string; products: { name: string; image: string; }[] } | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
     const { geminiApiKey, transactions } = context || {};
@@ -551,47 +550,45 @@ const AIPredictiveBundle: React.FC = () => {
         setError('');
 
         try {
-            const ai = new GoogleGenAI({ apiKey: geminiApiKey });
+            const genAI = new GoogleGenAI(geminiApiKey);
+            const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
             
-            // Summarize recent activity for context
-            const recentTxSummary = transactions.slice(0, 15).map(t => `${t.description} (${t.amount > 0 ? '+' : ''}${t.amount})`).join('; ');
+            const recentTxSummary = transactions.slice(0, 15).map(t => `${t.description} (${t.type === 'income' ? '+' : '-'}$${t.amount})`).join('; ');
             
-            const textPrompt = `Analyze the user's recent financial activity summarized below. Based on spending patterns, recurring payments, and savings goals, generate a highly relevant, multi-product "Autonomous Wealth Optimization Bundle". 
+            const textPrompt = `Analyze the user's recent financial activity: "${recentTxSummary}". Based on these patterns, generate a highly relevant, multi-product "Autonomous Wealth Optimization Bundle". 
             The bundle must be named "Quantum Leap Portfolio". 
-            Provide a compelling, 3-sentence description explaining the financial logic behind this specific bundle recommendation. 
-            Suggest exactly three distinct, high-value financial products/services for this bundle (e.g., 'High-Yield Bond ETF', 'Term Life Insurance Policy', 'Real Estate Investment Trust Share').
-            Format the entire response strictly as a JSON object with keys: "description", "product1", "product2", and "product3".
-            Recent Transactions: ${recentTxSummary}`;
+            Provide a compelling, 2-sentence description explaining the financial logic. 
+            Suggest exactly three distinct, high-value financial products/services (e.g., 'High-Yield Bond ETF', 'Term Life Insurance Policy', 'Real Estate Investment Trust Share').
+            For each product, provide a simple, abstract image generation prompt (e.g., "Abstract visualization of a secure bond investment").
+            Format the entire response strictly as a JSON object with keys: "description", and "products" which is an array of objects, each with "name" and "imagePrompt" keys. Example: {"description": "...", "products": [{"name": "...", "imagePrompt": "..."}, ...]}`;
 
-            const textResponse = await ai.models.generateContent({
-                model: 'gemini-2.5-flash',
-                contents: textPrompt,
-                config: { responseMimeType: 'application/json' }
-            });
+            const result = await model.generateContent(textPrompt);
+            const responseText = result.response.text();
+            const bundleData = JSON.parse(responseText);
 
-            const bundleData = JSON.parse(textResponse.text);
+            const imageModel = genAI.getGenerativeModel({ model: "imagen-2-flash" });
 
-            const productPromises = [
-                ai.models.generateImages({ model: 'imagen-4.0-generate-001', prompt: `Professional, abstract visualization of ${bundleData.product1} in a digital financial context.`, config: { numberOfImages: 1, outputMimeType: 'image/jpeg', aspectRatio: '1:1' } }),
-                ai.models.generateImages({ model: 'imagen-4.0-generate-001', prompt: `Professional, abstract visualization of ${bundleData.product2} in a digital financial context.`, config: { numberOfImages: 1, outputMimeType: 'image/jpeg', aspectRatio: '1:1' } }),
-                ai.models.generateImages({ model: 'imagen-4.0-generate-001', prompt: `Professional, abstract visualization of ${bundleData.product3} in a digital financial context.`, config: { numberOfImages: 1, outputMimeType: 'image/jpeg', aspectRatio: '1:1' } })
-            ];
+            const imagePromises = bundleData.products.map((p: { name: string; imagePrompt: string }) => 
+                imageModel.generateContent(p.imagePrompt)
+            );
 
-            const imageResponses = await Promise.all(productPromises);
+            const imageResults = await Promise.all(imagePromises);
             
-            const products = [
-                { name: bundleData.product1, imagePrompt: imageResponses[0].generatedImages[0].image.imageBytes },
-                { name: bundleData.product2, imagePrompt: imageResponses[1].generatedImages[0].image.imageBytes },
-                { name: bundleData.product3, imagePrompt: imageResponses[2].generatedImages[0].image.imageBytes },
-            ].map(p => ({
-                ...p,
-                imagePrompt: `data:image/jpeg;base64,${p.imagePrompt}`
-            }));
+            const productsWithImages = bundleData.products.map((p: { name: string }, index: number) => {
+                const imageResponse = imageResults[index].response;
+                const generatedImage = imageResponse.candidates?.[0]?.content.parts[0];
+                // Assuming the response format gives base64 data
+                const imageData = (generatedImage as any)?.inlineData?.data || '';
+                return {
+                    name: p.name,
+                    image: `data:image/png;base64,${imageData}`
+                };
+            });
             
             setBundle({
                 title: "Quantum Leap Portfolio",
                 description: bundleData.description,
-                products: products
+                products: productsWithImages
             });
 
         } catch (err) {
@@ -604,8 +601,7 @@ const AIPredictiveBundle: React.FC = () => {
 
     useEffect(() => {
         generateBundle();
-        // Re-run analysis if data changes significantly (e.g., new accounts linked)
-    }, [generateBundle, transactions.length]);
+    }, [generateBundle]);
 
     return (
         <Card title="AI Predictive Bundle Engine" isLoading={isLoading} className="border-cyan-500/50">
@@ -635,7 +631,7 @@ const AIPredictiveBundle: React.FC = () => {
                     <div className="flex gap-4 flex-shrink-0">
                         {bundle.products.map((p, index) => (
                             <div key={index} className="w-32 h-32 bg-gray-700 rounded-lg shadow-xl overflow-hidden border border-gray-600">
-                                <img src={p.imagePrompt} alt={p.name} className="object-cover w-full h-full transition-opacity duration-500 hover:opacity-90" />
+                                <img src={p.image} alt={p.name} className="object-cover w-full h-full transition-opacity duration-500 hover:opacity-90" />
                             </div>
                         ))}
                     </div>
@@ -864,7 +860,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setActiveView }) => {
                             <div>
                                 <p className="text-4xl font-extrabold text-white">${modal?.data?.price.toFixed(2)}</p>
                                 <p className={`text-lg font-semibold ${modal?.data?.change > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                                    {modal?.data?.change > 0 ? 'â–²' : 'â–¼'} {Math.abs(modal?.data?.change).toFixed(2)} ({((modal?.data?.change / modal?.data?.price) * 100).toFixed(2)}%)
+                                    {modal?.data?.change > 0 ? '▲' : '▼'} {Math.abs(modal?.data?.change).toFixed(2)} ({((modal?.data?.change / modal?.data?.price) * 100).toFixed(2)}%)
                                 </p>
                             </div>
                             <p className="text-sm text-gray-400">Last 60 Trading Periods</p>
