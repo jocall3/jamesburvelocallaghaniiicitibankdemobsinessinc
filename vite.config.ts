@@ -6,7 +6,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
 
   return {
-    base: '/THE_AI_ENCYCLOPEDIA/',   // â¬…ï¸  REQUIRED FOR GITHUB PAGES
+    base: '/jamesburvelocallaghaniiicitibankdemobsinessinc/',   
 
     server: {
       port: 3000,
