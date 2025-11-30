@@ -12,6 +12,8 @@ interface Stakeholder {
     vested: number;
     votingRights: boolean;
     antiDilution: 'None' | 'Full Ratchet' | 'Weighted Average';
+    liquidationPreference: number;
+    lastActivity: string;
 }
 
 interface FinancialMetric {
@@ -21,14 +23,16 @@ interface FinancialMetric {
     trend: 'up' | 'down' | 'flat';
     prefix?: string;
     suffix?: string;
+    aiProjection: number;
 }
 
 interface AIInsight {
     id: number;
-    category: 'Risk' | 'Opportunity' | 'Compliance' | 'Strategy';
+    category: 'Risk' | 'Opportunity' | 'Compliance' | 'Strategy' | 'Market';
     severity: 'Low' | 'Medium' | 'High' | 'Critical';
     message: string;
     timestamp: string;
+    actionable: boolean;
 }
 
 interface Document {
@@ -37,11 +41,13 @@ interface Document {
     type: string;
     size: string;
     uploadDate: string;
-    status: 'Verified' | 'Pending' | 'Flagged';
-    accessLevel: 'Admin' | 'Board' | 'Public';
+    status: 'Verified' | 'Pending' | 'Flagged' | 'Archived';
+    accessLevel: 'Admin' | 'Board' | 'Public' | 'Restricted';
     version: string;
     lastAccessed: string;
     aiSummary: string;
+    sentiment: 'Positive' | 'Neutral' | 'Negative';
+    keyClauses: string[];
 }
 
 interface ChatMessage {
@@ -49,6 +55,7 @@ interface ChatMessage {
     sender: 'User' | 'System_AI';
     text: string;
     timestamp: Date;
+    isThinking?: boolean;
 }
 
 interface PortfolioCompany {
@@ -61,72 +68,144 @@ interface PortfolioCompany {
     ownership: number;
     health: 'Healthy' | 'Concern' | 'Critical';
     trendData: number[];
+    burnRate: number;
+    cac: number;
+    esgScore: number;
 }
 
 interface Deal {
     id: number;
     name: string;
-    stage: 'Sourcing' | 'Diligence' | 'Term Sheet' | 'Closing';
+    stage: 'Sourcing' | 'Diligence' | 'Term Sheet' | 'Closing' | 'Passed';
     potential: number; // in millions
     lead: string;
+    aiFitScore: number;
+    source: string;
 }
 
 interface ComplianceTask {
     id: number;
     title: string;
     dueDate: string;
-    status: 'Completed' | 'In Progress' | 'Pending';
+    status: 'Completed' | 'In Progress' | 'Pending' | 'Overdue';
     priority: 'High' | 'Medium' | 'Low';
     owner: string;
+    automationStatus: 'Automated' | 'Manual' | 'Hybrid';
+}
+
+interface MarketSignal {
+    id: number;
+    source: string;
+    headline: string;
+    impact: 'Positive' | 'Negative' | 'Neutral';
+    relevance: number;
+    timestamp: string;
+}
+
+interface RiskFactor {
+    id: number;
+    category: 'Market' | 'Operational' | 'Geopolitical' | 'Regulatory';
+    description: string;
+    probability: number;
+    impact: number;
+    mitigationPlan: string;
+}
+
+interface ESGMetric {
+    companyId: number;
+    environmental: { score: number; details: string; };
+    social: { score: number; details: string; };
+    governance: { score: number; details: string; };
+    overallScore: number;
+}
+
+interface FundMetric {
+    name: string;
+    value: string;
+    description: string;
 }
 
 // --- MOCK DATA ---
 
 const mockStakeholders: Stakeholder[] = [
-    { id: 1, name: "Prosperity Fund A (PFS)", shares: 4500000, type: 'Investor', equityPercentage: 45.00, basis: 50000000, vested: 100, votingRights: true, antiDilution: 'Weighted Average' },
-    { id: 2, name: "Alice Founder", shares: 2500000, type: 'Founder', equityPercentage: 25.00, basis: 10000, vested: 85, votingRights: true, antiDilution: 'None' },
-    { id: 3, name: "Bob Co-Founder", shares: 1500000, type: 'Founder', equityPercentage: 15.00, basis: 10000, vested: 85, votingRights: true, antiDilution: 'None' },
-    { id: 4, name: "Employee Pool (Vested)", shares: 1000000, type: 'Employee', equityPercentage: 10.00, basis: 0, vested: 100, votingRights: false, antiDilution: 'None' },
-    { id: 5, name: "Future Options Pool", shares: 500000, type: 'Option Pool', equityPercentage: 5.00, basis: 0, vested: 0, votingRights: false, antiDilution: 'None' },
-    { id: 6, name: "Strategic Advisor Group", shares: 100000, type: 'Advisor', equityPercentage: 1.00, basis: 0, vested: 50, votingRights: false, antiDilution: 'None' },
+    { id: 1, name: "Prosperity Fund A (PFS)", shares: 4500000, type: 'Investor', equityPercentage: 45.00, basis: 50000000, vested: 100, votingRights: true, antiDilution: 'Weighted Average', liquidationPreference: 1.5, lastActivity: '2 weeks ago' },
+    { id: 2, name: "Alice Founder", shares: 2500000, type: 'Founder', equityPercentage: 25.00, basis: 10000, vested: 85, votingRights: true, antiDilution: 'None', liquidationPreference: 1.0, lastActivity: '3 hours ago' },
+    { id: 3, name: "Bob Co-Founder", shares: 1500000, type: 'Founder', equityPercentage: 15.00, basis: 10000, vested: 85, votingRights: true, antiDilution: 'None', liquidationPreference: 1.0, lastActivity: '1 day ago' },
+    { id: 4, name: "Employee Pool (Vested)", shares: 1000000, type: 'Employee', equityPercentage: 10.00, basis: 0, vested: 100, votingRights: false, antiDilution: 'None', liquidationPreference: 1.0, lastActivity: 'N/A' },
+    { id: 5, name: "Future Options Pool", shares: 500000, type: 'Option Pool', equityPercentage: 5.00, basis: 0, vested: 0, votingRights: false, antiDilution: 'None', liquidationPreference: 1.0, lastActivity: 'N/A' },
+    { id: 6, name: "Strategic Advisor Group", shares: 100000, type: 'Advisor', equityPercentage: 1.00, basis: 0, vested: 50, votingRights: false, antiDilution: 'None', liquidationPreference: 1.0, lastActivity: '1 month ago' },
 ];
 
 const initialDocuments: Document[] = [
-    { id: 1, name: "Series A Term Sheet.pdf", type: "PDF", size: "2.4 MB", uploadDate: "2023-10-15", status: "Verified", accessLevel: "Board", version: "v3.1 Final", lastAccessed: "2024-03-10 by A. Smith", aiSummary: "Outlines a $50M raise at a $100M pre-money valuation, with 1x liquidation preference and standard protective provisions." },
-    { id: 2, name: "Q3 Financial Audit.xlsx", type: "XLSX", size: "4.1 MB", uploadDate: "2023-11-02", status: "Verified", accessLevel: "Admin", version: "v1.0", lastAccessed: "2024-03-11 by C. Lee", aiSummary: "Presents audited financials for Q3 2023, showing 8.2% QoQ revenue growth and a slight increase in burn rate." },
-    { id: 3, name: "IP Assignment Agreements.zip", type: "ZIP", size: "15.0 MB", uploadDate: "2023-09-01", status: "Flagged", accessLevel: "Admin", version: "v1.2", lastAccessed: "2024-02-28 by AI Scanner", aiSummary: "AI Flag: Missing signature from a key engineer on one of the core IP assignment documents. Requires immediate review." },
-    { id: 4, name: "Board Meeting Minutes Oct.docx", type: "DOCX", size: "1.2 MB", uploadDate: "2023-10-28", status: "Pending", accessLevel: "Board", version: "v0.9 Draft", lastAccessed: "2024-03-09 by B. Co-Founder", aiSummary: "Draft minutes awaiting board approval. Key topics include market expansion strategy and Q4 budget allocation." },
+    { id: 1, name: "Series A Term Sheet.pdf", type: "PDF", size: "2.4 MB", uploadDate: "2023-10-15", status: "Verified", accessLevel: "Board", version: "v3.1 Final", lastAccessed: "2024-03-10 by A. Smith", aiSummary: "Outlines a $50M raise at a $100M pre-money valuation, with 1x liquidation preference and standard protective provisions.", sentiment: 'Neutral', keyClauses: ['Liquidation Preference: 1.0x', 'Anti-Dilution: Weighted Average', 'Board Seat: 1 for Series A lead'] },
+    { id: 2, name: "Q3 Financial Audit.xlsx", type: "XLSX", size: "4.1 MB", uploadDate: "2023-11-02", status: "Verified", accessLevel: "Admin", version: "v1.0", lastAccessed: "2024-03-11 by C. Lee", aiSummary: "Presents audited financials for Q3 2023, showing 8.2% QoQ revenue growth and a slight increase in burn rate.", sentiment: 'Positive', keyClauses: ['Revenue Growth: 8.2% QoQ', 'Net Loss: $1.2M', 'Cash on Hand: $21M'] },
+    { id: 3, name: "IP Assignment Agreements.zip", type: "ZIP", size: "15.0 MB", uploadDate: "2023-09-01", status: "Flagged", accessLevel: "Admin", version: "v1.2", lastAccessed: "2024-02-28 by AI Scanner", aiSummary: "AI Flag: Missing signature from a key engineer on one of the core IP assignment documents. Requires immediate review.", sentiment: 'Negative', keyClauses: ['Missing Signature: J. Doe', 'Core IP: "Quantum Core" algorithm'] },
+    { id: 4, name: "Board Meeting Minutes Oct.docx", type: "DOCX", size: "1.2 MB", uploadDate: "2023-10-28", status: "Pending", accessLevel: "Board", version: "v0.9 Draft", lastAccessed: "2024-03-09 by B. Co-Founder", aiSummary: "Draft minutes awaiting board approval. Key topics include market expansion strategy and Q4 budget allocation.", sentiment: 'Neutral', keyClauses: ['Topic: APAC Expansion', 'Budget Approval: Q4 Marketing Spend'] },
+    { id: 5, name: "Competitor Analysis Q4.pdf", type: "PDF", size: "5.8 MB", uploadDate: "2024-01-15", status: "Archived", accessLevel: "Restricted", version: "v2.0", lastAccessed: "2024-02-15 by AI Analyst", aiSummary: "Deep dive into competitor landscape, highlighting market share shifts and emerging threats from 'InnovateNext'.", sentiment: 'Negative', keyClauses: ['Market Share Loss: 2%', 'New Threat: InnovateNext Series B raise'] },
 ];
 
 const initialInsights: AIInsight[] = [
-    { id: 1, category: 'Opportunity', severity: 'High', message: "Market analysis suggests a 15% valuation premium if IPO is delayed to Q3 2025 due to sector rotation.", timestamp: "10:42 AM" },
-    { id: 2, category: 'Risk', severity: 'Medium', message: "Burn rate has increased by 8% month-over-month. Recommended review of marketing spend efficiency.", timestamp: "09:15 AM" },
-    { id: 3, category: 'Compliance', severity: 'Critical', message: "Annual 409A valuation update required within 45 days. Failure to comply may result in tax penalties.", timestamp: "Yesterday" },
+    { id: 1, category: 'Opportunity', severity: 'High', message: "Market analysis suggests a 15% valuation premium if IPO is delayed to Q3 2025 due to sector rotation.", timestamp: "10:42 AM", actionable: true },
+    { id: 2, category: 'Risk', severity: 'Medium', message: "Burn rate has increased by 8% month-over-month. Recommended review of marketing spend efficiency.", timestamp: "09:15 AM", actionable: true },
+    { id: 3, category: 'Compliance', severity: 'Critical', message: "Annual 409A valuation update required within 45 days. Failure to comply may result in tax penalties.", timestamp: "Yesterday", actionable: true },
+    { id: 4, category: 'Market', severity: 'Low', message: "Federal Reserve interest rate hold is likely to stabilize SaaS multiples for the upcoming quarter.", timestamp: "11:30 AM", actionable: false },
 ];
 
 const initialPortfolio: PortfolioCompany[] = [
-    { id: 1, name: "Innovate Inc.", sector: "SaaS", valuation: 120, revenue: 15, ebitda: -2, ownership: 25, health: 'Healthy', trendData: [3, 4, 5, 4, 6, 7, 9] },
-    { id: 2, name: "QuantumLeap", sector: "Deep Tech", valuation: 300, revenue: 5, ebitda: -15, ownership: 18, health: 'Healthy', trendData: [2, 3, 3, 5, 6, 8, 7] },
-    { id: 3, name: "BioSynth", sector: "Biotech", valuation: 80, revenue: 1, ebitda: -8, ownership: 40, health: 'Concern', trendData: [9, 8, 6, 7, 5, 4, 3] },
-    { id: 4, name: "ConnectSphere", sector: "Social Media", valuation: 50, revenue: 12, ebitda: 1, ownership: 60, health: 'Critical', trendData: [5, 6, 4, 3, 2, 3, 1] },
+    { id: 1, name: "Innovate Inc.", sector: "SaaS", valuation: 120, revenue: 15, ebitda: -2, ownership: 25, health: 'Healthy', trendData: [3, 4, 5, 4, 6, 7, 9], burnRate: 250000, cac: 5200, esgScore: 85 },
+    { id: 2, name: "QuantumLeap", sector: "Deep Tech", valuation: 300, revenue: 5, ebitda: -15, ownership: 18, health: 'Healthy', trendData: [2, 3, 3, 5, 6, 8, 7], burnRate: 1200000, cac: 150000, esgScore: 72 },
+    { id: 3, name: "BioSynth", sector: "Biotech", valuation: 80, revenue: 1, ebitda: -8, ownership: 40, health: 'Concern', trendData: [9, 8, 6, 7, 5, 4, 3], burnRate: 700000, cac: 250000, esgScore: 65 },
+    { id: 4, name: "ConnectSphere", sector: "Social Media", valuation: 50, revenue: 12, ebitda: 1, ownership: 60, health: 'Critical', trendData: [5, 6, 4, 3, 2, 3, 1], burnRate: 50000, cac: 15, esgScore: 45 },
 ];
 
 const initialDeals: Deal[] = [
-    { id: 1, name: "Project Titan", stage: 'Diligence', potential: 250, lead: "A. Smith" },
-    { id: 2, name: "Fusion Grid", stage: 'Sourcing', potential: 500, lead: "C. Lee" },
-    { id: 3, name: "AeroDynamics", stage: 'Term Sheet', potential: 150, lead: "A. Smith" },
-    { id: 4, name: "HealthChain", stage: 'Diligence', potential: 300, lead: "J. Doe" },
-    { id: 5, name: "Quantum Core", stage: 'Closing', potential: 400, lead: "A. Smith" },
+    { id: 1, name: "Project Titan", stage: 'Diligence', potential: 250, lead: "A. Smith", aiFitScore: 88, source: "Proprietary Network" },
+    { id: 2, name: "Fusion Grid", stage: 'Sourcing', potential: 500, lead: "C. Lee", aiFitScore: 75, source: "Inbound" },
+    { id: 3, name: "AeroDynamics", stage: 'Term Sheet', potential: 150, lead: "A. Smith", aiFitScore: 92, source: "Banker Intro" },
+    { id: 4, name: "HealthChain", stage: 'Diligence', potential: 300, lead: "J. Doe", aiFitScore: 81, source: "Proprietary Network" },
+    { id: 5, name: "Quantum Core", stage: 'Closing', potential: 400, lead: "A. Smith", aiFitScore: 95, source: "Follow-on" },
+    { id: 6, name: "EcoSolutions", stage: 'Passed', potential: 100, lead: "C. Lee", aiFitScore: 60, source: "Inbound" },
 ];
 
 const initialComplianceTasks: ComplianceTask[] = [
-    { id: 1, title: "409A Valuation Update", dueDate: "2024-04-30", status: 'In Progress', priority: 'High', owner: "CFO Office" },
-    { id: 2, title: "Quarterly Investor Report", dueDate: "2024-04-15", status: 'Pending', priority: 'High', owner: "IR Team" },
-    { id: 3, title: "AML/KYC Refresh", dueDate: "2024-05-20", status: 'Pending', priority: 'Medium', owner: "Compliance Dept." },
-    { id: 4, title: "GDPR Audit", dueDate: "2024-06-01", status: 'Completed', priority: 'Medium', owner: "Legal Team" },
+    { id: 1, title: "409A Valuation Update", dueDate: "2024-04-30", status: 'In Progress', priority: 'High', owner: "CFO Office", automationStatus: 'Hybrid' },
+    { id: 2, title: "Quarterly Investor Report", dueDate: "2024-04-15", status: 'Pending', priority: 'High', owner: "IR Team", automationStatus: 'Automated' },
+    { id: 3, title: "AML/KYC Refresh", dueDate: "2024-05-20", status: 'Pending', priority: 'Medium', owner: "Compliance Dept.", automationStatus: 'Manual' },
+    { id: 4, title: "GDPR Audit", dueDate: "2024-06-01", status: 'Completed', priority: 'Medium', owner: "Legal Team", automationStatus: 'Hybrid' },
+    { id: 5, title: "SEC Form PF Filing", dueDate: "2024-03-30", status: 'Overdue', priority: 'High', owner: "Compliance Dept.", automationStatus: 'Manual' },
 ];
 
-type ActiveTab = 'Dashboard' | 'Portfolio' | 'CapTable' | 'Liquidity' | 'DealFlow' | 'DataRoom' | 'Compliance' | 'AI_Advisor' | 'Settings';
+const mockMarketSignals: MarketSignal[] = [
+    { id: 1, source: "Bloomberg", headline: "Global SaaS multiples compress by 5% amid rising interest rates.", impact: 'Negative', relevance: 95, timestamp: "2h ago" },
+    { id: 2, source: "TechCrunch", headline: "QuantumLeap competitor 'Photon Systems' raises $200M Series C.", impact: 'Negative', relevance: 88, timestamp: "8h ago" },
+    { id: 3, source: "Reuters", headline: "New legislation provides tax credits for domestic biotech manufacturing.", impact: 'Positive', relevance: 92, timestamp: "1d ago" },
+    { id: 4, source: "WSJ", headline: "Consumer spending on social media apps shows signs of slowing.", impact: 'Neutral', relevance: 70, timestamp: "2d ago" },
+];
+
+const mockRiskFactors: RiskFactor[] = [
+    { id: 1, category: 'Market', description: "Sustained high interest rates depressing valuations", probability: 0.7, impact: 4, mitigationPlan: "Focus on profitability and extend runway." },
+    { id: 2, category: 'Geopolitical', description: "Supply chain disruptions for hardware components from APAC", probability: 0.4, impact: 5, mitigationPlan: "Diversify suppliers and increase domestic inventory." },
+    { id: 3, category: 'Operational', description: "Key person dependency on founders at Innovate Inc.", probability: 0.6, impact: 3, mitigationPlan: "Implement succession planning and knowledge transfer protocols." },
+    { id: 4, category: 'Regulatory', description: "Increased data privacy scrutiny impacting ConnectSphere's ad model", probability: 0.8, impact: 4, mitigationPlan: "Proactively adopt stricter privacy standards and diversify revenue streams." },
+];
+
+const mockEsgMetrics: ESGMetric[] = [
+    { companyId: 1, environmental: { score: 90, details: "Carbon neutral operations." }, social: { score: 85, details: "High employee satisfaction." }, governance: { score: 80, details: "Independent board majority." }, overallScore: 85 },
+    { companyId: 2, environmental: { score: 60, details: "High energy consumption." }, social: { score: 75, details: "Strong community outreach." }, governance: { score: 80, details: "Transparent reporting." }, overallScore: 72 },
+    { companyId: 3, environmental: { score: 70, details: "Waste reduction program in place." }, social: { score: 60, details: "Concerns over clinical trial diversity." }, governance: { score: 65, details: "Founder-controlled board." }, overallScore: 65 },
+    { companyId: 4, environmental: { score: 50, details: "Minimal environmental policy." }, social: { score: 30, details: "Content moderation issues." }, governance: { score: 55, details: "Dual-class share structure." }, overallScore: 45 },
+];
+
+const mockFundMetrics: FundMetric[] = [
+    { name: "TVPI", value: "3.2x", description: "Total Value to Paid-In Capital" },
+    { name: "DPI", value: "1.1x", description: "Distributions to Paid-In Capital" },
+    { name: "Fund IRR", value: "28.5%", description: "Internal Rate of Return (Net)" },
+    { name: "Committed Capital", value: "$500M", description: "Total capital committed by LPs" },
+    { name: "Called Capital", value: "$350M", description: "Capital called from LPs to date" },
+    { name: "Dry Powder", value: "$150M", description: "Uncalled capital available for investment" },
+];
+
+type ActiveTab = 'Dashboard' | 'FundPerformance' | 'Portfolio' | 'CapTable' | 'Liquidity' | 'DealFlow' | 'DataRoom' | 'Compliance' | 'MarketIntel' | 'RiskMatrix' | 'ESG' | 'AI_Advisor' | 'Settings';
 
 // --- COMPONENT DEFINITION ---
 
@@ -139,6 +218,10 @@ const PrivateEquityLounge: React.FC = () => {
     const [portfolio, setPortfolio] = useState<PortfolioCompany[]>(initialPortfolio);
     const [deals] = useState<Deal[]>(initialDeals);
     const [complianceTasks] = useState<ComplianceTask[]>(initialComplianceTasks);
+    const [marketSignals] = useState<MarketSignal[]>(mockMarketSignals);
+    const [riskFactors] = useState<RiskFactor[]>(mockRiskFactors);
+    const [esgMetrics] = useState<ESGMetric[]>(mockEsgMetrics);
+    const [fundMetrics] = useState<FundMetric[]>(mockFundMetrics);
     
     // Financial State
     const [valuation, setValuation] = useState<number>(100000000);
@@ -181,10 +264,10 @@ const PrivateEquityLounge: React.FC = () => {
     const totalShares = useMemo(() => stakeholders.reduce((sum, s) => sum + s.shares, 0), [stakeholders]);
     
     const kpis: FinancialMetric[] = useMemo(() => [
-        { label: "Current Valuation", value: valuation, delta: 12.5, trend: 'up', prefix: "$" },
-        { label: "ARR (Annual Recurring)", value: revenue, delta: 8.2, trend: 'up', prefix: "$" },
-        { label: "EBITDA", value: ebitda, delta: -2.1, trend: 'down', prefix: "$" },
-        { label: "Runway (Months)", value: cashOnHand / Math.abs(ebitda / 12), delta: 0, trend: 'flat', suffix: " Mo" },
+        { label: "Current Valuation", value: valuation, delta: 12.5, trend: 'up', prefix: "$", aiProjection: 120000000 },
+        { label: "ARR (Annual Recurring)", value: revenue, delta: 8.2, trend: 'up', prefix: "$", aiProjection: 13500000 },
+        { label: "EBITDA", value: ebitda, delta: -2.1, trend: 'down', prefix: "$", aiProjection: -2000000 },
+        { label: "Runway (Months)", value: cashOnHand / Math.abs(ebitda / 12), delta: 0, trend: 'flat', suffix: " Mo", aiProjection: 8.5 },
     ], [valuation, revenue, ebitda, cashOnHand]);
 
     const exitScenarios = useMemo(() => {
@@ -207,19 +290,25 @@ const PrivateEquityLounge: React.FC = () => {
         setChatHistory(prev => [...prev, userMsg]);
         setChatInput('');
 
+        const thinkingMsg: ChatMessage = { id: Date.now() + 1, sender: 'System_AI', text: "Thinking...", timestamp: new Date(), isThinking: true };
+        setChatHistory(prev => [...prev, thinkingMsg]);
+
         setTimeout(() => {
-            let responseText = "I am processing that request against our global market database.";
+            let responseText = "I am processing that request against our global market database and proprietary fund data.";
             if (userMsg.text.toLowerCase().includes('valuation')) {
-                responseText = `Based on current SaaS multiples of 8x-12x, a valuation of $${(revenue * 10).toLocaleString()} is defensible. Your current valuation of $${valuation.toLocaleString()} is conservative.`;
+                responseText = `Based on current SaaS multiples of 8x-12x, a valuation of $${(revenue * 10).toLocaleString()} is defensible. Your current valuation of $${valuation.toLocaleString()} is conservative. My analysis suggests a potential upside to $120M in the next 6 months based on market signals.`;
             } else if (userMsg.text.toLowerCase().includes('risk')) {
-                responseText = "Primary risk factors identified: 1. Customer concentration in Tech sector. 2. Rising CAC due to ad market saturation. 3. Key person dependency on Alice Founder.";
+                responseText = "Primary risk factors identified: 1. Customer concentration in Tech sector (mitigation: diversify into healthcare). 2. Rising CAC due to ad market saturation (mitigation: focus on organic growth channels). 3. Key person dependency on Alice Founder (mitigation: formalize succession plan).";
             } else if (userMsg.text.toLowerCase().includes('exit')) {
-                responseText = `Modeling a $${exitValuation.toLocaleString()} exit in ${exitDate} months yields a ${exitScenarios?.multiple.toFixed(2)}x multiple for primary investors. This exceeds the fund's hurdle rate of 3.0x.`;
+                responseText = `Modeling a $${exitValuation.toLocaleString()} exit in ${exitDate} months yields a ${exitScenarios?.multiple.toFixed(2)}x multiple for primary investors. This exceeds the fund's hurdle rate of 3.0x. The probability of achieving this valuation is currently 62%, contingent on hitting revenue growth targets.`;
             }
 
             const aiMsg: ChatMessage = { id: Date.now() + 1, sender: 'System_AI', text: responseText, timestamp: new Date() };
-            setChatHistory(prev => [...prev, aiMsg]);
-        }, 800);
+            setChatHistory(prev => {
+                const newHistory = prev.filter(m => !m.isThinking);
+                return [...newHistory, aiMsg];
+            });
+        }, 1500);
     }, [chatInput, revenue, valuation, exitValuation, exitDate, exitScenarios]);
 
     const handleIssueOptions = useCallback((e: React.FormEvent) => {
@@ -238,7 +327,9 @@ const PrivateEquityLounge: React.FC = () => {
                 basis: 0,
                 vested: 0,
                 votingRights: false,
-                antiDilution: 'None'
+                antiDilution: 'None',
+                liquidationPreference: 1.0,
+                lastActivity: 'Just now'
             };
             // This is a simplified update, a real one would re-calculate all percentages
             setStakeholders(prev => [...prev, newStakeholder]);
@@ -255,7 +346,7 @@ const PrivateEquityLounge: React.FC = () => {
                 <h2 style={styles.logoText}>NEXUS<span style={{color: '#00aaff'}}>OS</span></h2>
             </div>
             <nav style={styles.nav}>
-                {['Dashboard', 'Portfolio', 'CapTable', 'Liquidity', 'DealFlow', 'DataRoom', 'Compliance', 'AI_Advisor', 'Settings'].map((tab) => (
+                {['Dashboard', 'FundPerformance', 'Portfolio', 'CapTable', 'Liquidity', 'DealFlow', 'DataRoom', 'Compliance', 'MarketIntel', 'RiskMatrix', 'ESG', 'AI_Advisor', 'Settings'].map((tab) => (
                     <button 
                         key={tab} 
                         style={activeTab === tab ? styles.navButtonActive : styles.navButton}
@@ -297,6 +388,21 @@ const PrivateEquityLounge: React.FC = () => {
         </div>
     );
 
+    const renderFundPerformance = () => (
+        <div style={styles.contentFadeIn}>
+            <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>Fund Performance Overview</h1><p style={styles.pageSubtitle}>Key metrics for Prosperity Fund A.</p></div></header>
+            <div style={styles.fundPerfGrid}>
+                {fundMetrics.map(metric => (
+                    <div key={metric.name} style={styles.fundPerfCard}>
+                        <span style={styles.kpiLabel}>{metric.name}</span>
+                        <span style={styles.fundPerfValue}>{metric.value}</span>
+                        <p style={styles.fundPerfDesc}>{metric.description}</p>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+
     const renderPortfolio = () => (
         <div style={styles.contentFadeIn}>
             <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>Portfolio Monitoring</h1><p style={styles.pageSubtitle}>Live performance tracking of fund assets.</p></div></header>
@@ -313,6 +419,8 @@ const PrivateEquityLounge: React.FC = () => {
                             <div><span style={styles.portfolioMetricLabel}>Revenue</span><span style={styles.portfolioMetricValue}>${p.revenue}M</span></div>
                             <div><span style={styles.portfolioMetricLabel}>EBITDA</span><span style={styles.portfolioMetricValue}>${p.ebitda}M</span></div>
                             <div><span style={styles.portfolioMetricLabel}>Ownership</span><span style={styles.portfolioMetricValue}>{p.ownership}%</span></div>
+                            <div><span style={styles.portfolioMetricLabel}>Burn Rate</span><span style={styles.portfolioMetricValue}>${(p.burnRate/1000).toFixed(0)}k/mo</span></div>
+                            <div><span style={styles.portfolioMetricLabel}>CAC</span><span style={styles.portfolioMetricValue}>${p.cac.toLocaleString()}</span></div>
                         </div>
                         <div style={styles.sparkline}>
                             {p.trendData.map((d, i) => <div key={i} style={{...styles.sparklineBar, height: `${d * 10}%`}}></div>)}
@@ -336,7 +444,7 @@ const PrivateEquityLounge: React.FC = () => {
     );
 
     const renderDealFlow = () => {
-        const stages: Deal['stage'][] = ['Sourcing', 'Diligence', 'Term Sheet', 'Closing'];
+        const stages: Deal['stage'][] = ['Sourcing', 'Diligence', 'Term Sheet', 'Closing', 'Passed'];
         return (
             <div style={styles.contentFadeIn}>
                 <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>Deal Flow Pipeline</h1><p style={styles.pageSubtitle}>Manage and track investment opportunities.</p></div><div style={styles.headerActions}><button style={styles.primaryButton}>Add New Deal</button></div></header>
@@ -347,9 +455,12 @@ const PrivateEquityLounge: React.FC = () => {
                             <div style={styles.kanbanColumnContent}>
                                 {deals.filter(d => d.stage === stage).map(deal => (
                                     <div key={deal.id} style={styles.kanbanCard}>
-                                        <h4 style={styles.kanbanCardTitle}>{deal.name}</h4>
+                                        <div style={styles.kanbanCardHeader}>
+                                            <h4 style={styles.kanbanCardTitle}>{deal.name}</h4>
+                                            <span style={styles.aiFitScore}>{deal.aiFitScore}% Fit</span>
+                                        </div>
                                         <p style={styles.kanbanCardDetail}>Potential: ${deal.potential}M</p>
-                                        <div style={styles.kanbanCardFooter}><span style={styles.kanbanCardLead}>{deal.lead}</span></div>
+                                        <div style={styles.kanbanCardFooter}><span style={styles.kanbanCardLead}>{deal.lead}</span><span style={styles.tag}>{deal.source}</span></div>
                                     </div>
                                 ))}
                             </div>
@@ -375,6 +486,7 @@ const PrivateEquityLounge: React.FC = () => {
                             <span>Type: {doc.type}</span><span>Size: {doc.size}</span><span>Version: {doc.version}</span><span>Access: <span style={styles.tag}>{doc.accessLevel}</span></span>
                         </div>
                         <p style={styles.docAiSummary}><strong>AI Summary:</strong> {doc.aiSummary}</p>
+                        <div style={styles.keyClauses}><p><strong>Key Clauses:</strong></p><ul>{doc.keyClauses.map((c, i) => <li key={i}>{c}</li>)}</ul></div>
                         <div style={styles.docFooter}>
                             <span>Uploaded: {doc.uploadDate}</span><span>Last Accessed: {doc.lastAccessed}</span>
                         </div>
@@ -387,12 +499,86 @@ const PrivateEquityLounge: React.FC = () => {
     const renderCompliance = () => (
         <div style={styles.contentFadeIn}>
             <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>Compliance & Governance</h1><p style={styles.pageSubtitle}>Automated tracking of regulatory and reporting obligations.</p></div></header>
-            <div style={styles.tableContainer}><div style={styles.tableHeader}><div style={{ flex: 3 }}>Task</div><div style={{ flex: 1 }}>Due Date</div><div style={{ flex: 1 }}>Priority</div><div style={{ flex: 1 }}>Owner</div><div style={{ flex: 1, textAlign: 'right' }}>Status</div></div>{complianceTasks.map(task => <div key={task.id} style={styles.tableRow}><div style={{ flex: 3, color: '#fff' }}>{task.title}</div><div style={{ flex: 1 }}>{task.dueDate}</div><div style={{ flex: 1 }}><span style={{...styles.badge, backgroundColor: task.priority === 'High' ? 'rgba(255,77,77,0.2)' : 'rgba(255,170,0,0.2)', color: task.priority === 'High' ? '#ff4d4d' : '#ffaa00'}}>{task.priority}</span></div><div style={{ flex: 1 }}>{task.owner}</div><div style={{ flex: 1, textAlign: 'right' }}><span style={{...styles.statusBadge, backgroundColor: task.status === 'Completed' ? 'rgba(0, 255, 157, 0.1)' : task.status === 'In Progress' ? 'rgba(0, 170, 255, 0.1)' : 'rgba(255, 255, 255, 0.1)', color: task.status === 'Completed' ? '#00ff9d' : task.status === 'In Progress' ? '#00aaff' : '#ccc'}}>{task.status}</span></div></div>)}</div>
+            <div style={styles.tableContainer}><div style={styles.tableHeader}><div style={{ flex: 3 }}>Task</div><div style={{ flex: 1 }}>Due Date</div><div style={{ flex: 1 }}>Priority</div><div style={{ flex: 1 }}>Owner</div><div style={{ flex: 1, textAlign: 'right' }}>Status</div></div>{complianceTasks.map(task => <div key={task.id} style={styles.tableRow}><div style={{ flex: 3, color: '#fff' }}>{task.title}</div><div style={{ flex: 1, color: task.status === 'Overdue' ? '#ff4d4d' : '#ddd' }}>{task.dueDate}</div><div style={{ flex: 1 }}><span style={{...styles.badge, backgroundColor: task.priority === 'High' ? 'rgba(255,77,77,0.2)' : 'rgba(255,170,0,0.2)', color: task.priority === 'High' ? '#ff4d4d' : '#ffaa00'}}>{task.priority}</span></div><div style={{ flex: 1 }}>{task.owner}</div><div style={{ flex: 1, textAlign: 'right' }}><span style={{...styles.statusBadge, backgroundColor: task.status === 'Completed' ? 'rgba(0, 255, 157, 0.1)' : task.status === 'In Progress' ? 'rgba(0, 170, 255, 0.1)' : task.status === 'Overdue' ? 'rgba(255, 77, 77, 0.1)' : 'rgba(255, 255, 255, 0.1)', color: task.status === 'Completed' ? '#00ff9d' : task.status === 'In Progress' ? '#00aaff' : task.status === 'Overdue' ? '#ff4d4d' : '#ccc'}}>{task.status}</span></div></div>)}</div>
+        </div>
+    );
+
+    const renderMarketIntel = () => (
+        <div style={styles.contentFadeIn}>
+            <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>Market Intelligence</h1><p style={styles.pageSubtitle}>Real-time signals and analysis from global markets.</p></div></header>
+            <div style={styles.marketIntelContainer}>
+                {marketSignals.map(signal => (
+                    <div key={signal.id} style={styles.signalCard}>
+                        <div style={{...styles.signalImpact, backgroundColor: signal.impact === 'Positive' ? '#00ff9d' : signal.impact === 'Negative' ? '#ff4d4d' : '#888'}}></div>
+                        <div style={styles.signalContent}>
+                            <div style={styles.signalHeader}>
+                                <span style={styles.signalSource}>{signal.source}</span>
+                                <span style={styles.signalTime}>{signal.timestamp}</span>
+                            </div>
+                            <p style={styles.signalHeadline}>{signal.headline}</p>
+                        </div>
+                        <div style={styles.signalRelevance}>
+                            <span>{signal.relevance}%</span>
+                            <small>Relevance</small>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+
+    const renderRiskMatrix = () => (
+        <div style={styles.contentFadeIn}>
+            <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>Global Risk Matrix</h1><p style={styles.pageSubtitle}>Probabilistic assessment of portfolio-wide risks.</p></div></header>
+            <div style={styles.riskMatrixContainer}>
+                <div style={styles.riskMatrix}>
+                    {riskFactors.map(risk => {
+                        const color = `rgba(255, 77, 77, ${risk.probability * (risk.impact / 5)})`;
+                        return (
+                            <div key={risk.id} style={{...styles.riskCell, left: `${risk.probability * 100}%`, bottom: `${(risk.impact - 1) * 25}%`, backgroundColor: color}} title={`${risk.category}: ${risk.description}`}></div>
+                        );
+                    })}
+                </div>
+                <div style={styles.riskAxisY}><span>High Impact</span><span>Low Impact</span></div>
+                <div style={styles.riskAxisX}><span>Low Probability</span><span>High Probability</span></div>
+            </div>
+        </div>
+    );
+
+    const renderESG = () => (
+        <div style={styles.contentFadeIn}>
+            <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>ESG Overview</h1><p style={styles.pageSubtitle}>Environmental, Social, and Governance performance.</p></div></header>
+            <div style={styles.esgGrid}>
+                {portfolio.map(p => {
+                    const esg = esgMetrics.find(e => e.companyId === p.id);
+                    if (!esg) return null;
+                    return (
+                        <div key={p.id} style={styles.esgCard}>
+                            <h3 style={styles.portfolioCardTitle}>{p.name}</h3>
+                            <div style={styles.esgScores}>
+                                <div style={styles.esgScoreItem}>
+                                    <span style={styles.esgScoreValue}>{esg.environmental.score}</span>
+                                    <span style={styles.esgScoreLabel}>Environmental</span>
+                                </div>
+                                <div style={styles.esgScoreItem}>
+                                    <span style={styles.esgScoreValue}>{esg.social.score}</span>
+                                    <span style={styles.esgScoreLabel}>Social</span>
+                                </div>
+                                <div style={styles.esgScoreItem}>
+                                    <span style={styles.esgScoreValue}>{esg.governance.score}</span>
+                                    <span style={styles.esgScoreLabel}>Governance</span>
+                                </div>
+                            </div>
+                            <p style={styles.esgSummary}><strong>Overall Score: {esg.overallScore}</strong>. {esg.environmental.details} {esg.social.details}</p>
+                        </div>
+                    );
+                })}
+            </div>
         </div>
     );
 
     const renderAIAdvisor = () => (
-        <div style={styles.contentFadeIn}><div style={styles.chatContainer}><div style={styles.chatSidebar}><h3 style={styles.panelTitle}>Active Agents</h3><div style={styles.agentCard}><div style={styles.agentAvatar}>FN</div><div><div style={styles.agentName}>Financial Analyst</div><div style={styles.agentStatus}>Online • Processing</div></div></div><div style={{...styles.agentCard, opacity: 0.5}}><div style={styles.agentAvatar}>LG</div><div><div style={styles.agentName}>Legal Compliance</div><div style={styles.agentStatus}>Idle</div></div></div><div style={{...styles.agentCard, opacity: 0.5}}><div style={styles.agentAvatar}>MK</div><div><div style={styles.agentName}>Market Sentiment</div><div style={styles.agentStatus}>Idle</div></div></div></div><div style={styles.chatMain}><div style={styles.chatHeader}><h3>NEXUS Strategic Advisor</h3><span style={styles.chatSubtitle}>Powered by Enterprise Neural Engine v4.0</span></div><div style={styles.chatHistory}>{chatHistory.map(msg => <div key={msg.id} style={msg.sender === 'User' ? styles.msgUser : styles.msgSystem}><div style={styles.msgBubble}>{msg.text}</div><div style={styles.msgTime}>{msg.timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div></div>)}</div><div style={styles.chatInputArea}><input type="text" placeholder="Ask about valuation, risks, or exit scenarios..." style={styles.chatInput} value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()} /><button style={styles.sendButton} onClick={handleSendMessage}>SEND COMMAND</button></div></div></div></div>
+        <div style={styles.contentFadeIn}><div style={styles.chatContainer}><div style={styles.chatSidebar}><h3 style={styles.panelTitle}>Active Agents</h3><div style={styles.agentCard}><div style={styles.agentAvatar}>FN</div><div><div style={styles.agentName}>Financial Analyst</div><div style={styles.agentStatus}>Online • Processing</div></div></div><div style={{...styles.agentCard, opacity: 0.5}}><div style={styles.agentAvatar}>LG</div><div><div style={styles.agentName}>Legal Compliance</div><div style={styles.agentStatus}>Idle</div></div></div><div style={{...styles.agentCard, opacity: 0.5}}><div style={styles.agentAvatar}>MK</div><div><div style={styles.agentName}>Market Sentiment</div><div style={styles.agentStatus}>Idle</div></div></div></div><div style={styles.chatMain}><div style={styles.chatHeader}><h3>NEXUS Strategic Advisor</h3><span style={styles.chatSubtitle}>Powered by Gemini 2.5 Pro</span></div><div style={styles.chatHistory}>{chatHistory.map(msg => <div key={msg.id} style={msg.sender === 'User' ? styles.msgUser : styles.msgSystem}><div style={msg.isThinking ? styles.msgThinking : styles.msgBubble}>{msg.text}</div><div style={styles.msgTime}>{msg.timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div></div>)}</div><div style={styles.chatInputArea}><input type="text" placeholder="Ask about valuation, risks, or exit scenarios..." style={styles.chatInput} value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()} /><button style={styles.sendButton} onClick={handleSendMessage}>SEND COMMAND</button></div></div></div></div>
     );
 
     const renderSettings = () => (
@@ -410,12 +596,16 @@ const PrivateEquityLounge: React.FC = () => {
             {renderSidebar()}
             <main style={styles.mainContent}>
                 {activeTab === 'Dashboard' && renderDashboard()}
+                {activeTab === 'FundPerformance' && renderFundPerformance()}
                 {activeTab === 'Portfolio' && renderPortfolio()}
                 {activeTab === 'CapTable' && renderCapTable()}
                 {activeTab === 'Liquidity' && renderLiquidity()}
                 {activeTab === 'DealFlow' && renderDealFlow()}
                 {activeTab === 'DataRoom' && renderDataRoom()}
                 {activeTab === 'Compliance' && renderCompliance()}
+                {activeTab === 'MarketIntel' && renderMarketIntel()}
+                {activeTab === 'RiskMatrix' && renderRiskMatrix()}
+                {activeTab === 'ESG' && renderESG()}
                 {activeTab === 'AI_Advisor' && renderAIAdvisor()}
                 {activeTab === 'Settings' && renderSettings()}
             </main>
@@ -431,7 +621,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     logoArea: { display: 'flex', alignItems: 'center', marginBottom: 40, gap: 12 },
     logoCircle: { width: 36, height: 36, borderRadius: '50%', backgroundColor: '#00aaff', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: 14, boxShadow: '0 0 15px rgba(0, 170, 255, 0.4)' },
     logoText: { fontSize: 20, fontWeight: 700, letterSpacing: '1px', margin: 0, color: '#fff' },
-    nav: { display: 'flex', flexDirection: 'column', gap: 4, flex: 1 },
+    nav: { display: 'flex', flexDirection: 'column', gap: 4, flex: 1, overflowY: 'auto' },
     navButton: { textAlign: 'left', padding: '10px 16px', backgroundColor: 'transparent', border: 'none', color: '#888', cursor: 'pointer', borderRadius: 6, fontSize: 14, fontWeight: 500, transition: 'all 0.2s' },
     navButtonActive: { textAlign: 'left', padding: '10px 16px', backgroundColor: 'rgba(0, 170, 255, 0.1)', border: 'none', color: '#00aaff', cursor: 'pointer', borderRadius: 6, fontSize: 14, fontWeight: 600, borderLeft: '3px solid #00aaff' },
     sidebarFooter: { borderTop: '1px solid #1f1f2e', paddingTop: 20 },
@@ -515,17 +705,18 @@ const styles: { [key: string]: React.CSSProperties } = {
     msgUser: { alignSelf: 'flex-end', maxWidth: '70%' },
     msgSystem: { alignSelf: 'flex-start', maxWidth: '70%' },
     msgBubble: { padding: '12px 16px', borderRadius: 8, backgroundColor: '#222', color: '#ddd', fontSize: 14, lineHeight: 1.5, border: '1px solid #333' },
+    msgThinking: { padding: '12px 16px', borderRadius: 8, backgroundColor: 'transparent', color: '#888', fontSize: 14, fontStyle: 'italic', border: '1px solid #222' },
     msgTime: { fontSize: 10, color: '#555', marginTop: 4, textAlign: 'right' },
     chatInputArea: { padding: 20, borderTop: '1px solid #222', display: 'flex', gap: 10, backgroundColor: '#161624' },
     chatInput: { flex: 1, backgroundColor: '#0a0a12', border: '1px solid #333', borderRadius: 6, padding: '12px', color: '#fff', outline: 'none' },
     sendButton: { backgroundColor: '#00aaff', color: '#000', border: 'none', borderRadius: 6, padding: '0 20px', fontWeight: 700, fontSize: 12, cursor: 'pointer' },
-    portfolioGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: 20 },
+    portfolioGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: 20 },
     portfolioCard: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, padding: 20 },
     portfolioCardHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
     portfolioCardTitle: { margin: 0, fontSize: 16, color: '#fff' },
     healthIndicator: { padding: '3px 8px', borderRadius: 12, fontSize: 10, fontWeight: 600, color: '#000' },
     portfolioCardSector: { margin: '0 0 15px 0', fontSize: 12, color: '#888' },
-    portfolioMetricGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 15 },
+    portfolioMetricGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 15 },
     portfolioMetricLabel: { fontSize: 11, color: '#888', display: 'block' },
     portfolioMetricValue: { fontSize: 14, color: '#fff', fontWeight: 600 },
     sparkline: { height: 40, display: 'flex', alignItems: 'flex-end', gap: 2 },
@@ -540,9 +731,11 @@ const styles: { [key: string]: React.CSSProperties } = {
     kanbanColumnTitle: { fontSize: 14, color: '#888', textTransform: 'uppercase', padding: '0 10px 10px', borderBottom: '1px solid #222', margin: '0 0 10px 0' },
     kanbanColumnContent: { display: 'flex', flexDirection: 'column', gap: 10, height: 'calc(100vh - 300px)', overflowY: 'auto' },
     kanbanCard: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 6, padding: 15 },
+    kanbanCardHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
     kanbanCardTitle: { margin: 0, fontSize: 14, color: '#fff' },
+    aiFitScore: { fontSize: 11, color: '#00ff9d', fontWeight: 600 },
     kanbanCardDetail: { margin: '8px 0', fontSize: 12, color: '#ccc' },
-    kanbanCardFooter: { display: 'flex', justifyContent: 'flex-end', marginTop: 10 },
+    kanbanCardFooter: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 },
     kanbanCardLead: { fontSize: 10, backgroundColor: '#333', padding: '2px 6px', borderRadius: 4, color: '#aaa' },
     dataRoomContainer: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 },
     docCard: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, padding: 20 },
@@ -550,13 +743,39 @@ const styles: { [key: string]: React.CSSProperties } = {
     docName: { margin: 0, flex: 1, color: '#fff', fontSize: 14 },
     docDetailsGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 12, color: '#888', marginBottom: 15 },
     docAiSummary: { fontSize: 13, color: '#ccc', margin: '0 0 15px 0', padding: 10, backgroundColor: 'rgba(0,170,255,0.05)', borderRadius: 4, borderLeft: '2px solid #00aaff' },
-    docFooter: { display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#666', borderTop: '1px solid #222', paddingTop: 10 },
+    keyClauses: { fontSize: 12, color: '#aaa' },
+    docFooter: { display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#666', borderTop: '1px solid #222', paddingTop: 10, marginTop: 15 },
     settingsGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 },
     settingRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px 0', borderBottom: '1px solid #222' },
     toggleSwitch: { position: 'relative', display: 'inline-block', width: 40, height: 20 },
     themeSelector: { display: 'flex', border: '1px solid #333', borderRadius: 6, overflow: 'hidden' },
     themeButton: { padding: '6px 12px', backgroundColor: 'transparent', border: 'none', color: '#888', cursor: 'pointer' },
     themeButtonActive: { padding: '6px 12px', backgroundColor: '#333', border: 'none', color: '#fff', cursor: 'pointer' },
+    fundPerfGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 },
+    fundPerfCard: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, padding: 25 },
+    fundPerfValue: { fontSize: 32, fontWeight: 700, color: '#00aaff', margin: '10px 0' },
+    fundPerfDesc: { fontSize: 13, color: '#888', margin: 0 },
+    marketIntelContainer: { display: 'flex', flexDirection: 'column', gap: 15 },
+    signalCard: { display: 'flex', backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 8, overflow: 'hidden' },
+    signalImpact: { width: 5 },
+    signalContent: { flex: 1, padding: 15 },
+    signalHeader: { display: 'flex', justifyContent: 'space-between', marginBottom: 8 },
+    signalSource: { fontSize: 12, fontWeight: 600, color: '#fff' },
+    signalTime: { fontSize: 11, color: '#666' },
+    signalHeadline: { margin: 0, fontSize: 14, color: '#ccc' },
+    signalRelevance: { width: 80, backgroundColor: '#161624', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontSize: 18, fontWeight: 700, color: '#00aaff' },
+    riskMatrixContainer: { height: 500, backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, position: 'relative', padding: '40px' },
+    riskMatrix: { position: 'absolute', top: 40, right: 40, bottom: 40, left: 40, backgroundImage: 'linear-gradient(#222 1px, transparent 1px), linear-gradient(to right, #222 1px, transparent 1px)', backgroundSize: '25% 25%' },
+    riskCell: { position: 'absolute', width: 20, height: 20, borderRadius: '50%', transform: 'translate(-50%, 50%)', border: '2px solid rgba(255,255,255,0.5)' },
+    riskAxisY: { position: 'absolute', top: 40, left: 5, bottom: 40, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', fontSize: 11, color: '#666' },
+    riskAxisX: { position: 'absolute', bottom: 5, left: 40, right: 40, display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#666' },
+    esgGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: 20 },
+    esgCard: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, padding: 20 },
+    esgScores: { display: 'flex', justifyContent: 'space-around', margin: '20px 0' },
+    esgScoreItem: { textAlign: 'center' },
+    esgScoreValue: { fontSize: 24, fontWeight: 700, color: '#00ff9d' },
+    esgScoreLabel: { fontSize: 11, color: '#888' },
+    esgSummary: { fontSize: 13, color: '#ccc', lineHeight: 1.5 },
 };
 
 export default PrivateEquityLounge;
