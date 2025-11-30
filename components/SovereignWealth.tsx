@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Settings, DollarSign, Activity, TrendingUp, Zap, Server, Shield, Globe, Cpu, BarChart3, ZapIcon, Rocket, Brain, Landmark, Clock, Database, Aperture, Layers, Atom, Users, FileText, Briefcase, Crosshair, Bot, TrendingDown } from 'lucide-react';
+import { Settings, DollarSign, Activity, TrendingUp, Zap, Server, Shield, Globe, Cpu, BarChart3, ZapIcon, Rocket, Brain, Landmark, Clock, Database, Aperture, Layers, Atom, Users, FileText, Briefcase, Crosshair, Bot, TrendingDown, BookOpen, HeartPulse, Ship, Plane, Factory, Network, Handshake } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, AreaChart, Area, LineChart, Line, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts';
 
 // --- AI Integration Types (Simulated) ---
-type AIInsightSource = 'MarketSentiment' | 'GeopoliticalRisk' | 'InternalEfficiency' | 'HFTAnomaly' | 'QuantumThreat';
+type AIInsightSource = 'MarketSentiment' | 'GeopoliticalRisk' | 'InternalEfficiency' | 'HFTAnomaly' | 'QuantumThreat' | 'SupplyChain' | 'EnvironmentalCollapse';
 type AIInsight = {
   id: string;
   source: AIInsightSource;
@@ -22,21 +22,48 @@ type ProfileSummary = {
 
 // --- Core Data Structures ---
 type NationMetrics = {
+  // Core Economic
   gdp: number; // Trillions USD, Real Growth
   nationalReserve: number; // Trillions USD, Liquid Assets
   debtToGdp: number; // Percentage, Adjusted for Future Liabilities
   unemploymentRate: number; // Percentage, Structural & Cyclical
   inflationRate: number; // Percentage, Core CPI
   tradeBalance: number; // Billions USD, Net Exports
+  manufacturingOutput: number; // Trillions USD
+  // Infrastructure & Tech
   infrastructureQualityIndex: number; // 0-100, Physical & Digital Backbone
   technologicalAdvancementScore: number; // 0-100, R&D Investment & Patent Velocity
+  quantumComputingReadiness: number; // 0-100, Q-bit progress and talent pool
+  aiAdoptionRate: number; // percentage of industries
+  dataSovereigntyIndex: number; // 0-100
+  // Human Capital
   humanCapitalIndex: number; // 0-100, Education & Health Outcomes
+  population: number; // in millions
+  populationGrowth: number; // percentage
+  medianAge: number;
+  lifeExpectancy: number;
+  citizenDigitalLiteracy: number; // 0-100
+  // Governance & Stability
   regulatoryComplexity: number; // 1-100, Friction for new ventures
   cyberDefensePosture: number; // 0-100, Resilience against state actors
   geopoliticalStabilityIndex: number; // 0-100, Global conflict risk assessment
-  quantumComputingReadiness: number; // 0-100, Q-bit progress and talent pool
+  politicalStability: number; // 0-100
+  corruptionPerceptionIndex: number; // 0-100 (higher is better)
+  // Environment
   energyIndependence: number; // 0-100, % of energy needs met domestically
-  socialCohesionScore: number; // 0-100, Internal stability and public trust
+  carbonEmissions: number; // Megatonnes CO2e
+  renewableEnergyUsage: number; // percentage of total
+  biodiversityIndex: number; // 0-100
+  // Supply Chain & Military
+  supplyChainResilience: number; // 0-100
+  militarySpending: number; // % of GDP
+  navalStrengthIndex: number; // 0-100
+  aerospaceDominance: number; // 0-100
+  // GEIN (Global Economic Interaction Network)
+  geinScore: number; // Global Economic Interaction Network score
+  diplomaticInfluence: number; // 0-100
+  tradeNetworkCentrality: number; // 0-100
+  softPowerIndex: number; // 0-100
 };
 
 type EconomicLever = {
@@ -47,7 +74,7 @@ type EconomicLever = {
   unit: string;
   description: string;
   icon: React.ReactNode;
-  aiOptimizationTarget: 'Growth' | 'Stability' | 'Equity';
+  aiOptimizationTarget: 'Growth' | 'Stability' | 'Equity' | 'Future';
 };
 
 type ScenarioResult = {
@@ -56,6 +83,8 @@ type ScenarioResult = {
   inflation: number;
   unemployment: number;
   reserveChange: number;
+  humanCapital: number;
+  techScore: number;
   aiModelVersion: string;
 };
 
@@ -80,41 +109,35 @@ type HFTBotState = {
 };
 
 // --- Initial Configuration ---
-const CORE_AI_VERSION = "IdgafAI_v8.0.1-Quantum";
+const CORE_AI_VERSION = "GEIN_v1.0-Cognito";
 
 const initialMetrics: NationMetrics = {
-  gdp: 25.0,
-  nationalReserve: 4.5,
-  debtToGdp: 120.5,
-  unemploymentRate: 4.2,
-  inflationRate: 3.5,
-  tradeBalance: -50.0,
-  infrastructureQualityIndex: 88,
-  technologicalAdvancementScore: 92,
-  humanCapitalIndex: 85,
-  regulatoryComplexity: 45,
-  cyberDefensePosture: 78,
-  geopoliticalStabilityIndex: 65,
-  quantumComputingReadiness: 40,
-  energyIndependence: 55,
-  socialCohesionScore: 70,
+  gdp: 25.0, nationalReserve: 4.5, debtToGdp: 120.5, unemploymentRate: 4.2, inflationRate: 3.5, tradeBalance: -50.0, manufacturingOutput: 5.0,
+  infrastructureQualityIndex: 88, technologicalAdvancementScore: 92, quantumComputingReadiness: 40, aiAdoptionRate: 35, dataSovereigntyIndex: 80,
+  humanCapitalIndex: 85, population: 330, populationGrowth: 0.4, medianAge: 38.5, lifeExpectancy: 79.1, citizenDigitalLiteracy: 88,
+  regulatoryComplexity: 45, cyberDefensePosture: 78, geopoliticalStabilityIndex: 65, politicalStability: 70, corruptionPerceptionIndex: 75,
+  energyIndependence: 55, carbonEmissions: 5000, renewableEnergyUsage: 20, biodiversityIndex: 60,
+  supplyChainResilience: 65, militarySpending: 3.5, navalStrengthIndex: 95, aerospaceDominance: 98,
+  geinScore: 85, diplomaticInfluence: 90, tradeNetworkCentrality: 88, softPowerIndex: 92,
 };
 
 const initialLevers: EconomicLever[] = [
   { name: 'Interest Rate', currentValue: 3.0, min: 0.0, max: 10.0, unit: '%', description: 'Central Bank Policy Rate. Primary tool for liquidity management.', icon: <DollarSign size={16} />, aiOptimizationTarget: 'Stability' },
   { name: 'Fiscal Stimulus', currentValue: 500, min: 0, max: 2000, unit: 'B', description: 'Government spending injection (Billions). Targeted infrastructure/R&D allocation.', icon: <Activity size={16} />, aiOptimizationTarget: 'Growth' },
   { name: 'Corporate Tax Rate', currentValue: 21.0, min: 10.0, max: 50.0, unit: '%', description: 'Taxation on corporate profits. Calibrated for capital retention vs. public funding.', icon: <Server size={16} />, aiOptimizationTarget: 'Equity' },
-  { name: 'AI R&D Subsidies', currentValue: 100, min: 0, max: 1000, unit: 'B', description: 'Direct funding for national AI and quantum computing initiatives.', icon: <Brain size={16} />, aiOptimizationTarget: 'Growth' },
+  { name: 'AI R&D Subsidies', currentValue: 100, min: 0, max: 1000, unit: 'B', description: 'Direct funding for national AI and quantum computing initiatives.', icon: <Brain size={16} />, aiOptimizationTarget: 'Future' },
   { name: 'Carbon Tax Rate', currentValue: 40, min: 0, max: 200, unit: '$/ton', description: 'Tax on carbon emissions to drive green energy transition.', icon: <Zap size={16} />, aiOptimizationTarget: 'Equity' },
-  { name: 'Digital Infrastructure Bond Rate', currentValue: 5.5, min: 1.0, max: 12.0, unit: '%', description: 'Incentive rate for private investment in quantum/AI infrastructure.', icon: <Cpu size={16} />, aiOptimizationTarget: 'Growth' },
+  { name: 'Education Investment', currentValue: 5.0, min: 2.0, max: 10.0, unit: '% GDP', description: 'Funding for public education and research to boost Human Capital.', icon: <BookOpen size={16} />, aiOptimizationTarget: 'Future' },
+  { name: 'Healthcare Funding', currentValue: 17.0, min: 8.0, max: 25.0, unit: '% GDP', description: 'Investment in public health infrastructure and outcomes.', icon: <HeartPulse size={16} />, aiOptimizationTarget: 'Equity' },
+  { name: 'Military Expenditure', currentValue: 3.5, min: 1.0, max: 8.0, unit: '% GDP', description: 'Defense spending for geopolitical stability and power projection.', icon: <Shield size={16} />, aiOptimizationTarget: 'Stability' },
 ];
 
 const initialHistory: ScenarioResult[] = [
-  { turn: 1, gdpGrowth: 2.1, inflation: 3.2, unemployment: 4.5, reserveChange: 10, aiModelVersion: CORE_AI_VERSION },
-  { turn: 2, gdpGrowth: 2.5, inflation: 3.5, unemployment: 4.2, reserveChange: 15, aiModelVersion: CORE_AI_VERSION },
-  { turn: 3, gdpGrowth: 3.1, inflation: 3.8, unemployment: 3.9, reserveChange: 22, aiModelVersion: CORE_AI_VERSION },
-  { turn: 4, gdpGrowth: 2.9, inflation: 4.1, unemployment: 4.0, reserveChange: 18, aiModelVersion: CORE_AI_VERSION },
-  { turn: 5, gdpGrowth: 3.5, inflation: 3.5, unemployment: 3.5, reserveChange: 30, aiModelVersion: CORE_AI_VERSION },
+  { turn: 1, gdpGrowth: 2.1, inflation: 3.2, unemployment: 4.5, reserveChange: 10, humanCapital: 84.8, techScore: 91.8, aiModelVersion: CORE_AI_VERSION },
+  { turn: 2, gdpGrowth: 2.5, inflation: 3.5, unemployment: 4.2, reserveChange: 15, humanCapital: 84.9, techScore: 92.0, aiModelVersion: CORE_AI_VERSION },
+  { turn: 3, gdpGrowth: 3.1, inflation: 3.8, unemployment: 3.9, reserveChange: 22, humanCapital: 85.0, techScore: 92.2, aiModelVersion: CORE_AI_VERSION },
+  { turn: 4, gdpGrowth: 2.9, inflation: 4.1, unemployment: 4.0, reserveChange: 18, humanCapital: 85.1, techScore: 92.5, aiModelVersion: CORE_AI_VERSION },
+  { turn: 5, gdpGrowth: 3.5, inflation: 3.5, unemployment: 3.5, reserveChange: 30, humanCapital: 85.2, techScore: 92.9, aiModelVersion: CORE_AI_VERSION },
 ];
 
 const initialProfiles: ProfileSummary[] = [
@@ -172,20 +195,28 @@ const LeverControl: React.FC<{ lever: EconomicLever; onUpdate: (name: string, va
     onUpdate(lever.name, newValue);
   };
 
-  const targetColor = lever.aiOptimizationTarget === 'Growth' ? 'text-green-400' : lever.aiOptimizationTarget === 'Stability' ? 'text-yellow-400' : 'text-cyan-400';
+  const targetColor = useMemo(() => {
+    switch (lever.aiOptimizationTarget) {
+      case 'Growth': return 'text-green-400';
+      case 'Stability': return 'text-yellow-400';
+      case 'Equity': return 'text-cyan-400';
+      case 'Future': return 'text-purple-400';
+      default: return 'text-white';
+    }
+  }, [lever.aiOptimizationTarget]);
 
   return (
-    <div className="p-4 bg-gray-900/70 rounded-lg border border-purple-700/30 mb-3 shadow-lg hover:shadow-purple-500/10 transition duration-300">
-      <div className="flex justify-between items-center mb-2">
-        <div className="flex items-center text-md font-bold text-white">
+    <div className="p-3 bg-gray-900/70 rounded-lg border border-purple-700/30 mb-2 shadow-md hover:shadow-purple-500/10 transition duration-300">
+      <div className="flex justify-between items-center mb-1">
+        <div className="flex items-center text-sm font-bold text-white">
           {lever.icon}
           <h4 className="ml-2">{lever.name}</h4>
         </div>
-        <span className={`text-xl font-extrabold ${targetColor}`}>
+        <span className={`text-lg font-extrabold ${targetColor}`}>
           {value.toFixed(lever.unit.includes('%') ? 1 : 0)} {lever.unit}
         </span>
       </div>
-      <p className="text-xs text-gray-500 mb-2 italic border-l-2 border-gray-700 pl-2">{lever.description}</p>
+      <p className="text-xs text-gray-500 mb-2 italic border-l-2 border-gray-700 pl-2 text-[10px]">{lever.description}</p>
       <input
         type="range"
         min={lever.min}
@@ -193,7 +224,7 @@ const LeverControl: React.FC<{ lever: EconomicLever; onUpdate: (name: string, va
         step={(lever.max - lever.min) / 200}
         value={value}
         onChange={handleChange}
-        className="w-full h-2 mt-2 bg-gray-700 rounded-full appearance-none cursor-pointer range-sm [&::-webkit-slider-thumb]:bg-purple-500 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-moz-range-thumb]:bg-purple-500"
+        className="w-full h-1.5 mt-1 bg-gray-700 rounded-full appearance-none cursor-pointer range-sm [&::-webkit-slider-thumb]:bg-purple-500 [&::-webkit-slider-thumb]:w-2.5 [&::-webkit-slider-thumb]:h-2.5 [&::-webkit-slider-thumb]:rounded-full [&::-moz-range-thumb]:bg-purple-500"
       />
     </div>
   );
@@ -209,6 +240,7 @@ const AIInsightCard: React.FC<{ insight: AIInsight }> = ({ insight }) => {
     const IconMap = {
         MarketSentiment: <BarChart3 size={16} />, GeopoliticalRisk: <Landmark size={16} />,
         InternalEfficiency: <Cpu size={16} />, HFTAnomaly: <Bot size={16} />, QuantumThreat: <Atom size={16} />,
+        SupplyChain: <Factory size={16} />, EnvironmentalCollapse: <Zap size={16} />,
     };
 
     return (
@@ -291,10 +323,12 @@ const HighFrequencyTradingModule: React.FC<{ botState: HFTBotState; onStrategyCh
 
 const generateAIInsights = (metrics: NationMetrics, levers: EconomicLever[], turn: number, hftState: HFTBotState): AIInsight[] => {
     const insights: AIInsight[] = [];
-    if (metrics.debtToGdp > 130) insights.push({ id: `D${turn}1`, source: 'GeopoliticalRisk', severity: 'Critical', recommendation: 'Immediate 15% reduction in non-essential capital expenditure required. Debt servicing ratio approaching critical threshold.', confidence: 0.95 });
-    if (metrics.inflationRate > 4.5 && metrics.gdp > 3.0) insights.push({ id: `I${turn}1`, source: 'MarketSentiment', severity: 'High', recommendation: 'Aggressive tightening cycle recommended. Increase Interest Rate by 50bps next cycle to anchor expectations.', confidence: 0.91 });
-    if (metrics.quantumComputingReadiness < 50 && metrics.technologicalAdvancementScore < 95) insights.push({ id: `Q${turn}1`, source: 'QuantumThreat', severity: 'High', recommendation: 'Quantum readiness is lagging. Increase AI R&D Subsidies by 200B to avoid cryptographic vulnerability within 5 turns.', confidence: 0.85 });
-    if (hftState.isActive && hftState.netPnl < -5) insights.push({ id: `H${turn}1`, source: 'HFTAnomaly', severity: 'Medium', recommendation: `HFT bot underperforming (${hftState.netPnl.toFixed(2)}B loss). Recommend switching strategy to Capital Preservation.`, confidence: 0.78 });
+    if (metrics.debtToGdp > 150) insights.push({ id: `D${turn}1`, source: 'GeopoliticalRisk', severity: 'Critical', recommendation: 'Debt servicing ratio critical. Immediate 20% reduction in non-essential capital expenditure required.', confidence: 0.98 });
+    if (metrics.inflationRate > 5.0) insights.push({ id: `I${turn}1`, source: 'MarketSentiment', severity: 'High', recommendation: 'Aggressive tightening cycle recommended. Increase Interest Rate by 75bps next cycle to anchor expectations.', confidence: 0.92 });
+    if (metrics.quantumComputingReadiness < 50 && metrics.technologicalAdvancementScore < 95) insights.push({ id: `Q${turn}1`, source: 'QuantumThreat', severity: 'High', recommendation: 'Quantum readiness lagging. Increase AI R&D Subsidies by 250B to avoid cryptographic vulnerability within 5 turns.', confidence: 0.88 });
+    if (hftState.isActive && hftState.netPnl < -10) insights.push({ id: `H${turn}1`, source: 'HFTAnomaly', severity: 'Medium', recommendation: `HFT bot underperforming (${hftState.netPnl.toFixed(2)}B loss). Recommend switching strategy to Capital Preservation.`, confidence: 0.81 });
+    if (metrics.supplyChainResilience < 50) insights.push({ id: `S${turn}1`, source: 'SupplyChain', severity: 'High', recommendation: 'Critical supply chain vulnerability detected. Diversify import partners and invest in domestic manufacturing.', confidence: 0.90 });
+    if (metrics.biodiversityIndex < 40) insights.push({ id: `E${turn}1`, source: 'EnvironmentalCollapse', severity: 'Critical', recommendation: 'Biodiversity index at critical low. Risk of ecosystem service collapse. Implement immediate re-wilding and conservation policies.', confidence: 0.95 });
     return insights;
 };
 
@@ -306,39 +340,59 @@ const runAdvancedSimulationTurn = (
 ): { newMetrics: NationMetrics, newResult: ScenarioResult } => {
     
     const leversMap = currentLevers.reduce((acc, l) => ({ ...acc, [l.name.replace(/\s/g, '')]: l.currentValue }), {} as any);
-    const randomFactor = (Math.random() - 0.5) * 0.5;
+    const randomFactor = (Math.random() - 0.5) * 0.4; // Reduced volatility
 
-    let baseGrowth = 2.0 + (currentMetrics.technologicalAdvancementScore / 100) * 1.5 - (currentMetrics.regulatoryComplexity / 100) * 1.0 + (currentMetrics.socialCohesionScore / 100) * 0.5;
-    const monetaryDampening = (leversMap.InterestRate - 3.0) * 0.15;
-    const fiscalStimulation = (leversMap.FiscalStimulus / 1500) * 1.0 - (leversMap.CorporateTaxRate - 20) * 0.08;
-    const techInvestmentBoost = (leversMap.AIR&DSubsidies / 500) * 0.3 + (leversMap.DigitalInfrastructureBondRate / 10) * 0.2;
-    let newGdpGrowth = baseGrowth + monetaryDampening + fiscalStimulation + techInvestmentBoost + randomFactor;
+    // --- Interconnected Dynamics ---
+    // 1. Human Capital & Health
+    const eduEffect = (leversMap.EducationInvestment - 4.0) * 0.05;
+    const healthEffect = (leversMap.HealthcareFunding - 15.0) * 0.03;
+    let newHumanCapitalIndex = currentMetrics.humanCapitalIndex + eduEffect + healthEffect + (currentMetrics.citizenDigitalLiteracy / 500) - (currentMetrics.medianAge / 200);
+    newHumanCapitalIndex = Math.max(50, Math.min(100, newHumanCapitalIndex));
 
-    let newInflation = 3.0 + (newGdpGrowth - 3.0) * 0.6 - (currentMetrics.energyIndependence / 100) * 0.5;
-    let newUnemployment = 4.0 - (newGdpGrowth - 3.0) * 0.7 + (currentMetrics.humanCapitalIndex / 100) * 0.5;
+    // 2. Technology & Innovation
+    const techInvestmentBoost = (leversMap.AIR&DSubsidies / 500) * 0.4;
+    let newTechScore = currentMetrics.technologicalAdvancementScore + techInvestmentBoost + (newHumanCapitalIndex / 200) - (currentMetrics.regulatoryComplexity / 300);
+    newTechScore = Math.max(50, Math.min(100, newTechScore));
 
-    newGdpGrowth = Math.max(-2.0, Math.min(8.0, newGdpGrowth));
-    newInflation = Math.max(0.1, Math.min(15.0, newInflation));
+    // 3. GDP Growth Engine
+    let baseGrowth = 1.5 + (newTechScore / 100) * 2.0 + (newHumanCapitalIndex / 100) * 1.0 - (currentMetrics.debtToGdp / 200);
+    const monetaryDampening = (leversMap.InterestRate - 3.0) * -0.25;
+    const fiscalStimulation = (leversMap.FiscalStimulus / 1000) * 0.8 - (leversMap.CorporateTaxRate - 20) * 0.05;
+    let newGdpGrowth = baseGrowth + monetaryDampening + fiscalStimulation + randomFactor;
+    newGdpGrowth = Math.max(-5.0, Math.min(10.0, newGdpGrowth));
+
+    // 4. Economic Outcomes (Inflation, Unemployment)
+    let newInflation = 2.5 + (newGdpGrowth - 2.5) * 0.5 - (leversMap.InterestRate - 3.0) * 0.5 - (currentMetrics.energyIndependence / 200);
+    newInflation = Math.max(-1.0, Math.min(15.0, newInflation));
+    let newUnemployment = 4.5 - (newGdpGrowth - 2.0) * 0.5 + (currentMetrics.regulatoryComplexity / 100);
     newUnemployment = Math.max(2.0, Math.min(15.0, newUnemployment));
 
-    const reserveChange = (currentMetrics.tradeBalance / 100) + (leversMap.CorporateTaxRate / 100) * currentMetrics.gdp * 0.05 - (leversMap.FiscalStimulus / 5000) + (hftPnl / 1000); // HFT PnL is in B, convert to T
-    const newReserve = currentMetrics.nationalReserve + reserveChange * 0.1;
-
-    const newTechScore = Math.min(100, currentMetrics.technologicalAdvancementScore + (newGdpGrowth > 4.0 ? 0.5 : 0.1) + techInvestmentBoost * 2);
-    const newQuantumReadiness = Math.min(100, currentMetrics.quantumComputingReadiness + (leversMap.AIR&DSubsidies / 200) * 0.5);
-    const newDebt = Math.max(50, currentMetrics.debtToGdp * (1 + (newGdpGrowth / 100)) - (currentMetrics.gdp * (leversMap.CorporateTaxRate / 100) * 0.02));
+    // 5. State Finances
+    const taxRevenue = (currentMetrics.gdp * (leversMap.CorporateTaxRate / 100) * 0.2);
+    const spending = (leversMap.FiscalStimulus / 1000) + (currentMetrics.gdp * (leversMap.EducationInvestment + leversMap.HealthcareFunding + leversMap.MilitaryExpenditure) / 100);
+    const budgetDeficit = spending - taxRevenue;
+    const newDebt = currentMetrics.debtToGdp * (currentMetrics.gdp / (currentMetrics.gdp * (1 + newGdpGrowth / 100))) + (budgetDeficit / currentMetrics.gdp) * 100;
+    const reserveChange = (currentMetrics.tradeBalance / 100) - budgetDeficit + (hftPnl / 100);
     
+    // 6. GEIN & Geopolitics
+    let newDiplomaticInfluence = currentMetrics.diplomaticInfluence + (currentMetrics.softPowerIndex - 70) * 0.1 - (leversMap.MilitaryExpenditure - 3.5) * 0.2;
+    let newGeinScore = (newDiplomaticInfluence + currentMetrics.tradeNetworkCentrality + newTechScore) / 3;
+
     const newMetrics: NationMetrics = {
       ...currentMetrics,
       gdp: parseFloat((currentMetrics.gdp * (1 + newGdpGrowth / 100)).toFixed(3)),
       inflationRate: parseFloat(newInflation.toFixed(2)),
       unemploymentRate: parseFloat(newUnemployment.toFixed(2)),
-      nationalReserve: parseFloat(newReserve.toFixed(3)),
+      nationalReserve: parseFloat((currentMetrics.nationalReserve + reserveChange * 0.1).toFixed(3)),
       debtToGdp: parseFloat(newDebt.toFixed(2)),
+      humanCapitalIndex: parseFloat(newHumanCapitalIndex.toFixed(1)),
       technologicalAdvancementScore: parseFloat(newTechScore.toFixed(1)),
-      quantumComputingReadiness: parseFloat(newQuantumReadiness.toFixed(1)),
-      tradeBalance: parseFloat((currentMetrics.tradeBalance + randomFactor * 10 - (leversMap.CarbonTaxRate / 50)).toFixed(1)),
-      socialCohesionScore: Math.max(0, Math.min(100, currentMetrics.socialCohesionScore + (newUnemployment < 4.0 ? 0.2 : -0.3))),
+      quantumComputingReadiness: Math.min(100, currentMetrics.quantumComputingReadiness + (leversMap.AIR&DSubsidies / 200) * 0.5),
+      politicalStability: Math.max(0, Math.min(100, currentMetrics.politicalStability + (newUnemployment < 4.0 ? 0.2 : -0.3) - (newInflation > 5.0 ? 0.5 : 0))),
+      carbonEmissions: currentMetrics.carbonEmissions + (newGdpGrowth * 10) - (leversMap.CarbonTaxRate * 2),
+      geinScore: parseFloat(newGeinScore.toFixed(1)),
+      diplomaticInfluence: parseFloat(newDiplomaticInfluence.toFixed(1)),
+      militarySpending: leversMap.MilitaryExpenditure,
     };
 
     const newResult: ScenarioResult = {
@@ -347,6 +401,8 @@ const runAdvancedSimulationTurn = (
       inflation: parseFloat(newInflation.toFixed(2)),
       unemployment: parseFloat(newUnemployment.toFixed(2)),
       reserveChange: parseFloat(reserveChange.toFixed(2)),
+      humanCapital: parseFloat(newHumanCapitalIndex.toFixed(2)),
+      techScore: parseFloat(newTechScore.toFixed(2)),
       aiModelVersion: CORE_AI_VERSION,
     };
 
@@ -363,7 +419,7 @@ const NationalMetricsDashboard: React.FC = () => {
   const [insights, setInsights] = useState<AIInsight[]>([]);
   const [simulationRunning, setSimulationRunning] = useState(false);
   const [simulationTurn, setSimulationTurn] = useState(initialHistory.length);
-  const [hftBotState, setHftBotState] = useState<HFTBotState>(initialHFTState);
+  const [hftBotState, setHftBotState] = useState<HFTBotState>(initialHFTBotState);
 
   const runSimulationStep = useCallback(() => {
     setSimulationTurn(prevTurn => {
@@ -427,6 +483,7 @@ const NationalMetricsDashboard: React.FC = () => {
       case 'unemploymentRate': return value > 5.0 ? 'text-red-400' : 'text-green-400';
       case 'inflationRate': return value > 4.0 ? 'text-red-400' : value > 2.5 ? 'text-yellow-400' : 'text-green-400';
       case 'quantumComputingReadiness': return value > 75 ? 'text-cyan-300' : 'text-cyan-500';
+      case 'humanCapitalIndex': return value > 90 ? 'text-teal-300' : 'text-teal-400';
       default: return 'text-indigo-400';
     }
   };
@@ -438,14 +495,16 @@ const NationalMetricsDashboard: React.FC = () => {
     { title: "Unemployment", value: metrics.unemploymentRate.toFixed(1), unit: "%", trend: 'down' as const, icon: <Users size={16} />, color: getMetricColor('unemploymentRate', metrics.unemploymentRate) },
     { title: "Inflation", value: metrics.inflationRate.toFixed(1), unit: "%", trend: 'up' as const, icon: <TrendingUp size={16} />, color: getMetricColor('inflationRate', metrics.inflationRate) },
     { title: "Tech Velocity", value: metrics.technologicalAdvancementScore.toFixed(0), unit: "/100", trend: 'up' as const, icon: <Cpu size={16} />, color: 'text-purple-400' },
+    { title: "Human Capital", value: metrics.humanCapitalIndex.toFixed(0), unit: "/100", trend: 'up' as const, icon: <Brain size={16} />, color: getMetricColor('humanCapitalIndex', metrics.humanCapitalIndex) },
+    { title: "GEIN Score", value: metrics.geinScore.toFixed(0), unit: "/100", trend: 'up' as const, icon: <Network size={16} />, color: 'text-orange-400' },
   ], [metrics]);
 
   const strategicIndexData = [
       { subject: 'Cyber Defense', A: metrics.cyberDefensePosture, fullMark: 100 },
       { subject: 'Geo-Stability', A: metrics.geopoliticalStabilityIndex, fullMark: 100 },
       { subject: 'Energy Indep.', A: metrics.energyIndependence, fullMark: 100 },
-      { subject: 'Social Cohesion', A: metrics.socialCohesionScore, fullMark: 100 },
-      { subject: 'Human Capital', A: metrics.humanCapitalIndex, fullMark: 100 },
+      { subject: 'Supply Chain', A: metrics.supplyChainResilience, fullMark: 100 },
+      { subject: 'Political Stability', A: metrics.politicalStability, fullMark: 100 },
   ];
 
   return (
@@ -481,6 +540,17 @@ const NationalMetricsDashboard: React.FC = () => {
                     {currentKPIs.map((kpi) => <MetricCard key={kpi.title} {...kpi} />)}
                 </div>
             </div>
+            <div className="p-4 bg-gray-900/80 rounded-2xl shadow-2xl border border-orange-700/50">
+                <h2 className="text-xl font-bold text-orange-300 flex items-center mb-4"><Network className="w-6 h-6 mr-2" /> GEIN Matrix</h2>
+                <div className="space-y-3">
+                    {[ { label: 'GEIN Score', value: metrics.geinScore, color: 'bg-orange-500' }, { label: 'Diplomatic Influence', value: metrics.diplomaticInfluence, color: 'bg-sky-500' }, { label: 'Soft Power Index', value: metrics.softPowerIndex, color: 'bg-pink-500' } ].map(({ label, value, color }) => (
+                        <div key={label}>
+                            <div className="flex justify-between items-center text-sm mb-1"><span className='text-gray-400'>{label}</span><span className={`font-mono font-bold text-lg`}>{value.toFixed(1)} / 100</span></div>
+                            <div className="h-2 bg-gray-700 rounded-full"><div className="h-full rounded-full transition-all duration-700" style={{ width: `${value}%`, backgroundColor: color }}></div></div>
+                        </div>
+                    ))}
+                </div>
+            </div>
             <div className="p-4 bg-gray-900/80 rounded-2xl shadow-2xl border border-cyan-700/50">
                 <h2 className="text-xl font-bold text-cyan-300 flex items-center mb-2"><Shield className="w-6 h-6 mr-2" /> Strategic Resilience Index</h2>
                 <ResponsiveContainer width="100%" height={250}>
@@ -492,17 +562,6 @@ const NationalMetricsDashboard: React.FC = () => {
                     </RadarChart>
                 </ResponsiveContainer>
             </div>
-             <div className="p-4 bg-gray-900/80 rounded-2xl shadow-2xl border border-purple-700/50">
-                <h2 className="text-xl font-bold text-purple-300 flex items-center mb-4"><Atom className="w-6 h-6 mr-2" /> Future-Tech Readiness</h2>
-                <div className="space-y-3">
-                    {[ { label: 'Quantum Readiness', value: metrics.quantumComputingReadiness, color: 'bg-cyan-500' }, { label: 'AI Dominance Score', value: metrics.technologicalAdvancementScore, color: 'bg-purple-500' } ].map(({ label, value, color }) => (
-                        <div key={label}>
-                            <div className="flex justify-between items-center text-sm mb-1"><span className='text-gray-400'>{label}</span><span className={`font-mono font-bold text-lg`}>{value.toFixed(1)} / 100</span></div>
-                            <div className="h-2 bg-gray-700 rounded-full"><div className="h-full rounded-full transition-all duration-700" style={{ width: `${value}%`, backgroundColor: color }}></div></div>
-                        </div>
-                    ))}
-                </div>
-            </div>
         </div>
 
         {/* Center Column: Predictive Modeling & HFT */}
@@ -512,7 +571,7 @@ const NationalMetricsDashboard: React.FC = () => {
                 <ResponsiveContainer width="100%" height="90%">
                     <AreaChart data={history} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                         <defs><linearGradient id="colorGdp" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#818CF8" stopOpacity={0.9} /><stop offset="95%" stopColor="#818CF8" stopOpacity={0.1} /></linearGradient><linearGradient id="colorInf" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#F87171" stopOpacity={0.9} /><stop offset="95%" stopColor="#F87171" stopOpacity={0.1} /></linearGradient></defs>
-                        <XAxis dataKey="turn" stroke="#4B5563" tick={{ fontSize: 10 }} /><YAxis yAxisId="left" stroke="#818CF8" domain={[-2, 8]} orientation="left" tick={{ fontSize: 10 }} /><YAxis yAxisId="right" stroke="#F87171" domain={[0, 15]} orientation="right" tick={{ fontSize: 10 }} />
+                        <XAxis dataKey="turn" stroke="#4B5563" tick={{ fontSize: 10 }} /><YAxis yAxisId="left" stroke="#818CF8" domain={[-5, 10]} orientation="left" tick={{ fontSize: 10 }} /><YAxis yAxisId="right" stroke="#F87171" domain={[-1, 15]} orientation="right" tick={{ fontSize: 10 }} />
                         <CartesianGrid strokeDasharray="3 3" stroke="#374151" /><Tooltip contentStyle={{ backgroundColor: '#111827', border: '1px solid #4B5563', borderRadius: '8px' }} labelStyle={{ color: '#E5E7EB' }} />
                         <Area yAxisId="left" type="monotone" dataKey="gdpGrowth" stroke="#818CF8" strokeWidth={2} fillOpacity={1} fill="url(#colorGdp)" name="GDP Growth (%)" />
                         <Area yAxisId="right" type="monotone" dataKey="inflation" stroke="#F87171" strokeWidth={2} fillOpacity={1} fill="url(#colorInf)" name="Inflation Rate (%)" />
@@ -526,10 +585,12 @@ const NationalMetricsDashboard: React.FC = () => {
         <div className="col-span-12 lg:col-span-3 space-y-6">
             <div className="p-4 bg-gray-900/80 rounded-2xl shadow-2xl border border-purple-700/50">
                 <h2 className="text-xl font-bold text-purple-300 flex items-center mb-4"><Settings className="w-6 h-6 mr-2" /> Policy Control Nexus</h2>
-                {levers.map(lever => <LeverControl key={lever.name} lever={lever} onUpdate={updateLever} />)}
+                <div className="max-h-[600px] overflow-y-auto custom-scrollbar pr-2">
+                    {levers.map(lever => <LeverControl key={lever.name} lever={lever} onUpdate={updateLever} />)}
+                </div>
             </div>
             <div className="p-4 bg-gray-900/80 rounded-2xl shadow-2xl border border-red-800/50">
-                <h2 className="text-xl font-bold text-red-300 mb-3 flex items-center"><Zap size={20} className='mr-2'/> IdgafAI Critical Alerts</h2>
+                <h2 className="text-xl font-bold text-red-300 mb-3 flex items-center"><Zap size={20} className='mr-2'/> {CORE_AI_VERSION} Alerts</h2>
                 <div className="max-h-96 overflow-y-auto pr-2 custom-scrollbar">
                     {insights.length > 0 ? insights.map(insight => <AIInsightCard key={insight.id} insight={insight} />) : <p className='text-gray-500 italic p-4 bg-gray-800 rounded-lg'>System nominal. No anomalies detected.</p>}
                 </div>
