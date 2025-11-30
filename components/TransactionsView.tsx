@@ -416,7 +416,16 @@ const AITransactionWidget: FC<{ title: string; insightType: AIEnhancedInsightTyp
             const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
             const transactionSummary = transactions.slice(0, 50).map(t => `${t.date} - ${t.description}: $${t.amount.toFixed(2)} (${t.type})`).join('\n');
             const fullPrompt = `${prompt}\n\nHere are the most recent transactions for context:\n${transactionSummary}`;
-            const config: any = {}; if (responseSchema) { config.responseMimeType = "application/json"; config.responseSchema = responseSchema; }
+            const config: any = {
+                systemInstruction: "You are Plato, an expert financial assistant. Provide concise, helpful, and direct answers based on the user's transaction data.",
+                thinkingConfig: {
+                    thinkingBudget: 0, // Disables thinking for faster responses
+                },
+            };
+            if (responseSchema) {
+                config.responseMimeType = "application/json";
+                config.responseSchema = responseSchema;
+            }
             const response = await ai.models.generateContent({ model: 'gemini-2.5-flash', contents: [{ role: "user", parts: [{ text: fullPrompt }] }], config });
             const textResult = response.text.trim(); setResult(isTextOnly ? { text: textResult } : JSON.parse(textResult));
         } catch (err) { console.error(`Error generating ${title}:`, err); setError('Plato AI could not generate this insight.'); } finally { setIsLoading(false); }
