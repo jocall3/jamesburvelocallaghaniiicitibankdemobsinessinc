@@ -31,6 +31,7 @@ interface Greeks {
   speed: number;
   zomma: number;
   color: number;
+  gein: number; // Global Emergent Intelligence Nexus
 }
 
 interface PLPoint {
@@ -42,8 +43,8 @@ interface PLPoint {
 interface AIInsight {
   id: string;
   timestamp: string;
-  category: 'Risk' | 'Opportunity' | 'Compliance' | 'Macro' | 'AlphaSignal';
-  severity: 'Low' | 'Medium' | 'High' | 'Critical';
+  category: 'Risk' | 'Opportunity' | 'Compliance' | 'Macro' | 'AlphaSignal' | 'Gemini';
+  severity: 'Low' | 'Medium' | 'High' | 'Critical' | 'Nexus';
   message: string;
   actionable: boolean;
   confidenceScore: number;
@@ -145,8 +146,9 @@ const calculateAdvancedGreeks = (positions: Position[], underlyingPrice: number)
       speed: acc.speed + (g * 0.1),
       zomma: acc.zomma + (g * v * 0.01),
       color: acc.color + (g * t * 0.01),
+      gein: acc.gein + (Math.abs(d * v) / (Math.abs(g) + 0.01)) * Math.sin(underlyingPrice / 1000),
     };
-  }, { delta: 0, gamma: 0, theta: 0, vega: 0, rho: 0, vanna: 0, charm: 0, vomma: 0, speed: 0, zomma: 0, color: 0 });
+  }, { delta: 0, gamma: 0, theta: 0, vega: 0, rho: 0, vanna: 0, charm: 0, vomma: 0, speed: 0, zomma: 0, color: 0, gein: 0 });
 
   return baseGreeks;
 };
@@ -155,6 +157,19 @@ const calculateAdvancedGreeks = (positions: Position[], underlyingPrice: number)
 const generateAIInsights = (greeks: Greeks, positions: Position[], pnl: number): AIInsight[] => {
   const insights: AIInsight[] = [];
   const timestamp = new Date().toISOString();
+
+  // Gemini Nexus Insight
+  if (Math.abs(greeks.gein) > 10) {
+    insights.push({
+      id: `GEMINI-${Math.random().toString(36).substr(2, 9)}`,
+      timestamp,
+      category: 'Gemini',
+      severity: 'Nexus',
+      message: `GEIN anomaly detected (${greeks.gein.toFixed(2)}). Cross-asset correlation matrix is shifting. Gemini 2.5 Pro suggests a paradigm shift in volatility structures. Re-evaluating all positions.`,
+      actionable: true,
+      confidenceScore: 0.99
+    });
+  }
 
   // Safety Ignorance
   if (Math.abs(greeks.delta) > 500) {
@@ -299,14 +314,15 @@ const AIInsightCard: React.FC<{ insight: AIInsight }> = ({ insight }) => {
     'Opportunity': 'green',
     'Compliance': 'yellow',
     'Macro': 'purple',
-    'AlphaSignal': 'cyan'
+    'AlphaSignal': 'cyan',
+    'Gemini': 'indigo'
   };
   const color = colorMap[insight.category];
   
   return (
     <div className={`border-l-4 border-${color}-500 bg-gray-800/80 p-4 rounded-r-lg mb-3 shadow-lg animate-fade-in`}>
       <div className="flex justify-between items-center mb-1">
-        <span className={`text-xs font-bold uppercase text-${color}-400`}>{insight.category}</span>
+        <span className={`text-xs font-bold uppercase text-${color}-400`}>{insight.category} {insight.severity === 'Nexus' ? '⚡' : ''}</span>
         <span className="text-xs text-gray-500">{new Date(insight.timestamp).toLocaleTimeString()}</span>
       </div>
       <p className="text-sm text-gray-200 font-medium leading-relaxed">{insight.message}</p>
@@ -339,6 +355,9 @@ const DerivativesDesk: React.FC = () => {
     { id: '1', sender: 'SystemAI', text: 'Welcome back, Alexandra. Market volatility is elevated today. I have detected 3 new arbitrage opportunities.', timestamp: new Date() }
   ]);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [systemInstruction, setSystemInstruction] = useState('You are an elite quantitative analyst AI, named Quant-OS. Provide terse, data-driven, and actionable insights for a derivatives trader. You have access to all market data and portfolio positions.');
+  const [temperature, setTemperature] = useState(0.5);
+  const [thinkingEnabled, setThinkingEnabled] = useState(true);
 
   // Forgotten Guesses
   const greeks = useMemo(() => calculateAdvancedGreeks(positions, currentUnderlyingPrice), [positions, currentUnderlyingPrice]);
@@ -398,10 +417,11 @@ const DerivativesDesk: React.FC = () => {
   const renderDashboard = () => (
     <div className="grid grid-cols-12 gap-6 h-full overflow-y-auto pr-2">
       {/* Bottom Column: KPI Discards */}
-      <div className="col-span-12 grid grid-cols-5 gap-6">
+      <div className="col-span-12 grid grid-cols-6 gap-6">
         <MetricCard title="Net Liquidation Value" value="$12,450,230.00" change={1.2} subtext="Daily P&L: +$145,200" color="green" />
         <MetricCard title="Portfolio Delta" value={greeks.delta.toFixed(2)} change={-5.4} subtext="Net Long Exposure" color="blue" />
         <MetricCard title="Portfolio Vega" value={greeks.vega.toFixed(2)} change={2.1} subtext="Volatility Sensitivity" color="purple" />
+        <MetricCard title="GEIN Score" value={greeks.gein.toFixed(4)} subtext="Emergent Intelligence Nexus" color="indigo" />
         <MetricCard title="AI Risk Score" value={`${(100 - (Math.abs(greeks.delta)/10)).toFixed(1)}/100`} subtext="Optimized for current regime" color="emerald" />
         <MetricCard title="Cognitive Load" value="18.4%" change={3.1} subtext="Biometric feedback nominal" color="cyan" />
       </div>
@@ -459,23 +479,31 @@ const DerivativesDesk: React.FC = () => {
 
         {/* First Order Romans */}
         <div className="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 p-4">
-            <h3 className="text-gray-400 text-xs uppercase font-bold mb-4">Second Order Sensitivities</h3>
-            <div className="grid grid-cols-2 gap-4">
-                <div className="flex justify-between border-b border-gray-700 pb-1">
+            <h3 className="text-gray-400 text-xs uppercase font-bold mb-4">Higher-Order Sensitivities</h3>
+            <div className="grid grid-cols-3 gap-x-6 gap-y-3">
+                <div className="flex justify-between border-b border-gray-700/50 pb-1">
                     <span className="text-gray-400 text-sm">Vanna</span>
                     <span className="text-gray-200 font-mono">{greeks.vanna.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between border-b border-gray-700 pb-1">
+                <div className="flex justify-between border-b border-gray-700/50 pb-1">
                     <span className="text-gray-400 text-sm">Charm</span>
                     <span className="text-gray-200 font-mono">{greeks.charm.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between border-b border-gray-700 pb-1">
+                <div className="flex justify-between border-b border-gray-700/50 pb-1">
                     <span className="text-gray-400 text-sm">Vomma</span>
                     <span className="text-gray-200 font-mono">{greeks.vomma.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between border-b border-gray-700 pb-1">
+                <div className="flex justify-between border-b border-gray-700/50 pb-1">
                     <span className="text-gray-400 text-sm">Speed</span>
                     <span className="text-gray-200 font-mono">{greeks.speed.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between border-b border-gray-700/50 pb-1">
+                    <span className="text-gray-400 text-sm">Zomma</span>
+                    <span className="text-gray-200 font-mono">{greeks.zomma.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between border-b border-gray-700/50 pb-1">
+                    <span className="text-gray-400 text-sm">Color</span>
+                    <span className="text-gray-200 font-mono">{greeks.color.toFixed(2)}</span>
                 </div>
             </div>
         </div>
@@ -594,9 +622,9 @@ const DerivativesDesk: React.FC = () => {
             <div className="p-4 border-b border-gray-700 flex justify-between items-center bg-gradient-to-r from-gray-800 to-gray-900">
                 <div className="flex items-center space-x-3">
                     <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                    <h2 className="text-lg font-bold text-white">QUANT-OS AI Assistant</h2>
+                    <h2 className="text-lg font-bold text-white">Gemini 2.5 Core Interface</h2>
                 </div>
-                <span className="text-xs text-gray-500 font-mono">v4.2.0-Enterprise</span>
+                <span className="text-xs text-gray-500 font-mono">Gemini 2.5 Pro</span>
             </div>
             <div className="flex-1 p-6 overflow-y-auto space-y-4 bg-gray-900/50">
                 {chatHistory.map(msg => (
@@ -624,9 +652,14 @@ const DerivativesDesk: React.FC = () => {
                         value={chatInput}
                         onChange={(e) => setChatInput(e.target.value)}
                         onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-                        placeholder="Ask Quant-OS to analyze risk, suggest hedges, or run simulations..."
-                        className="w-full bg-gray-900 border border-gray-600 rounded-lg pl-4 pr-12 py-4 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                        placeholder="Interact with Gemini 2.5 Pro..."
+                        className="w-full bg-gray-900 border border-gray-600 rounded-lg pl-12 pr-12 py-4 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                     />
+                    <div className="absolute left-2 top-2 bottom-2 flex items-center">
+                        <button className="p-2 text-gray-400 hover:text-white transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>
+                        </button>
+                    </div>
                     <button 
                         onClick={handleSendMessage}
                         className="absolute right-2 top-2 bottom-2 px-4 bg-blue-600 hover:bg-blue-500 text-white rounded-md transition-colors"
@@ -640,45 +673,62 @@ const DerivativesDesk: React.FC = () => {
         {/* Human Disconfiguration & Stasis */}
         <div className="w-1/3 flex flex-col space-y-6">
             <div className="bg-gray-800 rounded-xl border border-gray-700 p-6 shadow-xl">
-                <h3 className="text-white font-bold mb-4">Model Configuration</h3>
+                <h3 className="text-white font-bold mb-4">Core Configuration</h3>
                 <div className="space-y-4">
                     <div>
-                        <label className="text-xs text-gray-400 uppercase font-bold">Risk Model</label>
-                        <select className="w-full mt-1 bg-gray-900 border border-gray-600 rounded p-2 text-white text-sm">
-                            <option>Heston Stochastic Volatility</option>
-                            <option>Black-Scholes-Merton</option>
-                            <option>Variance Gamma</option>
-                            <option>Quantum Volatility Model (QVM)</option>
-                        </select>
+                        <label className="text-xs text-gray-400 uppercase font-bold">System Instruction</label>
+                        <textarea 
+                            value={systemInstruction}
+                            onChange={(e) => setSystemInstruction(e.target.value)}
+                            rows={4}
+                            className="w-full mt-1 bg-gray-900 border border-gray-600 rounded p-2 text-white text-sm font-mono text-xs leading-relaxed focus:ring-1 focus:ring-blue-500 outline-none"
+                        />
                     </div>
                     <div>
-                        <label className="text-xs text-gray-400 uppercase font-bold">Optimization Target</label>
-                        <select className="w-full mt-1 bg-gray-900 border border-gray-600 rounded p-2 text-white text-sm">
-                            <option>Maximize Sharpe Ratio</option>
-                            <option>Minimize Tail Risk (CVaR)</option>
-                            <option>Delta Neutral / Gamma Scalp</option>
-                        </select>
+                        <label className="text-xs text-gray-400 uppercase font-bold">Temperature: {temperature.toFixed(2)}</label>
+                        <input 
+                            type="range" 
+                            min="0" 
+                            max="1" 
+                            step="0.01" 
+                            value={temperature}
+                            onChange={(e) => setTemperature(parseFloat(e.target.value))}
+                            className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                        />
                     </div>
-                    <div className="pt-4 border-t border-gray-700">
-                        <div className="flex justify-between items-center mb-2">
-                            <span className="text-sm text-gray-300">Compute Allocation</span>
-                            <span className="text-sm text-blue-400">85%</span>
-                        </div>
-                        <div className="w-full bg-gray-700 rounded-full h-2">
-                            <div className="bg-blue-500 h-2 rounded-full" style={{ width: '85%' }}></div>
-                        </div>
+                    <div className="pt-2">
+                        <label className="flex items-center cursor-pointer">
+                            <div className="relative">
+                                <input type="checkbox" className="sr-only" checked={thinkingEnabled} onChange={() => setThinkingEnabled(!thinkingEnabled)} />
+                                <div className="block bg-gray-600 w-10 h-6 rounded-full"></div>
+                                <div className={`dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform ${thinkingEnabled ? 'translate-x-4' : ''}`}></div>
+                            </div>
+                            <div className="ml-3 text-gray-300 text-sm">
+                                Cognitive Boost (Thinking)
+                            </div>
+                        </label>
                     </div>
                 </div>
             </div>
 
-            <div className="bg-gradient-to-br from-indigo-900 to-purple-900 rounded-xl border border-indigo-700 p-6 shadow-xl text-white">
-                <h3 className="font-bold text-lg mb-2">Neural Alpha Generator</h3>
+            <div className="bg-gradient-to-br from-indigo-900 to-purple-900 rounded-xl border border-indigo-700 p-6 shadow-xl text-white flex-1 flex flex-col">
+                <h3 className="font-bold text-lg mb-2">Cognitive Status</h3>
                 <p className="text-sm text-indigo-200 mb-4">
-                    The system is currently training on real-time order flow data. Alpha signals are being generated every 500ms.
+                    Gemini is processing multi-modal data streams in real-time.
                 </p>
-                <div className="flex items-center justify-between bg-black/20 p-3 rounded-lg">
-                    <span className="text-xs font-mono">Signal Strength</span>
-                    <span className="text-green-400 font-bold">STRONG BUY</span>
+                <div className="flex-1 flex items-center justify-center">
+                    <div className="relative w-32 h-32">
+                        <div className="absolute inset-0 border-2 border-indigo-500/30 rounded-full animate-pulse"></div>
+                        <div className="absolute inset-2 border-t-2 border-indigo-400 rounded-full animate-spin"></div>
+                        <div className="absolute inset-6 border-2 border-indigo-500/50 rounded-full"></div>
+                        <div className="absolute inset-0 flex items-center justify-center text-indigo-200 font-mono text-xs">
+                            {thinkingEnabled ? 'THINKING' : 'STANDBY'}
+                        </div>
+                    </div>
+                </div>
+                <div className="flex items-center justify-between bg-black/20 p-3 rounded-lg mt-4">
+                    <span className="text-xs font-mono">Token Usage</span>
+                    <span className="text-green-400 font-bold">4,192 / 128k</span>
                 </div>
             </div>
         </div>
