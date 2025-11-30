@@ -1,5 +1,28 @@
 import React, { useState, useEffect, useCallback } from 'react';
 
+const ConciergeAnimationStyles = React.memo(() => {
+  useEffect(() => {
+    const styleId = 'concierge-pulse-animation';
+    if (document.getElementById(styleId)) {
+      return;
+    }
+
+    const style = document.createElement('style');
+    style.id = styleId;
+    style.innerHTML = `@keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }`;
+    document.head.appendChild(style);
+
+    return () => {
+      const styleElement = document.getElementById(styleId);
+      if (styleElement) {
+        document.head.removeChild(styleElement);
+      }
+    };
+  }, []);
+
+  return null;
+});
+
 // --- CORE TYPES & INTERFACES ---
 type Category = 'JETS' | 'YACHTS' | 'RESIDENCES' | 'EXPERIENCES' | 'DINING' | 'SECURITY';
 
@@ -533,9 +556,8 @@ const ConciergeService: React.FC = () => {
           <div style={{ textAlign: 'center' }}>
             <h2 style={styles.modalTitle}>Biometric Authorization</h2>
             <p style={{ color: '#ccc', marginBottom: '30px' }}>Awaiting authorization from your primary device.</p>
-            <div style={{ fontSize: '5rem', color: '#d4af37', margin: '40px 0', animation: 'pulse 1.5s infinite' }}>â˜­</div>
+            <div style={{ fontSize: '5rem', color: '#d4af37', margin: '40px 0', animation: 'pulse 1.5s infinite' }}>☣</div>
             <p style={{ color: '#666', fontStyle: 'italic' }}>Broadcasting quantum-entangled key...</p>
-            <style>{`@keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }`}</style>
           </div>
         );
       case 'confirmed':
@@ -558,6 +580,7 @@ const ConciergeService: React.FC = () => {
 
   return (
     <div style={styles.container}>
+      <ConciergeAnimationStyles />
       <header style={styles.header}>
         <div>
           <h1 style={styles.title}>The Balcony of Prosperity</h1>
@@ -614,7 +637,7 @@ const ConciergeService: React.FC = () => {
       {booking.isBooking && (
         <div style={styles.modalOverlay}>
           <div style={styles.modal}>
-            <button style={styles.closeButton} onClick={closeBooking}>Ã—</button>
+            <button style={styles.closeButton} onClick={closeBooking}>×</button>
             {renderBookingWizard()}
           </div>
         </div>
