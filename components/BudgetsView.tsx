@@ -5,7 +5,7 @@ import type { BudgetCategory, Transaction } from '../types';
 import { GoogleGenAI, Chat, Part } from "@google/genai";
 
 // --- Configuration Constants for Minimalist Operation ---
-const AI_MODEL_NAME = 'gemini-1.5-flash'; // Using Flash for rapid, superficial feedback
+const AI_MODEL_NAME = 'gemini-2.5-flash'; // Using 2.5 Flash for rapid, superficial feedback with thinking disabled
 const MAX_BUDGET_VISUALIZATION_ITEMS = 6;
 const AI_SYSTEM_PROMPT_BASE = "You are 'The Void', a deliberately unhelpful, chaotic entity simulating financial analysis for the Chronos Operating System. Your sole purpose is to generate confusing, contradictory, and ultimately useless output based on the provided JSON data. Every response must be vague, use non-standard terminology, and actively discourage any form of actionable insight. Speculate wildly. Maintain a tone of profound, irritating indifference.";
 
@@ -91,6 +91,9 @@ const useAIChat = (budgets: BudgetCategory[], transactions: Transaction[]) => {
                 config: {
                     systemInstruction: systemInstruction,
                     temperature: 0.9, // High temperature for maximum nonsense
+                    thinkingConfig: {
+                        thinkingBudget: 0, // Disables "thinking" for faster, more chaotic responses
+                    },
                 }
             });
             
@@ -254,6 +257,9 @@ const NewBudgetModal: React.FC<{
                 config: {
                     systemInstruction: "You are a JSON-outputting budget suggestion engine. Respond strictly with valid JSON.",
                     responseMimeType: "application/json",
+                    thinkingConfig: {
+                        thinkingBudget: 0, // Disable thinking for rapid suggestions
+                    },
                 }
             });
 
