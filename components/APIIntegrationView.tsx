@@ -1,13 +1,47 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext, useEffect, useRef } from 'react';
 import { DataContext } from '../context/DataContext';
 import { APIStatus } from '../types';
 import Card from './Card';
-import { ResponsiveContainer, AreaChart, Area, Tooltip as RechartsTooltip, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend } from 'recharts';
+import { ResponsiveContainer, AreaChart, Area, Tooltip as RechartsTooltip, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend, PieChart, Pie, Cell, RadialBarChart, RadialBar } from 'recharts';
 
 function SettingsIcon(props: React.SVGProps<SVGSVGElement>) {
     return (
         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" {...props}>
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924-1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065zM15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+    );
+}
+
+function TrendingUpIcon(props: React.SVGProps<SVGSVGElement>) {
+    return (
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" {...props}>
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+        </svg>
+    );
+}
+
+function ScaleIcon(props: React.SVGProps<SVGSVGElement>) {
+    return (
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" {...props}>
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+        </svg>
+    );
+}
+
+function TruckIcon(props: React.SVGProps<SVGSVGElement>) {
+    return (
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" {...props}>
+            <path d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17H6V6h12v4l3 3v2h-3z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6v11h4" />
+        </svg>
+    );
+}
+
+function UsersIcon(props: React.SVGProps<SVGSVGElement>) {
+    return (
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" {...props}>
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M15 21a6 6 0 00-9-5.197M15 11a4 4 0 110-5.292" />
         </svg>
     );
 }
@@ -67,10 +101,16 @@ const AIChatAssistant: React.FC<{ geminiApiKey: string | null }> = ({ geminiApiK
             return "Based on your recent activities, I recommend automating the reconciliation process for Modern Treasury payments. This could save approximately 5 hours per week. Shall I initiate a setup wizard?";
         } else if (query.includes("kpis")) {
             return "Your key performance indicators are looking strong. Customer acquisition cost is down 8%, and customer lifetime value is up 12%. What specific KPIs are you interested in?";
-        } else if (query.includes("new feature")) {
-            return "We are constantly evolving. Our next major update will include advanced predictive analytics for market trends and a fully integrated AI-driven legal compliance module. Stay tuned!";
+        } else if (query.includes("hft") || query.includes("trading")) {
+            return "The High-Frequency Trading module is active. The 'QuantumLeap' algorithm is currently showing a 2.5% intraday profit. Market volatility is moderate. I can execute a new strategy if you'd like.";
+        } else if (query.includes("legal") || query.includes("compliance")) {
+            return "The Legal & Compliance AI has scanned 5 new regulatory updates from the SEC and FINRA in the last 24 hours. No immediate action is required, but a summary report has been generated for your review.";
+        } else if (query.includes("supply chain") || query.includes("logistics")) {
+            return "AI analysis of the supply chain indicates a potential 7-day delay for shipments from our East Asia supplier due to port congestion. I have already calculated three alternative routing options to mitigate the impact.";
+        } else if (query.includes("hr") || query.includes("human resources")) {
+            return "The HR dashboard shows a 5% increase in employee engagement this quarter. AI sentiment analysis of internal communications is 85% positive. I can also show you the top candidates for the Senior Engineer role.";
         } else if (query.includes("help")) {
-            return "I can help with API monitoring, financial insights, workflow automation, business intelligence, and more. Just ask!";
+            return "I can help with API monitoring, financial insights, HFT, legal, supply chain, HR, workflow automation, business intelligence, and more. Just ask!";
         }
         return "I'm sorry, I couldn't find a direct answer to that. Could you please rephrase or ask about a different topic? I'm still learning!";
     };
@@ -989,6 +1029,162 @@ const UserProfileManagement: React.FC<{ geminiApiKey: string | null }> = ({ gemi
     );
 };
 
+const HighFrequencyTradingDashboard: React.FC<{ geminiApiKey: string | null }> = ({ geminiApiKey }) => {
+    const [marketData, setMarketData] = useState<{ time: number; price: number }[]>([]);
+    const [strategies, setStrategies] = useState([
+        { id: 1, name: 'QuantumLeap Momentum', status: 'Active', pnl: 12530.55, asset: 'BTC/USD' },
+        { id: 2, name: 'ArbitrageAlpha', status: 'Active', pnl: 8740.12, asset: 'ETH/USD' },
+        { id: 3, name: 'MeanReversion Bot', status: 'Inactive', pnl: -1230.78, asset: 'SOL/USD' },
+    ]);
+    const [tradeLog, setTradeLog] = useState<{ time: string; type: 'BUY' | 'SELL'; asset: string; price: number; size: number }[]>([]);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setMarketData(prev => {
+                const lastPrice = prev.length > 0 ? prev[prev.length - 1].price : 60000;
+                const newPrice = lastPrice + (Math.random() - 0.5) * 100;
+                const newData = [...prev.slice(-99), { time: Date.now(), price: newPrice }];
+                return newData;
+            });
+
+            if (Math.random() > 0.7) {
+                setTradeLog(prev => {
+                    const newTrade = {
+                        time: new Date().toLocaleTimeString(),
+                        type: Math.random() > 0.5 ? 'BUY' : 'SELL',
+                        asset: 'BTC/USD',
+                        price: 60000 + (Math.random() - 0.5) * 100,
+                        size: Math.random() * 2,
+                    };
+                    return [newTrade, ...prev.slice(0, 99)];
+                });
+            }
+        }, 1000);
+        return () => clearInterval(interval);
+    }, []);
+
+    return (
+        <Card title="AI-Powered High-Frequency Trading">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-2 space-y-6">
+                    <div className="h-80 bg-gray-900 rounded-lg p-4 border border-gray-700">
+                        <h4 className="text-lg font-semibold text-white mb-2">Live Market Data (BTC/USD)</h4>
+                        <ResponsiveContainer width="100%" height="100%">
+                            <AreaChart data={marketData}>
+                                <defs><linearGradient id="hftColor" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#06b6d4" stopOpacity={0.8}/><stop offset="95%" stopColor="#06b6d4" stopOpacity={0}/></linearGradient></defs>
+                                <XAxis dataKey="time" tickFormatter={(time) => new Date(time).toLocaleTimeString()} stroke="#9ca3af" />
+                                <YAxis domain={['dataMin - 100', 'dataMax + 100']} stroke="#9ca3af" />
+                                <RechartsTooltip contentStyle={{ backgroundColor: 'rgba(31, 41, 55, 0.9)', borderColor: '#4b5563' }} />
+                                <Area type="monotone" dataKey="price" stroke="#06b6d4" fill="url(#hftColor)" />
+                            </AreaChart>
+                        </ResponsiveContainer>
+                    </div>
+                    <div className="bg-gray-900 rounded-lg border border-gray-700">
+                        <h4 className="text-lg font-semibold text-white p-4">Live Trade Log</h4>
+                        <div className="overflow-y-auto h-64">
+                            <table className="min-w-full divide-y divide-gray-700">
+                                <thead className="bg-gray-800 sticky top-0">
+                                    <tr>
+                                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase">Time</th>
+                                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase">Type</th>
+                                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase">Asset</th>
+                                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase">Price</th>
+                                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase">Size</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-800">
+                                    {tradeLog.map((trade, i) => (
+                                        <tr key={i} className="hover:bg-gray-800/70">
+                                            <td className="px-4 py-2 text-sm text-gray-300">{trade.time}</td>
+                                            <td className={`px-4 py-2 text-sm font-bold ${trade.type === 'BUY' ? 'text-green-400' : 'text-red-400'}`}>{trade.type}</td>
+                                            <td className="px-4 py-2 text-sm text-white">{trade.asset}</td>
+                                            <td className="px-4 py-2 text-sm text-gray-300">{trade.price.toFixed(2)}</td>
+                                            <td className="px-4 py-2 text-sm text-gray-300">{trade.size.toFixed(4)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div className="lg:col-span-1 space-y-6">
+                    <div className="bg-gray-900 rounded-lg p-4 border border-gray-700">
+                        <h4 className="text-lg font-semibold text-white mb-2">Trading Strategies</h4>
+                        <ul className="space-y-2">
+                            {strategies.map(s => (
+                                <li key={s.id} className="p-3 bg-gray-800/50 rounded-lg">
+                                    <div className="flex justify-between items-center">
+                                        <span className="font-medium text-white">{s.name}</span>
+                                        <span className={`px-2 py-1 text-xs rounded-full ${s.status === 'Active' ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}`}>{s.status}</span>
+                                    </div>
+                                    <p className={`text-lg font-bold ${s.pnl >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                                        PNL: ${s.pnl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                    </p>
+                                </li>
+                            ))}
+                        </ul>
+                        <button className="w-full mt-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm">Deploy New Strategy</button>
+                    </div>
+                    {geminiApiKey && (
+                        <div className="bg-gray-900 rounded-lg p-4 border border-gray-700 space-y-3">
+                            <h4 className="text-lg font-semibold text-white">AI Trade Signals & Insights</h4>
+                            <ul className="list-disc list-inside text-gray-300 text-sm space-y-2">
+                                <li>AI Signal: Strong buy signal for ETH/USD based on order book imbalance. Confidence: 92%.</li>
+                                <li>Market Anomaly: Unusual volume spike detected on SOL/USD. Potential for high volatility.</li>
+                                <li>Prediction: AI forecasts a 3% upward trend for BTC/USD in the next 60 minutes.</li>
+                            </ul>
+                            <button className="w-full py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm">Execute AI-Suggested Trades</button>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </Card>
+    );
+};
+
+const LegalComplianceAI: React.FC<{ geminiApiKey: string | null }> = ({ geminiApiKey }) => {
+    return (
+        <Card title="AI-Powered Legal & Compliance">
+            <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="bg-gray-800/50 p-4 rounded-lg border border-gray-700">
+                        <p className="text-sm text-gray-400">Compliance Status</p>
+                        <p className="text-2xl font-bold text-green-400">99.8% Compliant</p>
+                    </div>
+                    <div className="bg-gray-800/50 p-4 rounded-lg border border-gray-700">
+                        <p className="text-sm text-gray-400">Contracts Analyzed (24h)</p>
+                        <p className="text-2xl font-bold text-white">12</p>
+                    </div>
+                    <div className="bg-gray-800/50 p-4 rounded-lg border border-gray-700">
+                        <p className="text-sm text-gray-400">Regulatory Alerts</p>
+                        <p className="text-2xl font-bold text-yellow-400">3 Pending Review</p>
+                    </div>
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div className="bg-gray-900 rounded-lg p-4 border border-gray-700 space-y-3">
+                        <h4 className="text-lg font-semibold text-white">AI Contract Analysis</h4>
+                        <p className="text-sm text-gray-400">Upload a contract to have our AI analyze it for risks, non-standard clauses, and compliance issues.</p>
+                        <div className="p-4 border-2 border-dashed border-gray-600 rounded-lg text-center">
+                            <p className="text-gray-400">Drag & drop a document or click to upload</p>
+                            <button className="mt-2 py-1 px-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm">Upload Contract</button>
+                        </div>
+                        <p className="text-sm text-gray-300">Last analysis: <span className="font-mono">MSA_Vendor_XYZ.pdf</span> - <span className="text-green-400">No critical risks found.</span></p>
+                    </div>
+                    <div className="bg-gray-900 rounded-lg p-4 border border-gray-700 space-y-3">
+                        <h4 className="text-lg font-semibold text-white">Real-time Compliance Monitoring</h4>
+                        <ul className="space-y-2 text-sm">
+                            <li className="flex items-center justify-between"><span className="text-gray-300">AML/KYC Checks</span><span className="text-green-400">Operational</span></li>
+                            <li className="flex items-center justify-between"><span className="text-gray-300">GDPR Data Handling</span><span className="text-green-400">Operational</span></li>
+                            <li className="flex items-center justify-between"><span className="text-gray-300">SEC Filing Deadlines</span><span className="text-yellow-400">Approaching</span></li>
+                            <li className="flex items-center justify-between"><span className="text-gray-300">OFAC Sanctions Screening</span><span className="text-green-400">Operational</span></li>
+                        </ul>
+                        <button className="w-full py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm">View Full Compliance Report</button>
+                    </div>
+                </div>
+            </div>
+        </Card>
+    );
+};
 
 const APIIntegrationView: React.FC = () => {
     const context = useContext(DataContext);
@@ -1014,7 +1210,7 @@ const APIIntegrationView: React.FC = () => {
     const [isStripeModalOpen, setIsStripeModalOpen] = useState(false);
     const [stripeApiKeyInput, setStripeApiKeyInput] = useState('');
 
-    const [activeMainTab, setActiveMainTab] = useState<'system' | 'finance' | 'bi' | 'automation' | 'profile' | 'chat'>('system');
+    const [activeMainTab, setActiveMainTab] = useState<'system' | 'finance' | 'hft' | 'bi' | 'automation' | 'legal' | 'profile' | 'chat'>('system');
 
     const handleSaveGeminiKey = () => {
         setGeminiApiKey(geminiApiKeyInput);
@@ -1028,10 +1224,12 @@ const APIIntegrationView: React.FC = () => {
     };
 
     const handleSavePlaidKeys = () => {
+        // In a real app, you'd save these securely
         setIsPlaidModalOpen(false);
     };
 
     const handleSaveStripeKey = () => {
+        // In a real app, you'd save this securely
         setIsStripeModalOpen(false);
     };
 
@@ -1084,10 +1282,14 @@ const APIIntegrationView: React.FC = () => {
                 );
             case 'finance':
                 return <FinancialOperationsDashboard modernTreasuryApiKey={modernTreasuryApiKey} modernTreasuryOrganizationId={modernTreasuryOrganizationId} geminiApiKey={geminiApiKey} />;
+            case 'hft':
+                return <HighFrequencyTradingDashboard geminiApiKey={geminiApiKey} />;
             case 'bi':
                 return <BusinessIntelligenceDashboard geminiApiKey={geminiApiKey} />;
             case 'automation':
                 return <WorkflowAutomation geminiApiKey={geminiApiKey} />;
+            case 'legal':
+                return <LegalComplianceAI geminiApiKey={geminiApiKey} />;
             case 'profile':
                 return <UserProfileManagement geminiApiKey={geminiApiKey} />;
             case 'chat':
@@ -1197,8 +1399,8 @@ const APIIntegrationView: React.FC = () => {
                 <h2 className="text-3xl font-bold text-white tracking-wider">Enterprise Operating System Dashboard</h2>
 
                 <div className="border-b border-gray-700 mb-6">
-                    <nav className="-mb-px flex space-x-8" aria-label="Main Tabs">
-                        {['system', 'finance', 'bi', 'automation', 'profile', 'chat'].map((tab) => (
+                    <nav className="-mb-px flex space-x-8 overflow-x-auto" aria-label="Main Tabs">
+                        {['system', 'finance', 'hft', 'bi', 'automation', 'legal', 'profile', 'chat'].map((tab) => (
                             <button
                                 key={tab}
                                 onClick={() => setActiveMainTab(tab as any)}
