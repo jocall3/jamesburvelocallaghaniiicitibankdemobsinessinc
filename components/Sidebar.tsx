@@ -1,35 +1,42 @@
 import React, { useState, useMemo } from 'react';
 import { View } from '../types';
 import {
-    ChartBarIcon,
-    HomeIcon,
-    UsersIcon,
-    CogIcon,
-    ShieldCheckIcon,
-    DocumentReportIcon,
-    CashIcon,
-    GlobeAltIcon,
-    CubeTransparentIcon,
-    LightningBoltIcon,
-    ScaleIcon,
-    ChipIcon,
-    BeakerIcon,
-    AdjustmentsIcon,
-    TerminalIcon,
-    CloudIcon,
-    DatabaseIcon,
-    ShareIcon,
-    KeyIcon,
     AcademicCapIcon,
-    BriefcaseIcon,
-    CurrencyDollarIcon,
-    TrendingUpIcon,
-    ReceiptTaxIcon,
-    LibraryIcon,
-    SparklesIcon,
-    ChevronRightIcon,
-    LogoutIcon,
+    AdjustmentsIcon,
+    BeakerIcon,
     BellIcon,
+    BriefcaseIcon,
+    CashIcon,
+    ChartBarIcon,
+    ChevronRightIcon,
+    ChipIcon,
+    CloudIcon,
+    CogIcon,
+    CubeTransparentIcon,
+    CurrencyDollarIcon,
+    DatabaseIcon,
+    DocumentReportIcon,
+    EyeIcon,
+    FireIcon,
+    GlobeAltIcon,
+    GlobeIcon,
+    HomeIcon,
+    KeyIcon,
+    LibraryIcon,
+    LightningBoltIcon,
+    LockClosedIcon,
+    LogoutIcon,
+    PresentationChartLineIcon,
+    PuzzleIcon,
+    ReceiptTaxIcon,
+    ScaleIcon,
+    ShareIcon,
+    ShieldCheckIcon,
+    SparklesIcon,
+    SwitchHorizontalIcon,
+    TerminalIcon,
+    TrendingUpIcon,
+    UsersIcon,
 } from '@heroicons/react/outline';
 
 const DemoBankLogo: React.FC<{className?: string}> = ({className}) => (
@@ -109,12 +116,54 @@ const NAV_ITEMS: NavItem[] = [
     { type: 'divider' },
     {
         type: 'group',
+        label: 'Global Entity Interaction Network (GEIN)',
+        icon: <GlobeIcon />,
+        children: [
+            { id: 'gein_overview', label: 'GEIN Overview', description: 'Macro-level view of the global network.', icon: <EyeIcon /> },
+            {
+                type: 'group',
+                label: 'Data Ingestion & Fusion',
+                icon: <PuzzleIcon />,
+                children: [
+                    { id: 'gein_ingest_sentient', label: 'Sentient World Simulation', description: 'Ingest data from global SWS feeds.', icon: <CloudIcon /> },
+                    { id: 'gein_ingest_quantum', label: 'Quantum Entanglement Feeds', description: 'Real-time quantum state data.', icon: <CubeTransparentIcon /> },
+                    { id: 'gein_ingest_noospheric', label: 'Noospheric Resonance', description: 'Tap into collective consciousness data.', icon: <ShareIcon /> },
+                ]
+            },
+            {
+                type: 'group',
+                label: 'Holistic Analysis Engine',
+                icon: <ChipIcon />,
+                children: [
+                    { id: 'gein_analysis_cross_dim', label: 'Cross-Dimensional Matrix', description: 'Correlate data across realities.', icon: <SwitchHorizontalIcon /> },
+                    { id: 'gein_analysis_geopolitical', label: 'Geopolitical Vector Analysis', description: 'Model nation-state interactions.', icon: <ScaleIcon /> },
+                    { id: 'gein_analysis_memetic', label: 'Memetic Trajectory Engine', description: 'Track and predict idea propagation.', icon: <FireIcon /> },
+                ]
+            },
+            {
+                type: 'group',
+                label: 'Predictive Simulation',
+                icon: <BeakerIcon />,
+                children: [
+                    { id: 'gein_sim_singularity', label: 'Economic Singularity', description: 'Simulate post-scarcity economies.', icon: <TrendingUpIcon /> },
+                    { id: 'gein_sim_first_contact', label: 'First Contact Scenarios', description: 'Model potential exopolitical events.', icon: <GlobeAltIcon /> },
+                    { id: 'gein_sim_timeline', label: 'Timeline Vulnerability', description: 'Identify and mitigate temporal paradoxes.', icon: <LightningBoltIcon /> },
+                ]
+            },
+            { id: 'gein_visualization', label: 'Network Visualization', description: 'Render the GEIN in a 4D interface.', icon: <PresentationChartLineIcon /> },
+            { id: 'gein_ethics', label: 'Ethical Oversight', description: 'AI-driven ethical and moral compass.', icon: <ShieldCheckIcon /> },
+        ]
+    },
+    { type: 'divider' },
+    {
+        type: 'group',
         label: 'Future Technologies Division',
         icon: <SparklesIcon />,
         children: [
             { id: 'future_quantum_if', label: 'Quantum Interface', description: 'Access quantum computing financial models.', icon: <CubeTransparentIcon /> },
             { id: 'future_neuralink', label: 'Neuralink Analytics', description: 'Brain-computer interface data streams.', icon: <ShareIcon /> },
             { id: 'future_web5', label: 'Web5 Integration', description: 'Manage decentralized identity and data.', icon: <KeyIcon /> },
+            { id: 'future_biocomputing', label: 'Bio-Computing Cloud', description: 'Leverage DNA-based data storage & processing.', icon: <ChipIcon /> },
             {
                 type: 'group',
                 label: 'DAO Governance',
@@ -122,6 +171,16 @@ const NAV_ITEMS: NavItem[] = [
                 children: [
                     { id: 'dao_treasury', label: 'DAO Treasury', description: 'Monitor and manage decentralized assets.', icon: <CashIcon /> },
                     { id: 'dao_governance', label: 'Governance Portal', description: 'Vote on and create on-chain proposals.', icon: <ScaleIcon /> },
+                    { id: 'dao_reputation', label: 'Reputation Engine', description: 'Manage on-chain identity and trust scores.', icon: <AcademicCapIcon /> },
+                ]
+            },
+            {
+                type: 'group',
+                label: 'Metaverse Operations',
+                icon: <CubeTransparentIcon />,
+                children: [
+                    { id: 'meta_asset_mgmt', label: 'Digital Asset Management', description: 'Manage virtual real estate and NFTs.', icon: <HomeIcon /> },
+                    { id: 'meta_econ_monitor', label: 'Virtual Economy Monitor', description: 'Track economic indicators in the metaverse.', icon: <ChartBarIcon /> },
                 ]
             },
         ]
@@ -129,7 +188,16 @@ const NAV_ITEMS: NavItem[] = [
     { type: 'divider' },
     { type: 'header', label: 'Administration' },
     { id: 'reporting', label: 'Regulatory Reporting', description: 'Generate and submit compliance reports.', icon: <DocumentReportIcon /> },
-    { id: 'security', label: 'Security Center', description: 'Manage access control and threat detection.', icon: <ShieldCheckIcon /> },
+    {
+        type: 'group',
+        label: 'Security & Identity',
+        icon: <ShieldCheckIcon />,
+        children: [
+            { id: 'security_center', label: 'Threat Intelligence', description: 'Real-time global threat detection.', icon: <ShieldCheckIcon /> },
+            { id: 'security_iam', label: 'Identity & Access', description: 'Manage multi-factor biometric access.', icon: <KeyIcon /> },
+            { id: 'security_crypto', label: 'Cryptography Mgmt', description: 'Control post-quantum encryption keys.', icon: <LockClosedIcon /> },
+        ]
+    },
     { id: 'audit_logs', label: 'Audit Logs', description: 'Immutable logs of all system activities.', icon: <DatabaseIcon /> },
     { id: 'settings', label: 'System Settings', description: 'Configure global platform parameters.', icon: <CogIcon /> },
     { id: 'knowledge_base', label: 'Knowledge Base', description: 'Documentation and training materials.', icon: <AcademicCapIcon /> },
