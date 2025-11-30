@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback, useMemo, useRef, Reducer, useReducer } from 'react';
 import { GoogleGenAI } from "@google/genai";
 import Card from './Card';
@@ -1029,9 +1028,14 @@ const AIAdStudioView: React.FC = () => {
         PROMPT: ${fullPrompt}`;
         
         const response = await ai.models.generateContent({
-            model: 'gemini-1.5-flash', // Use a text model for summary
+            model: 'gemini-2.5-flash', // Use a text model for summary
             contents: [{ role: 'user', parts: [{ text: directorPrompt }] }],
-            generationConfig: { temperature: 0.3 }
+            config: {
+                temperature: 0.3,
+                thinkingConfig: {
+                    thinkingBudget: 0, // Disables thinking
+                },
+            }
         });
         
         return response.response.candidates?.[0]?.content?.parts?.[0]?.text || "Summary generation failed or returned empty.";
