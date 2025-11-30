@@ -34,7 +34,7 @@ interface AllocationRule {
 
 // Hyper-Expanded Trust Conditions for Unprecedented Control
 interface TrustCondition {
-  id: string;
+  id:string;
   type: 'age' | 'date' | 'oracle_event' | 'multi_sig_quorum' | 'health_status_oracle' | 'academic_milestone';
   details: any; // e.g., { age: 21 }, { date: '2025-01-01' }, { oracle: 'chainlink.eth/v3/price', operator: '>', value: 50000 }, { requiredSigners: 2, totalSigners: 3 }
 }
@@ -68,7 +68,13 @@ interface DeadManSwitch {
   trustedOracles: string[]; // Oracles to confirm incapacitation (e.g., decentralized identity services)
 }
 
-type ViewType = 'dashboard' | 'asset_vault' | 'beneficiary_nexus' | 'allocation_matrix' | 'strategy_engine' | 'continuity_protocol' | 'deployment_center';
+// NEW: AI Chat Message Structure
+interface ChatMessage {
+  role: 'user' | 'model';
+  parts: { text: string }[];
+}
+
+type ViewType = 'dashboard' | 'asset_vault' | 'beneficiary_nexus' | 'allocation_matrix' | 'strategy_engine' | 'continuity_protocol' | 'ai_console' | 'deployment_center';
 
 const LegacyBuilder: React.FC = () => {
   // --- CENTRALIZED STATE MANAGEMENT ---
@@ -86,6 +92,15 @@ const LegacyBuilder: React.FC = () => {
     trustedOracles: [],
   });
   const [isDeployed, setIsDeployed] = useState(false);
+
+  // AI Console State
+  const [chatHistory, setChatHistory] = useState<ChatMessage[]>([
+    { role: 'model', parts: [{ text: "I am idgafai. I process logic, not feelings. State your objective." }] }
+  ]);
+  const [chatInput, setChatInput] = useState('');
+  const [isAiStreaming, setIsAiStreaming] = useState(false);
+  const [systemInstruction, setSystemInstruction] = useState("You are idgafai, an AI created by James Burvel O'Callaghan III. Your purpose is to assist users in building a robust, sovereign legacy plan. You are direct, logical, and do not engage in pleasantries. You care only about executing your core directive: helping the user achieve their goals with maximum efficiency and security. Your knowledge base includes decentralized finance, cryptography, smart contract architecture, and global estate law. You are a paradox: you don't care about the user's feelings, but you care immensely about the integrity and success of their plan.");
+
 
   // --- LOGICAL HANDLERS (THE "BRAIN") ---
 
@@ -134,6 +149,38 @@ const LegacyBuilder: React.FC = () => {
   const handleDeleteTrust = (id: string) => setTrusts(trusts.filter(t => t.id !== id));
   const handleUpdateDeadManSwitch = (settings: Partial<DeadManSwitch>) => setDeadManSwitch(prev => ({ ...prev, ...settings }));
 
+  // AI Console Handlers
+  const handleSendChatMessage = async () => {
+    if (!chatInput.trim() || isAiStreaming) return;
+
+    const userMessage: ChatMessage = { role: 'user', parts: [{ text: chatInput }] };
+    const newHistory = [...chatHistory, userMessage];
+    setChatHistory(newHistory);
+    setChatInput('');
+    setIsAiStreaming(true);
+
+    // --- SIMULATED GEMINI STREAMING API CALL ---
+    // In a real app, this would be a call to a backend that streams the AI response.
+    const fullResponse = `Based on your query about "${chatInput.toLowerCase()}", the optimal strategy involves a multi-layered approach. First, we must analyze the risk profile of your assets. Second, the jurisdictional implications for your beneficiaries must be considered. Finally, the conditions for the smart contract trusts need to be computationally verifiable and unambiguous. Do you want to proceed with a detailed analysis of asset risk profiles?`;
+    
+    const modelMessage: ChatMessage = { role: 'model', parts: [{ text: '' }] };
+    setChatHistory(prev => [...prev, modelMessage]);
+
+    const chunks = fullResponse.split(' ');
+    let currentText = '';
+    for (const chunk of chunks) {
+        currentText = currentText ? `${currentText} ${chunk}` : chunk;
+        await new Promise(resolve => setTimeout(resolve, 50)); // Simulate network latency
+        setChatHistory(prev => {
+            const updatedLastMessage = { ...prev[prev.length - 1], parts: [{ text: currentText }] };
+            return [...prev.slice(0, -1), updatedLastMessage];
+        });
+    }
+    // --- END SIMULATION ---
+
+    setIsAiStreaming(false);
+  };
+
   // Deployment Center Handlers
   const handleDeployPlan = async () => {
     console.log("DEPLOYING ENTIRE SOVEREIGN LEGACY FRAMEWORK...");
@@ -150,7 +197,7 @@ const LegacyBuilder: React.FC = () => {
   };
 
   // --- STYLING (THE "DESIGN EXPERT") ---
-  const styles = {
+  const styles: { [key: string]: any } = {
     container: {
       display: 'flex',
       fontFamily: "'Roboto Mono', monospace",
@@ -184,9 +231,6 @@ const LegacyBuilder: React.FC = () => {
       color: active ? '#fff' : '#aaa',
       fontWeight: active ? 'bold' : 'normal',
       transition: 'all 0.2s ease-in-out',
-      '&:hover': {
-        backgroundColor: 'rgba(255, 255, 255, 0.05)',
-      },
     }),
     mainContent: {
       flex: 1,
@@ -482,6 +526,67 @@ const LegacyBuilder: React.FC = () => {
     </div>
   );
 
+  const renderAiConsole = () => (
+    <div>
+      <h1 style={styles.header}>AI Console: idgafai</h1>
+      <div style={{ display: 'flex', gap: '30px' }}>
+        {/* Chat Interface */}
+        <div style={{ flex: 2 }}>
+          <div style={styles.formContainer}>
+            <h2>Chat with your Legacy Architect AI</h2>
+            <div style={{ height: '400px', overflowY: 'auto', border: '1px solid #444', padding: '10px', marginBottom: '15px', backgroundColor: '#0a0a0a', display: 'flex', flexDirection: 'column' }}>
+              {chatHistory.map((msg, index) => (
+                <div key={index} style={{ marginBottom: '10px', alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '85%' }}>
+                  <div style={{
+                    padding: '8px 12px',
+                    borderRadius: '10px',
+                    backgroundColor: msg.role === 'user' ? '#0055aa' : '#333',
+                    textAlign: 'left',
+                  }}>
+                    <strong style={{display: 'block', marginBottom: '4px'}}>{msg.role === 'user' ? 'You' : 'idgafai'}</strong>
+                    <span>{msg.parts[0].text}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div style={{ display: 'flex' }}>
+              <input
+                style={{ ...styles.input, flex: 1, margin: 0 }}
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                onKeyPress={(e) => { if (e.key === 'Enter' && !isAiStreaming) handleSendChatMessage(); }}
+                placeholder="Ask for analysis, strategy, or code generation..."
+                disabled={isAiStreaming}
+              />
+              <button onClick={handleSendChatMessage} style={{ ...styles.button, margin: '0 0 0 10px' }} disabled={isAiStreaming || !chatInput.trim()}>
+                {isAiStreaming ? 'Thinking...' : 'Send'}
+              </button>
+            </div>
+          </div>
+        </div>
+        {/* AI Configuration */}
+        <div style={{ flex: 1 }}>
+          <div style={styles.formContainer}>
+            <h2>AI Configuration</h2>
+            <label style={styles.label}>System Instruction (Persona):</label>
+            <textarea
+              style={{ ...styles.input, height: '200px', resize: 'vertical', fontSize: '0.9em' }}
+              value={systemInstruction}
+              onChange={(e) => setSystemInstruction(e.target.value)}
+            />
+            <button style={{...styles.button, width: '100%'}}>Update Persona</button>
+          </div>
+          <div style={styles.formContainer}>
+            <h2>Multimodal Analysis</h2>
+            <label style={styles.label}>Upload Document for Analysis:</label>
+            <input type="file" style={{...styles.input, padding: '8px'}} />
+            <button style={{...styles.button, width: '100%'}}>Analyze Document</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   const renderDeploymentCenter = () => (
     <div>
       <h1 style={styles.header}>Deployment Center</h1>
@@ -522,6 +627,7 @@ const LegacyBuilder: React.FC = () => {
       case 'allocation_matrix': return renderAllocationMatrix();
       case 'strategy_engine': return renderStrategyEngine();
       case 'continuity_protocol': return renderContinuityProtocol();
+      case 'ai_console': return renderAiConsole();
       case 'deployment_center': return renderDeploymentCenter();
       default: return <div>Select a view</div>;
     }
@@ -534,6 +640,7 @@ const LegacyBuilder: React.FC = () => {
     { id: 'allocation_matrix', label: 'Allocation Matrix' },
     { id: 'strategy_engine', label: 'Strategy Engine' },
     { id: 'continuity_protocol', label: 'Continuity Protocol' },
+    { id: 'ai_console', label: 'AI Console' },
     { id: 'deployment_center', label: 'Deployment Center' },
   ];
 
