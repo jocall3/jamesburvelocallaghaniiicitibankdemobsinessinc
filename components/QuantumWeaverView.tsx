@@ -209,6 +209,44 @@ async function graphqlRequest<T, V>(query: string, variables?: V): Promise<T> {
         mockLegal.push(newDoc);
         return { addLegalDoc: newDoc } as unknown as T;
     }
+    if (query.includes('AdvancedAIGeneration')) {
+        const { prompt, config } = variables as { prompt: string, config: AdvancedAIConfig };
+        let response = `Executing prompt: "${prompt}".\n\n`;
+
+        // Simulate system instruction
+        if (config.systemInstruction?.toLowerCase().includes('cat')) {
+            response += "Meow! As a cat named Neko, I see the world in terms of naps and snacks. What can I help you with, human? Meow.";
+        } else if (config.systemInstruction) {
+            response += `Operating under system instruction: "${config.systemInstruction}".\n`;
+        }
+
+        // Simulate temperature
+        if (config.temperature !== undefined) {
+            if (config.temperature < 0.3) {
+                response += " The data suggests a straightforward, factual approach. The conclusion is logical and direct.";
+            } else if (config.temperature > 0.8) {
+                response += " Let's explore some creative possibilities! What if we inverted the paradigm entirely, or perhaps considered a metaphorical interpretation of the input data?";
+            } else {
+                response += " A balanced approach is warranted, combining creativity with factual analysis."
+            }
+        }
+
+        // Simulate thinking budget
+        if (config.thinkingBudget === 0) {
+            await new Promise(resolve => setTimeout(resolve, 200)); // Fast
+            response += "\n\n(Thinking disabled: quick response protocol initiated.)";
+        } else {
+            await new Promise(resolve => setTimeout(resolve, 1500)); // Slower
+            response += "\n\n(Thinking enabled: deep analysis protocol initiated, cross-referencing multiple data vectors.)";
+        }
+
+        // Simulate multimodal
+        if (config.multimodalUri) {
+            response = `Analysis of image at ${config.multimodalUri}: This appears to be a complex biological structure, likely an organ. The intricate patterns suggest high functional density. Based on the fractal dimensions, it could be related to neural processing or nutrient exchange.`;
+        }
+        
+        return { advancedAIGeneration: { response } } as unknown as T;
+    }
 
     throw new Error(`Unknown Query: ${query.substring(0, 30)}`);
 }
@@ -237,6 +275,7 @@ const SUBMIT_QUANTUM_JOB_MUTATION = gql`mutation SubmitQuantumJob($name: String!
 const GET_SUPPLY_CHAIN_QUERY = gql`query GetSupplyChain { getSupplyChain { id type location efficiency status } }`;
 const GET_NEURAL_NETS_QUERY = gql`query GetNeuralNets { getNeuralNets { id name status accuracy loss trainingProgress } }`;
 const START_NN_TRAINING_MUTATION = gql`mutation StartNnTraining($id: ID!) { startNnTraining(id: $id) { id status } }`;
+const ADVANCED_AI_GENERATION_MUTATION = gql`mutation AdvancedAIGeneration($prompt: String!, $config: AdvancedAIConfig!) { advancedAIGeneration(prompt: $prompt, config: $config) { response } }`;
 
 // --- TYPES ---
 
@@ -246,6 +285,7 @@ interface Mentor { id: string; name: string; expertise: string; bio: string; ima
 interface WorkflowStatusPayload { workflowId: string; status: 'PENDING' | 'ANALYSIS_COMPLETE' | 'APPROVED' | 'FAILED' | 'REQUIRE_REVISION' | 'PENDING_APPROVAL'; result?: { feedback?: string; questions?: AIQuestion[]; coachingPlan?: AIPlan; loanAmount?: number; metrics?: Metrics; growthProjections?: GrowthProjection[]; potentialMentors?: Mentor[]; } | null; error?: string | null; userId: string; businessPlan: string; }
 interface UserProfile { userId: string; username: string; email: string; googleId?: string; preferences: { theme?: 'dark' | 'light'; notificationSettings: { emailEnabled: boolean; smsEnabled: boolean; inAppEnabled: boolean; }; }; }
 interface UserProfileUpdateInput { username?: string; email?: string; googleId?: string; preferences?: any; }
+interface AdvancedAIConfig { systemInstruction?: string; temperature?: number; thinkingBudget?: number; stream?: boolean; multimodalUri?: string; }
 
 // --- HOOKS ---
 
@@ -271,6 +311,7 @@ const useSubmitQuantumJob = () => { const queryClient = useQueryClient(); return
 const useSupplyChain = () => useQuery({ queryKey: ['supplyChain'], queryFn: () => graphqlRequest<{ getSupplyChain: SupplyChainNode[] }, {}>(GET_SUPPLY_CHAIN_QUERY), refetchInterval: 7000 });
 const useNeuralNets = () => useQuery({ queryKey: ['neuralNets'], queryFn: () => graphqlRequest<{ getNeuralNets: NeuralNetworkModel[] }, {}>(GET_NEURAL_NETS_QUERY), refetchInterval: 2000 });
 const useStartNnTraining = () => { const queryClient = useQueryClient(); return useMutation({ mutationFn: (vars: { id: string }) => graphqlRequest<{ startNnTraining: NeuralNetworkModel }, typeof vars>(START_NN_TRAINING_MUTATION, vars), onSuccess: () => queryClient.invalidateQueries({ queryKey: ['neuralNets'] }) }); };
+const useAdvancedAIGeneration = () => useMutation({ mutationFn: (vars: { prompt: string, config: AdvancedAIConfig }) => graphqlRequest<{ advancedAIGeneration: { response: string } }, typeof vars>(ADVANCED_AI_GENERATION_MUTATION, vars) });
 
 // ================================================================================================
 // UI COMPONENTS
@@ -283,6 +324,104 @@ const AIInsightBubble: FC<{ context: string, trigger?: string }> = ({ context, t
     const [isOpen, setIsOpen] = useState(false);
     const handleAnalyze = () => { setIsOpen(true); if (!data) mutate({ prompt: `Analyze this context: ${trigger || 'general'}`, context }); };
     return (<div className="relative inline-block ml-2"><button onClick={handleAnalyze} className="text-cyan-400 hover:text-cyan-300 transition-colors"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg></button>{isOpen && (<div className="absolute z-50 w-64 p-3 mt-2 -ml-32 bg-gray-900 border border-cyan-500/50 rounded-lg shadow-xl text-xs text-gray-300"><div className="flex justify-between items-center mb-2"><span className="font-bold text-cyan-400">Quantum Insight</span><button onClick={() => setIsOpen(false)} className="text-gray-500 hover:text-white">&times;</button></div>{isPending ? <div className="animate-pulse">Computing vectors...</div> : (data?.generateTextWithContext || "Analysis complete.")}</div>)}</div>);
+};
+const SystemAlertsWidget: FC = () => {
+    const { data } = useAlerts(); const alerts = data?.getSystemAlerts || []; if (alerts.length === 0) return null;
+    return (<div className="mb-6 space-y-2">{alerts.map(alert => (<div key={alert.id} className={`p-3 rounded-lg border flex items-start space-x-3 ${alert.severity === 'CRITICAL' ? 'bg-red-900/50 border-red-500/50 animate-pulse' : alert.severity === 'HIGH' ? 'bg-red-900/20 border-red-500/50' : 'bg-blue-900/20 border-blue-500/50'}`}><div className={`mt-1 w-2 h-2 rounded-full ${alert.severity === 'HIGH' || alert.severity === 'CRITICAL' ? 'bg-red-500' : 'bg-blue-500'}`}></div><div><div className="text-sm font-bold text-white">{alert.severity} PRIORITY ALERT</div><div className="text-xs text-gray-300">{alert.message}</div></div></div>))}</div>);
+};
+const AINexusView: FC = () => {
+    const [systemInstruction, setSystemInstruction] = useState('You are a helpful AI assistant.');
+    const [temperature, setTemperature] = useState(0.5);
+    const [thinkingBudget, setThinkingBudget] = useState(1); // 1 for enabled, 0 for disabled
+    const [prompt, setPrompt] = useState('');
+    const [response, setResponse] = useState('');
+    const [isStreaming, setIsStreaming] = useState(false);
+
+    const { mutate, isPending } = useAdvancedAIGeneration();
+
+    const handleGenerate = (stream = false) => {
+        const config: AdvancedAIConfig = {
+            systemInstruction,
+            temperature,
+            thinkingBudget,
+        };
+        mutate({ prompt, config }, {
+            onSuccess: (data) => {
+                const fullResponse = data.advancedAIGeneration.response;
+                if (stream) {
+                    setIsStreaming(true);
+                    setResponse('');
+                    const chunks = fullResponse.split(/(\s+)/);
+                    let currentResponse = '';
+                    let delay = 0;
+                    chunks.forEach((chunk) => {
+                        delay += Math.random() * 50 + 20;
+                        setTimeout(() => {
+                            setResponse(prev => prev + chunk);
+                        }, delay);
+                    });
+                    setTimeout(() => setIsStreaming(false), delay + 100);
+                } else {
+                    setResponse(fullResponse);
+                }
+            }
+        });
+    };
+    
+    const handleImageQuery = () => {
+        const config: AdvancedAIConfig = {
+            multimodalUri: '/path/to/organ.png',
+        };
+        mutate({ prompt: 'Tell me about this instrument', config }, {
+            onSuccess: (data) => {
+                setResponse(data.advancedAIGeneration.response);
+            }
+        });
+    };
+
+    return (
+        <div className="space-y-6">
+            <Card title="Gemini Core Interaction Matrix">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div className="space-y-4 p-4 bg-gray-900 rounded-lg border border-gray-800">
+                        <h3 className="text-lg font-bold text-cyan-400">Configuration</h3>
+                        <div>
+                            <label className="text-sm text-gray-400">System Instruction</label>
+                            <textarea value={systemInstruction} onChange={e => setSystemInstruction(e.target.value)} className="w-full h-20 bg-gray-800 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-cyan-500" />
+                        </div>
+                        <div>
+                            <label className="text-sm text-gray-400">Temperature: {temperature.toFixed(1)}</label>
+                            <input type="range" min="0" max="1" step="0.1" value={temperature} onChange={e => setTemperature(Number(e.target.value))} className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-cyan-500" />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <label className="text-sm text-gray-400">Enable Thinking (2.5 Pro Feature)</label>
+                            <label className="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" checked={thinkingBudget === 1} onChange={e => setThinkingBudget(e.target.checked ? 1 : 0)} className="sr-only peer" />
+                                <div className="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-600"></div>
+                            </label>
+                        </div>
+                        <div>
+                            <h4 className="text-sm text-gray-400 mb-2">Multimodal Input</h4>
+                            <button onClick={handleImageQuery} disabled={isPending || isStreaming} className="w-full text-sm px-4 py-2 bg-indigo-600/50 text-indigo-200 rounded hover:bg-indigo-600/80 disabled:opacity-50">Analyze Mock Image</button>
+                        </div>
+                    </div>
+                    <div className="space-y-4 p-4 bg-gray-900 rounded-lg border border-gray-800">
+                        <h3 className="text-lg font-bold text-cyan-400">Interaction</h3>
+                        <textarea value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Enter your prompt here..." className="w-full h-32 bg-gray-800 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-cyan-500" />
+                        <div className="flex space-x-2">
+                            <button onClick={() => handleGenerate(false)} disabled={isPending || isStreaming || !prompt} className="flex-1 py-2 bg-cyan-600 text-white rounded text-sm hover:bg-cyan-500 disabled:opacity-50">Generate Response</button>
+                            <button onClick={() => handleGenerate(true)} disabled={isPending || isStreaming || !prompt} className="flex-1 py-2 bg-green-600 text-white rounded text-sm hover:bg-green-500 disabled:opacity-50">Stream Response</button>
+                        </div>
+                        <div className="mt-4 p-4 h-48 bg-black rounded-lg overflow-y-auto custom-scrollbar border border-gray-700">
+                            <p className="text-gray-300 text-sm whitespace-pre-wrap">
+                                {(isPending && !isStreaming) ? 'Generating...' : response || 'AI response will appear here.'}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </Card>
+        </div>
+    );
 };
 const FinancialDashboard: FC = () => {
     const { data } = useFinancials();
@@ -348,14 +487,10 @@ const GlobalChatOverlay: FC<{ context: string }> = ({ context }) => {
     const handleSend = () => { if (!input.trim()) return; const msg = input; setMessages(prev => [...prev, { sender: 'user', text: msg }]); setInput(''); mutate({ message: msg, context }, { onSuccess: (data) => setMessages(prev => [...prev, { sender: 'ai', text: data.generateAIChatResponse }]) }); };
     return (<div className={`fixed bottom-0 right-0 z-50 transition-all duration-300 ${isOpen ? 'w-96 h-[600px]' : 'w-12 h-12'} bg-gray-900 border-t border-l border-gray-700 shadow-2xl rounded-tl-xl overflow-hidden`}>{!isOpen && (<button onClick={() => setIsOpen(true)} className="w-full h-full flex items-center justify-center bg-cyan-600 hover:bg-cyan-500 text-white"><svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg></button>)}{isOpen && (<div className="flex flex-col h-full"><div className="p-3 bg-gray-800 flex justify-between items-center border-b border-gray-700"><div className="flex items-center space-x-2"><div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div><span className="font-bold text-white text-sm">AI Assistant</span></div><button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-white">&times;</button></div><div className="flex-grow overflow-y-auto p-4 space-y-3 bg-black/20 custom-scrollbar">{messages.length === 0 && <div className="text-center text-gray-500 text-xs mt-10">System Online. Awaiting input.</div>}{messages.map((m, i) => (<div key={i} className={`flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}><div className={`max-w-[85%] p-2 rounded-lg text-sm ${m.sender === 'user' ? 'bg-cyan-700 text-white' : 'bg-gray-800 text-gray-300'}`}>{m.text}</div></div>))}{isPending && <div className="text-xs text-gray-500 animate-pulse">Computing...</div>}</div><div className="p-3 bg-gray-800 border-t border-gray-700"><div className="flex space-x-2"><input className="flex-grow bg-gray-900 border border-gray-600 rounded px-3 py-1 text-sm text-white focus:outline-none focus:border-cyan-500" placeholder="Command the system..." value={input} onChange={e => setInput(e.target.value)} onKeyPress={e => e.key === 'Enter' && handleSend()} /><button onClick={handleSend} className="px-3 py-1 bg-cyan-600 text-white rounded text-sm hover:bg-cyan-500">Send</button></div></div></div>)}</div>);
 };
-const SystemAlertsWidget: FC = () => {
-    const { data } = useAlerts(); const alerts = data?.getSystemAlerts || []; if (alerts.length === 0) return null;
-    return (<div className="mb-6 space-y-2">{alerts.map(alert => (<div key={alert.id} className={`p-3 rounded-lg border flex items-start space-x-3 ${alert.severity === 'CRITICAL' ? 'bg-red-900/50 border-red-500/50 animate-pulse' : alert.severity === 'HIGH' ? 'bg-red-900/20 border-red-500/50' : 'bg-blue-900/20 border-blue-500/50'}`}><div className={`mt-1 w-2 h-2 rounded-full ${alert.severity === 'HIGH' || alert.severity === 'CRITICAL' ? 'bg-red-500' : 'bg-blue-500'}`}></div><div><div className="text-sm font-bold text-white">{alert.severity} PRIORITY ALERT</div><div className="text-xs text-gray-300">{alert.message}</div></div></div>))}</div>);
-};
 
 // --- MAIN VIEW CONTROLLER ---
 
-type ModuleID = 'DASHBOARD' | 'STRATEGY' | 'FINANCE' | 'MARKET' | 'TEAM' | 'LEGAL' | 'HFT_ALGO' | 'QUANTUM' | 'SUPPLY_CHAIN' | 'NEURAL_NET' | 'SETTINGS';
+type ModuleID = 'DASHBOARD' | 'STRATEGY' | 'FINANCE' | 'MARKET' | 'TEAM' | 'LEGAL' | 'HFT_ALGO' | 'QUANTUM' | 'SUPPLY_CHAIN' | 'NEURAL_NET' | 'AI_NEXUS' | 'SETTINGS';
 
 const QuantumWeaverContent: FC = () => {
     const userId = "user_001";
@@ -378,6 +513,7 @@ const QuantumWeaverContent: FC = () => {
             case 'QUANTUM': return <QuantumComputeManager />;
             case 'SUPPLY_CHAIN': return <GlobalSupplyChainView />;
             case 'NEURAL_NET': return <NeuralNetOps />;
+            case 'AI_NEXUS': return <AINexusView />;
             case 'SETTINGS': return <SettingsView />;
             case 'STRATEGY': return (<div className="space-y-6">{!activeWorkflowId ? (<Card title="Initialize Strategic Core"><textarea value={planInput} onChange={(e) => setPlanInput(e.target.value)} placeholder="Input strategic parameters for analysis..." className="w-full h-32 bg-gray-800 border border-gray-600 rounded-lg p-3 text-white mb-4 focus:ring-2 focus:ring-cyan-500 outline-none" /><button onClick={() => startAnalysis({ plan: planInput, userId })} disabled={isStarting || !planInput.trim()} className="w-full py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg font-bold transition-colors disabled:opacity-50">{isStarting ? 'Processing...' : 'Execute Analysis Protocol'}</button></Card>) : (<>{workflowData?.status === 'PENDING' && <div className="text-center p-10 text-cyan-400 animate-pulse">Quantum Analysis in Progress...</div>}{workflowData?.result && (<div className="grid grid-cols-1 lg:grid-cols-2 gap-6"><Card title="Strategic Output"><p className="text-gray-300 mb-4">{workflowData.result.feedback}</p><div className="grid grid-cols-3 gap-2 mb-4"><div className="bg-gray-800 p-2 rounded text-center"><div className="text-xs text-gray-400">Viability</div><div className="text-xl font-bold text-green-400">{workflowData.result.metrics?.viability.toFixed(0)}%</div></div><div className="bg-gray-800 p-2 rounded text-center"><div className="text-xs text-gray-400">Market Fit</div><div className="text-xl font-bold text-indigo-400">{workflowData.result.metrics?.marketFit.toFixed(0)}%</div></div><div className="bg-gray-800 p-2 rounded text-center"><div className="text-xs text-gray-400">Risk</div><div className="text-xl font-bold text-red-400">{workflowData.result.metrics?.risk.toFixed(0)}%</div></div></div><button onClick={() => setSelectedWorkflowId(null)} className="text-xs text-cyan-400 hover:underline">New Analysis</button></Card><Card title="Growth Projection"><div className="h-48"><ResponsiveContainer width="100%" height="100%"><LineChart data={workflowData.result.growthProjections}><CartesianGrid strokeDasharray="3 3" stroke="#374151" /><XAxis dataKey="month" hide /><YAxis hide /><Tooltip contentStyle={{ backgroundColor: '#111827' }} /><Line type="monotone" dataKey="revenue" stroke="#10b981" strokeWidth={2} dot={false} /></LineChart></ResponsiveContainer></div></Card></div>)}</>)}</div>);
             case 'DASHBOARD': default: return (<div className="space-y-6"><SystemAlertsWidget /><div className="grid grid-cols-1 md:grid-cols-3 gap-6"><Card title="Financial Health" className="cursor-pointer hover:border-cyan-500 transition-colors" onClick={() => setActiveModule('FINANCE')}><div className="text-3xl font-bold text-green-400">94/100</div><div className="text-sm text-gray-400 mt-2">Runway Optimized</div></Card><Card title="Market Position" className="cursor-pointer hover:border-cyan-500 transition-colors" onClick={() => setActiveModule('MARKET')}><div className="text-3xl font-bold text-indigo-400">Leader</div><div className="text-sm text-gray-400 mt-2">Top 5% in Sector</div></Card><Card title="Operational Efficiency" className="cursor-pointer hover:border-cyan-500 transition-colors" onClick={() => setActiveModule('TEAM')}><div className="text-3xl font-bold text-cyan-400">98.2%</div><div className="text-sm text-gray-400 mt-2">AI Automation Active</div></Card></div><div className="grid grid-cols-1 lg:grid-cols-2 gap-6"><FinancialDashboard /><MarketIntelligence /></div></div>);
@@ -387,6 +523,7 @@ const QuantumWeaverContent: FC = () => {
     const sidebarNav = [
         { id: 'DASHBOARD', label: 'Command Center', icon: 'M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z' },
         { id: 'STRATEGY', label: 'Quantum Strategy', icon: 'M13 10V3L4 14h7v7l9-11h-7z' },
+        { id: 'AI_NEXUS', label: 'AI Nexus', icon: 'M12 2a10 10 0 00-3.536 19.19l-1.414 1.414-1.414-1.414A10 10 0 1012 2zm0 2a8 8 0 110 16 8 8 0 010-16zM12 8a4 4 0 100 8 4 4 0 000-8z' },
         { id: 'FINANCE', label: 'Treasury & Finance', icon: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
         { id: 'MARKET', label: 'Market Intelligence', icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' },
         { id: 'TEAM', label: 'Talent & HR', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z' },
