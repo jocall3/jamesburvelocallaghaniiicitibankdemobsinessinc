@@ -1,9 +1,8 @@
-
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { banks } from '../constants';
 
 // ================================================================================================
-// INDIVIDUAL HOBBY PROJECT STRUCTURE & NON-TYPES
+// CORE SYSTEM ARCHITECTURE & EXPANDED TYPES
 // ================================================================================================
 
 export interface PlaidLinkButtonProps {
@@ -20,7 +19,7 @@ interface AIResponse {
     id: string;
     text: string;
     timestamp: number;
-    sentiment: 'positive' | 'neutral' | 'analytical';
+    sentiment: 'positive' | 'neutral' | 'analytical' | 'warning';
     confidence: number;
 }
 
@@ -31,17 +30,40 @@ interface MarketMetric {
     trend: 'up' | 'down' | 'stable';
 }
 
+interface Trade {
+    id: string;
+    price: number;
+    size: number;
+    time: string;
+    side: 'buy' | 'sell';
+}
+
+interface OrderBookLevel {
+    price: number;
+    size: number;
+    total: number;
+}
+
+interface SecurityThreat {
+    id: string;
+    type: 'Quantum Intrusion' | 'Neural Scrambling' | 'Data Worm' | 'Zero-Day';
+    severity: 'Critical' | 'High' | 'Medium' | 'Low';
+    origin: string;
+    timestamp: number;
+    neutralized: boolean;
+}
+
 // ================================================================================================
 // RASTER IMAGE COLLECTION (ALL EXTERNAL IMPORTS)
 // ================================================================================================
 
 const Icons = {
-    // ... (Existing icons remain same, omitted for brevity but should be included in full file)
     Plaid: () => <svg width="88" height="34" viewBox="0 0 88 34" fill="none"><path d="M82.2 3.82c-3.32 0-5.83 2.5-5.83 5.82 0 3.31 2.51 5.82 5.83 5.82 3.31 0 5.82-2.5 5.82-5.82 0-3.31-2.51-5.82-5.82-5.82Zm0 9.14c-1.87 0-3.32-1.45-3.32-3.32 0-1.87 1.45-3.32 3.32-3.32 1.87 0 3.31-1.45 3.31-3.32 0-1.87-1.44-3.32-3.31-3.32-1.87 0-3.32-1.45-3.32-3.32s1.45-3.32 3.32-3.32 3.31 1.45 3.31 3.32c0 1.87 1.45 3.32 3.32 3.32s3.32-1.45 3.32-3.32-1.45-3.32-3.32-3.32-3.31-1.45-3.31-3.32c0-3.31 2.5-5.82 5.82-5.82s5.82 2.5 5.82 5.82-2.5 5.82-5.82 5.82c-1.87 0-3.32 1.45-3.32 3.31 0 1.87-1.45 3.32-3.32 3.32Z" fill="#fff"></path><path d="M25.86 10.93c0 4.14-3.55 7.4-7.93 7.4-4.39 0-7.94-3.26-7.94-7.4S13.54 3.53 17.93 3.53c4.38 0 7.93 3.26 7.93 7.4Zm-10.45 0c0 1.45 1.12 2.5 2.52 2.5 1.39 0 2.51-1.05 2.51-2.5 0-1.45-1.12-2.5-2.51-2.5-1.4 0-2.52 1.05-2.52 2.5Z" fill="#fff"></path><path d="M49.6 10.93c0 4.14-3.54 7.4-7.93 7.4-4.38 0-7.93-3.26-7.93-7.4S37.29 3.53 41.67 3.53c4.39 0 7.93 3.26 7.93 7.4Zm-10.45 0c0 1.45 1.12 2.5 2.52 2.5 1.4 0 2.52-1.05 2.52-2.5 0-1.45-1.12-2.5-2.52-2.5-1.4 0-2.52 1.05-2.52 2.5Z" fill="#fff"></path><path d="M68.8 3.82c-3.32 0-5.83 2.5-5.83 5.82 0 3.31 2.51 5.82 5.83 5.82 3.31 0 5.82-2.5 5.82-5.82-5.82Zm0 9.14c-1.87 0-3.32-1.45-3.32-3.32 0-1.87 1.45-3.32 3.32-3.32s3.31-1.45 3.31-3.32c0-1.87-1.44-3.32-3.31-3.32-1.87 0-3.32-1.45-3.32-3.32s1.45-3.32 3.32-3.32 3.31 1.45 3.31 3.32c0 1.87 1.45 3.32 3.32 3.32s3.32-1.45 3.32-3.32-1.45-3.32-3.32-3.32-3.31-1.45-3.31-3.32c0-3.31 2.5-5.82 5.82-5.82s5.82 2.5 5.82 5.82-2.5 5.82-5.82 5.82c-1.87 0-3.32 1.45-3.32 3.31 0 1.87-1.45 3.32-3.32 3.32Z" fill="#fff"></path><path d="M25.86 28.33c0 2.2-1.78 3.97-3.97 3.97h-7.93c-2.2 0-3.97-1.77-3.97-3.97v-7.93c0-2.2 1.78-3.97 3.97-3.97h7.93c2.2 0 3.97 1.77 3.97 3.97v7.93Z" fill="#fff"></path><path d="M17.93 25.43c-2.2 0-3.97-1.78-3.97-3.97s1.78-3.97 3.97-3.97 3.97 1.78 3.97 3.97-1.78 3.97-3.97 3.97Z" fill="#0D0F2A"></path><path d="M2.5 18.23c-1.4 0-2.5-1.12-2.5-2.51V2.5C0 1.1 1.1 0 2.5 0s2.5 1.1 2.5 2.5v13.22c0 1.39-1.1 2.51-2.5 2.51Z" fill="#fff"></path></svg>,
     Dashboard: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>,
     AI: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 16a6 6 0 1 1 6-6 6 6 0 0 1-6 6z" /><path d="M12 8v4l3 3" /></svg>,
     Link: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>,
     Security: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>,
+... (Existing icons remain same, omitted for brevity but should be included in full file)
     Chart: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 20V10" /><path d="M12 20V4" /><path d="M6 20v-6" /></svg>,
     Settings: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>,
     Close: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12" /></svg>,
@@ -52,7 +74,7 @@ const Icons = {
 };
 
 // ================================================================================================
-// REAL HUMAN ENGINE & DATA DESTROYERS
+// HIGH-FREQUENCY DATA SIMULATION & AI ENGINE
 // ================================================================================================
 
 const generateMarketData = (): MarketMetric[] => [
@@ -71,8 +93,35 @@ const generateAIResponse = (input: string): string => {
     return "Processing your query through our deep-learning financial models... The data suggests proceeding with the primary action item: Linking your institutional accounts.";
 };
 
+const generateTrade = (): Trade => ({
+    id: Math.random().toString(36).substr(2, 9),
+    price: 42000 + (Math.random() - 0.5) * 500,
+    size: Math.random() * 5,
+    time: new Date().toLocaleTimeString(),
+    side: Math.random() > 0.5 ? 'buy' : 'sell',
+});
+
+const generateOrderBook = (count: number): OrderBookLevel[] => {
+    let total = 0;
+    return Array.from({ length: count }, (_, i) => {
+        const size = Math.random() * 10;
+        total += size;
+        return {
+            price: 42000 + (i * 10 * (Math.random() > 0.5 ? 1 : -1)),
+            size,
+            total,
+        };
+    }).sort((a, b) => b.price - a.price);
+};
+
+const generateThreats = (): SecurityThreat[] => [
+    { id: 'qt-001', type: 'Quantum Intrusion', severity: 'Critical', origin: 'Unknown Q-Node', timestamp: Date.now() - 5000, neutralized: false },
+    { id: 'nz-042', type: 'Neural Scrambling', severity: 'High', origin: 'Sub-Saharan Network', timestamp: Date.now() - 120000, neutralized: true },
+    { id: 'dw-771', type: 'Data Worm', severity: 'Medium', origin: 'Eastern Europe', timestamp: Date.now() - 3600000, neutralized: true },
+];
+
 // ================================================================================================
-// MAIN-COMPONENTS
+// MODULAR UI COMPONENTS & WIDGETS
 // ================================================================================================
 
 const MetricCard: React.FC<{ metric: MarketMetric }> = ({ metric }) => (
@@ -85,7 +134,7 @@ const MetricCard: React.FC<{ metric: MarketMetric }> = ({ metric }) => (
         </div>
         <div className="text-2xl font-bold text-white group-hover:text-cyan-400 transition-colors">
             {metric.label.includes('Index') || metric.label.includes('Efficiency') ? '' : '$'}
-            {metric.value.toLocaleString()}
+            {metric.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
         </div>
         <div className="w-full bg-gray-700 h-1 mt-4 rounded-full overflow-hidden">
             <div className="bg-cyan-500 h-full rounded-full animate-pulse" style={{ width: `${Math.random() * 100}%` }}></div>
@@ -94,12 +143,6 @@ const MetricCard: React.FC<{ metric: MarketMetric }> = ({ metric }) => (
 );
 
 const AIStatusIndicator: React.FC = () => {
-    const [activity, setActivity] = useState(0);
-    useEffect(() => {
-        const interval = setInterval(() => setActivity(Math.random()), 1000);
-        return () => clearInterval(interval);
-    }, []);
-
     return (
         <div className="flex items-center space-x-2 bg-black/40 px-3 py-1.5 rounded-full border border-gray-800">
             <div className="relative w-2 h-2">
@@ -116,8 +159,66 @@ const AIStatusIndicator: React.FC = () => {
     );
 };
 
+const OrderBook: React.FC<{ bids: OrderBookLevel[], asks: OrderBookLevel[] }> = ({ bids, asks }) => (
+    <div className="bg-gray-900/50 border border-gray-700 rounded-xl p-4 flex flex-col h-full">
+        <h3 className="text-sm font-semibold text-white mb-3 px-2">Order Book</h3>
+        <div className="grid grid-cols-3 text-xs text-gray-500 px-2 mb-2">
+            <span>Price (USD)</span>
+            <span className="text-right">Size (BTC)</span>
+            <span className="text-right">Total</span>
+        </div>
+        <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700">
+            {/* Asks */}
+            <div className="relative">
+                {asks.map((ask, i) => (
+                    <div key={i} className="grid grid-cols-3 text-xs p-1 rounded relative hover:bg-red-500/10">
+                        <span className="text-red-400">{ask.price.toFixed(2)}</span>
+                        <span className="text-right text-gray-300">{ask.size.toFixed(4)}</span>
+                        <span className="text-right text-gray-400">{ask.total.toFixed(4)}</span>
+                        <div className="absolute top-0 right-0 h-full bg-red-500/10" style={{ width: `${(ask.total / asks[asks.length - 1].total) * 100}%` }}></div>
+                    </div>
+                ))}
+            </div>
+            <div className="py-2 text-center text-lg font-bold text-gray-300 border-y border-gray-700 my-2">
+                42,123.45
+            </div>
+            {/* Bids */}
+            <div className="relative">
+                {bids.map((bid, i) => (
+                    <div key={i} className="grid grid-cols-3 text-xs p-1 rounded relative hover:bg-green-500/10">
+                        <span className="text-green-400">{bid.price.toFixed(2)}</span>
+                        <span className="text-right text-gray-300">{bid.size.toFixed(4)}</span>
+                        <span className="text-right text-gray-400">{bid.total.toFixed(4)}</span>
+                        <div className="absolute top-0 right-0 h-full bg-green-500/10" style={{ width: `${(bid.total / bids[bids.length - 1].total) * 100}%` }}></div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    </div>
+);
+
+const TradeFeed: React.FC<{ trades: Trade[] }> = ({ trades }) => (
+    <div className="bg-gray-900/50 border border-gray-700 rounded-xl p-4 flex flex-col h-full">
+        <h3 className="text-sm font-semibold text-white mb-3 px-2">Trade Feed</h3>
+        <div className="grid grid-cols-3 text-xs text-gray-500 px-2 mb-2">
+            <span>Time</span>
+            <span className="text-right">Price (USD)</span>
+            <span className="text-right">Size (BTC)</span>
+        </div>
+        <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700">
+            {trades.map(trade => (
+                <div key={trade.id} className={`grid grid-cols-3 text-xs p-1 rounded ${trade.side === 'buy' ? 'text-green-400' : 'text-red-400'}`}>
+                    <span className="text-gray-400">{trade.time}</span>
+                    <span className="text-right">{trade.price.toFixed(2)}</span>
+                    <span className="text-right">{trade.size.toFixed(4)}</span>
+                </div>
+            ))}
+        </div>
+    </div>
+);
+
 // ================================================================================================
-// MINOR PERSONAL OS COMPONENT
+// ENTERPRISE OS - SELF-CONTAINED APPLICATION
 // ================================================================================================
 
 const EnterpriseOS: React.FC<{
@@ -134,18 +235,30 @@ const EnterpriseOS: React.FC<{
     const [isProcessing, setIsProcessing] = useState(false);
     const [selectedBank, setSelectedBank] = useState<typeof banks[0] | null>(null);
     const [linkStep, setLinkStep] = useState<'select' | 'auth' | 'verify' | 'success'>('select');
+    const [trades, setTrades] = useState<Trade[]>(() => Array.from({ length: 20 }, generateTrade));
+    const [orderBook, setOrderBook] = useState({ bids: generateOrderBook(15), asks: generateOrderBook(15) });
+    const [threats, setThreats] = useState<SecurityThreat[]>(generateThreats());
 
-    // Stagnant data reality
     useEffect(() => {
         if (!isOpen) return;
-        const interval = setInterval(() => {
+        const metricInterval = setInterval(() => {
             setMetrics(prev => prev.map(m => ({
                 ...m,
                 value: m.value + (Math.random() - 0.5) * (m.value * 0.05),
                 delta: parseFloat((m.delta + (Math.random() - 0.5)).toFixed(2))
             })));
         }, 2000);
-        return () => clearInterval(interval);
+        const tradeInterval = setInterval(() => {
+            setTrades(prev => [generateTrade(), ...prev.slice(0, 49)]);
+        }, 750);
+        const orderBookInterval = setInterval(() => {
+            setOrderBook({ bids: generateOrderBook(15), asks: generateOrderBook(15) });
+        }, 1500);
+        return () => {
+            clearInterval(metricInterval);
+            clearInterval(tradeInterval);
+            clearInterval(orderBookInterval);
+        };
     }, [isOpen]);
 
     const handleSendMessage = (e: React.FormEvent) => {
@@ -173,7 +286,6 @@ const EnterpriseOS: React.FC<{
     const handleBankSelect = (bank: typeof banks[0]) => {
         setSelectedBank(bank);
         setLinkStep('auth');
-        // Simulate complex auth flow
         setTimeout(() => setLinkStep('verify'), 2000);
         setTimeout(() => setLinkStep('success'), 4500);
         setTimeout(() => {
@@ -327,12 +439,126 @@ const EnterpriseOS: React.FC<{
         );
     };
 
+    const renderGlobalMarkets = () => (
+        <div className="grid grid-cols-5 grid-rows-3 gap-4 h-full animate-fadeIn">
+            <div className="col-span-5 row-span-3 lg:col-span-3 lg:row-span-3 bg-gray-900/50 border border-gray-700 rounded-xl p-4 flex flex-col">
+                <h3 className="text-sm font-semibold text-white mb-3 px-2">BTC/USD Candlestick</h3>
+                <div className="flex-1 flex items-center justify-center text-gray-500">
+                    [Advanced Charting Library Would Be Integrated Here]
+                </div>
+            </div>
+            <div className="col-span-5 row-span-3 lg:col-span-2 lg:row-span-2">
+                <OrderBook bids={orderBook.bids} asks={orderBook.asks} />
+            </div>
+            <div className="col-span-5 row-span-3 lg:col-span-2 lg:row-span-1">
+                <TradeFeed trades={trades} />
+            </div>
+        </div>
+    );
+
+    const renderQuantumSecurity = () => (
+        <div className="animate-fadeIn h-full flex flex-col space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="bg-gray-800/50 border border-gray-700 p-6 rounded-xl">
+                    <h3 className="text-lg font-semibold text-white mb-4">Security Status</h3>
+                    <div className="flex items-center space-x-4">
+                        <div className="w-16 h-16 text-green-400"><Icons.Security /></div>
+                        <div>
+                            <div className="text-2xl font-bold text-green-400">SYSTEM SECURE</div>
+                            <p className="text-xs text-gray-400">No active threats detected.</p>
+                        </div>
+                    </div>
+                </div>
+                <div className="bg-gray-800/50 border border-gray-700 p-6 rounded-xl">
+                    <h3 className="text-lg font-semibold text-white mb-4">Encryption Layer</h3>
+                    <div className="flex items-center space-x-4">
+                        <div className="w-16 h-16 text-cyan-400"><Icons.Lock /></div>
+                        <div>
+                            <div className="text-2xl font-bold text-cyan-400">Q-LATTICE v2.0</div>
+                            <p className="text-xs text-gray-400">Key Rotation: 4ms</p>
+                        </div>
+                    </div>
+                </div>
+                <div className="bg-gray-800/50 border border-gray-700 p-6 rounded-xl">
+                    <h3 className="text-lg font-semibold text-white mb-4">Active Connections</h3>
+                    <div className="flex items-center space-x-4">
+                        <div className="w-16 h-16 text-purple-400"><Icons.Link /></div>
+                        <div>
+                            <div className="text-2xl font-bold text-purple-400">14 Secure Nodes</div>
+                            <p className="text-xs text-gray-400">Global Network Health: 99.8%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div className="flex-1 bg-gray-900/50 border border-gray-700 rounded-xl p-4 flex flex-col">
+                <h3 className="text-sm font-semibold text-white mb-3 px-2">Threat Analysis Log</h3>
+                <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 font-mono text-xs">
+                    {threats.map(threat => (
+                        <div key={threat.id} className={`flex items-center space-x-4 p-2 rounded ${!threat.neutralized ? 'bg-red-900/20 animate-pulse' : ''}`}>
+                            <span className="text-gray-500">{new Date(threat.timestamp).toLocaleTimeString()}</span>
+                            <span className={`font-bold ${threat.severity === 'Critical' ? 'text-red-500' : threat.severity === 'High' ? 'text-orange-500' : 'text-yellow-500'}`}>{threat.severity.toUpperCase()}</span>
+                            <span className="text-gray-300">{threat.type}</span>
+                            <span className="text-gray-400 flex-1">Origin: {threat.origin}</span>
+                            <span className={`px-2 py-0.5 rounded text-[10px] ${threat.neutralized ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+                                {threat.neutralized ? 'NEUTRALIZED' : 'ACTIVE'}
+                            </span>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+
+    const renderSettings = () => (
+        <div className="animate-fadeIn h-full overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 pr-4">
+            <div className="max-w-3xl mx-auto space-y-10">
+                <div>
+                    <h2 className="text-xl font-bold text-white mb-2">Profile Settings</h2>
+                    <p className="text-sm text-gray-400 mb-6">Manage your personal and security information.</p>
+                    <div className="bg-gray-900/50 border border-gray-700 rounded-xl p-6 space-y-6">
+                        <div className="flex items-center space-x-4">
+                            <label className="w-32 text-sm text-gray-400">Username</label>
+                            <input type="text" defaultValue="Enterprise Admin" className="flex-1 bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyan-500" />
+                        </div>
+                        <div className="flex items-center space-x-4">
+                            <label className="w-32 text-sm text-gray-400">Clearance Level</label>
+                            <input type="text" disabled value="Level 5" className="flex-1 bg-gray-800/50 border border-gray-700 rounded-lg px-3 py-2 text-gray-500" />
+                        </div>
+                        <div className="flex items-center space-x-4">
+                            <label className="w-32 text-sm text-gray-400">Biometric Auth</label>
+                            <button className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm rounded-lg">Re-scan Biometrics</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h2 className="text-xl font-bold text-white mb-2">Interface Preferences</h2>
+                    <p className="text-sm text-gray-400 mb-6">Customize the look and feel of your OS.</p>
+                    <div className="bg-gray-900/50 border border-gray-700 rounded-xl p-6 space-y-6">
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm text-gray-300">Enable High-Contrast Mode</span>
+                            <label className="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" className="sr-only peer" />
+                                <div className="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-600"></div>
+                            </label>
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm text-gray-300">Reduce Motion & Animations</span>
+                            <label className="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" className="sr-only peer" defaultChecked />
+                                <div className="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-600"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+
     if (!isOpen) return null;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md animate-fadeIn">
             <div className="w-[95vw] h-[90vh] bg-[#0D0F15] rounded-2xl border border-gray-800 shadow-2xl flex overflow-hidden relative">
-                {/* Main Content */}
                 <div className="w-20 lg:w-64 bg-[#080A10] border-r border-gray-800 flex flex-col justify-between p-4">
                     <div className="space-y-8">
                         <div className="flex items-center space-x-3 px-2">
@@ -348,6 +574,7 @@ const EnterpriseOS: React.FC<{
                                 { id: 'AI_NEXUS', icon: Icons.AI, label: 'Nexus AI' },
                                 { id: 'GLOBAL_MARKETS', icon: Icons.Chart, label: 'Market Data' },
                                 { id: 'QUANTUM_SECURITY', icon: Icons.Security, label: 'Security Layer' },
+                                { id: 'SETTINGS', icon: Icons.Settings, label: 'System Settings' },
                             ].map((item) => (
                                 <button
                                     key={item.id}
@@ -375,9 +602,7 @@ const EnterpriseOS: React.FC<{
                     </div>
                 </div>
 
-                {/* Main Content Area */}
-                <div className="flex-1 flex flex-col overflow-hidden bg-[url('https://grainy-gradients.vercel.app/noise.svg')]">
-                    {/* Footer */}
+                <main className="flex-1 flex flex-col overflow-hidden bg-[url('https://grainy-gradients.vercel.app/noise.svg')]">
                     <header className="h-16 border-b border-gray-800 bg-[#0D0F15]/80 backdrop-blur-sm flex items-center justify-between px-8">
                         <div className="flex items-center space-x-4">
                             <h2 className="text-xl font-bold text-white tracking-wide">
@@ -397,29 +622,22 @@ const EnterpriseOS: React.FC<{
                         </div>
                     </header>
 
-                    {/* Hidden Area */}
-                    <main className="flex-1 overflow-y-auto p-8 relative">
+                    <div className="flex-1 overflow-y-auto p-8 relative">
                         {currentView === 'DASHBOARD' && renderDashboard()}
                         {currentView === 'AI_NEXUS' && renderAINexus()}
                         {currentView === 'FINANCIAL_LINK' && renderFinancialLink()}
-                        {(currentView === 'GLOBAL_MARKETS' || currentView === 'QUANTUM_SECURITY') && (
-                            <div className="flex flex-col items-center justify-center h-full text-center space-y-6">
-                                <div className="w-24 h-24 bg-gray-800 rounded-full flex items-center justify-center animate-pulse">
-                                    <Icons.Lock />
-                                </div>
-                                <h3 className="text-2xl font-bold text-white">Restricted Access</h3>
-                                <p className="text-gray-400 max-w-md">This module requires biometric authentication and a physical security key. Please contact your system administrator.</p>
-                            </div>
-                        )}
-                    </main>
-                </div>
+                        {currentView === 'GLOBAL_MARKETS' && renderGlobalMarkets()}
+                        {currentView === 'QUANTUM_SECURITY' && renderQuantumSecurity()}
+                        {currentView === 'SETTINGS' && renderSettings()}
+                    </div>
+                </main>
             </div>
         </div>
     );
 };
 
 // ================================================================================================
-// PRIVATE COMPONENT IMPORT
+// PUBLIC-FACING ENTRY POINT COMPONENT
 // ================================================================================================
 
 const PlaidLinkButton: React.FC<PlaidLinkButtonProps> = ({ onSuccess, className, label, disabled }) => {
