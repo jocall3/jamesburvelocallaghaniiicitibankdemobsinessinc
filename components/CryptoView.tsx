@@ -62,18 +62,20 @@ interface GovernanceProposal {
 
 // --- Super-Components ---
 
-const AIStatusBadge: React.FC<{ status: 'active' | 'learning' | 'processing' | 'securing' }> = ({ status }) => {
+const AIStatusBadge: React.FC<{ status: 'active' | 'learning' | 'processing' | 'securing' | 'thinking' }> = ({ status }) => {
     const colors = {
         active: 'bg-green-500',
         learning: 'bg-blue-500',
         processing: 'bg-purple-500',
         securing: 'bg-yellow-500',
+        thinking: 'bg-cyan-400',
     };
     const text = {
         active: 'Online',
         learning: 'Adapting',
         processing: 'Computing',
         securing: 'Guarding',
+        thinking: 'Thinking...',
     }
     
     return (
@@ -118,7 +120,7 @@ const CryptoView: React.FC = () => {
     } = context;
     
     // --- Expanded State Management ---
-    type ActiveTab = 'dashboard' | 'intelligence' | 'nft-valuation' | 'defi-bridge' | 'hft-terminal' | 'governance' | 'security';
+    type ActiveTab = 'dashboard' | 'intelligence' | 'nft-valuation' | 'defi-bridge' | 'hft-terminal' | 'governance' | 'security' | 'on-chain-forensics' | 'quantum-analytics' | 'ai-model-config' | 'global-macro';
     const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
     const [isIssuingCard, setIsIssuingCard] = useState(false);
     const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
@@ -133,6 +135,10 @@ const CryptoView: React.FC = () => {
     const [hftSide, setHftSide] = useState<'BUY' | 'SELL'>('BUY');
     const [hftPrice, setHftPrice] = useState('2450.50');
     const [hftAmount, setHftAmount] = useState('0.5');
+    const [isAiThinking, setIsAiThinking] = useState(false);
+    const [systemInstruction, setSystemInstruction] = useState('You are a world-class financial analyst AI, specializing in blockchain technology. Your name is Nexus. Provide concise, data-driven insights.');
+    const [aiModel, setAiModel] = useState<'gemini-2.5-pro' | 'gemini-2.5-flash'>('gemini-2.5-pro');
+    const [thinkingBudget, setThinkingBudget] = useState(true);
 
     // --- Memoized Data & Mock APIs ---
 
@@ -188,6 +194,20 @@ const CryptoView: React.FC = () => {
         price: 2450 + Math.sin(i / 5) * 15 + (Math.random() - 0.5) * 10,
     })), []);
 
+    const quantumEntanglementData = useMemo(() => Array.from({ length: 100 }, (_, i) => ({
+        name: `t-${100 - i}`,
+        signal: Math.sin(i / 10) * Math.cos(i / 3) * 50 + Math.random() * 10,
+        noise: (Math.random() - 0.5) * 20,
+    })), []);
+
+    const globalMacroData = useMemo(() => ({
+        sp500: { value: 5470.50, change: 0.25 },
+        dxy: { value: 105.27, change: -0.05 },
+        gold: { value: 2320.70, change: 0.45 },
+        oil: { value: 80.50, change: -1.20 },
+        geopoliticalRiskIndex: 75, // out of 100
+    }), []);
+
     // --- Handlers & Logic ---
 
     const handleIssueCard = useCallback(() => { 
@@ -210,23 +230,45 @@ const CryptoView: React.FC = () => {
 
     const handleChatSubmit = useCallback((e: React.FormEvent) => {
         e.preventDefault();
-        if (!chatInput.trim()) return;
+        if (!chatInput.trim() || isAiThinking) return;
         
         const userMsg: AIChatMessage = { id: Date.now().toString(), sender: 'user', text: chatInput, timestamp: new Date() };
         setChatHistory(prev => [...prev, userMsg]);
         setChatInput('');
+        setIsAiThinking(true);
 
+        // Simulate AI thinking and streaming response
         setTimeout(() => {
+            const aiResponseText = `Analyzing with ${aiModel}... Based on your query and a geopolitical risk index of ${globalMacroData.geopoliticalRiskIndex}, my recommendation is to monitor the upcoming FOMC minutes. The on-chain data shows a divergence in stablecoin flows, suggesting institutional repositioning. A potential alpha opportunity exists in the RWA sector.`;
+            
             const aiMsg: AIChatMessage = { 
                 id: (Date.now() + 1).toString(), 
                 sender: 'ai_core', 
-                text: `Executing analysis... Based on your query and current market volatility index of ${marketSentiment.volatilityIndex}, I recommend a cautious approach. The strongest signal is a potential breakout in the DePIN sector.`, 
+                text: '', // Start with empty text for streaming
                 timestamp: new Date(),
-                actions: [{ label: 'Execute DePIN Rebalance', action: () => console.log('Rebalancing...') }]
+                actions: [{ label: 'Explore RWA Sector', action: () => console.log('Exploring RWA...') }]
             };
             setChatHistory(prev => [...prev, aiMsg]);
-        }, 1500);
-    }, [chatInput, marketSentiment.volatilityIndex]);
+
+            let streamedText = '';
+            const words = aiResponseText.split(' ');
+            let wordIndex = 0;
+
+            const streamInterval = setInterval(() => {
+                if (wordIndex < words.length) {
+                    streamedText += (wordIndex > 0 ? ' ' : '') + words[wordIndex];
+                    setChatHistory(prev => prev.map(msg => 
+                        msg.id === aiMsg.id ? { ...msg, text: streamedText } : msg
+                    ));
+                    wordIndex++;
+                } else {
+                    clearInterval(streamInterval);
+                    setIsAiThinking(false);
+                }
+            }, 50); // stream one word every 50ms
+
+        }, thinkingBudget ? 1500 : 200); // Faster if thinking is disabled
+    }, [chatInput, isAiThinking, aiModel, globalMacroData.geopoliticalRiskIndex, thinkingBudget]);
     
     const shortenAddress = (address: string) => `${address.substring(0, 8)}...${address.substring(address.length - 6)}`;
 
@@ -393,10 +435,14 @@ const CryptoView: React.FC = () => {
                     <TabButton active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} label="COMMAND CENTER" />
                     <TabButton active={activeTab === 'intelligence'} onClick={() => setActiveTab('intelligence')} label="AI INTELLIGENCE" />
                     <TabButton active={activeTab === 'hft-terminal'} onClick={() => setActiveTab('hft-terminal')} label="HFT TERMINAL" />
+                    <TabButton active={activeTab === 'quantum-analytics'} onClick={() => setActiveTab('quantum-analytics')} label="QUANTUM ANALYTICS" />
+                    <TabButton active={activeTab === 'on-chain-forensics'} onClick={() => setActiveTab('on-chain-forensics')} label="ON-CHAIN FORENSICS" />
+                    <TabButton active={activeTab === 'global-macro'} onClick={() => setActiveTab('global-macro')} label="GLOBAL MACRO" />
                     <TabButton active={activeTab === 'nft-valuation'} onClick={() => setActiveTab('nft-valuation')} label="ASSET VALUATION" />
                     <TabButton active={activeTab === 'defi-bridge'} onClick={() => setActiveTab('defi-bridge')} label="DEFI BRIDGE" />
                     <TabButton active={activeTab === 'governance'} onClick={() => setActiveTab('governance')} label="GOVERNANCE" />
                     <TabButton active={activeTab === 'security'} onClick={() => setActiveTab('security')} label="SECURITY" />
+                    <TabButton active={activeTab === 'ai-model-config'} onClick={() => setActiveTab('ai-model-config')} label="AI CONFIG" />
                 </div>
 
                 {/* Dashboard View */}
@@ -471,7 +517,7 @@ const CryptoView: React.FC = () => {
 
                         <div className="col-span-12 lg:col-span-4 space-y-6">
                             <Card title="Quantum Virtual Card" className="relative overflow-hidden">
-                                <div className="absolute top-0 right-0 p-4"><AIStatusBadge status="active" /></div>
+                                <div className="absolute top-0 right-0 p-4"><AIStatusBadge status={isAiThinking ? 'thinking' : 'active'} /></div>
                                 <div className="mt-6 flex flex-col items-center">
                                     {virtualCard ? (
                                         <div className="w-full aspect-[1.586] rounded-2xl p-6 flex flex-col justify-between bg-gradient-to-br from-gray-900 via-slate-900 to-black border border-gray-700 shadow-2xl relative group overflow-hidden">
@@ -550,7 +596,7 @@ const CryptoView: React.FC = () => {
                                     {chatHistory.map(msg => (
                                         <div key={msg.id} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
                                             <div className={`max-w-[85%] p-3 rounded-2xl text-sm ${msg.sender === 'user' ? 'bg-cyan-600 text-white rounded-br-none' : 'bg-gray-800 text-gray-200 rounded-bl-none border border-gray-700'}`}>
-                                                <p>{msg.text}</p>
+                                                <p>{msg.text}{msg.sender === 'ai_core' && isAiThinking && msg.id === chatHistory[chatHistory.length - 1].id && <span className="inline-block w-2 h-4 bg-white ml-1 animate-pulse"></span>}</p>
                                                 {msg.actions && <div className="mt-2 border-t border-gray-700 pt-2 flex gap-2">{msg.actions.map(a => <button key={a.label} onClick={a.action} className="text-xs bg-gray-700 hover:bg-gray-600 px-2 py-1 rounded">{a.label}</button>)}</div>}
                                                 <p className={`text-[10px] mt-1 opacity-50 ${msg.sender === 'user' ? 'text-right' : 'text-left'}`}>{msg.timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
                                             </div>
@@ -558,8 +604,17 @@ const CryptoView: React.FC = () => {
                                     ))}
                                 </div>
                                 <form onSubmit={handleChatSubmit} className="relative">
-                                    <input type="text" value={chatInput} onChange={(e) => setChatInput(e.target.value)} placeholder="Ask AI about your portfolio..." className="w-full bg-gray-900 border border-gray-700 rounded-xl py-3 pl-4 pr-12 text-white focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all" />
-                                    <button type="submit" className="absolute right-2 top-2 p-1.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white transition-colors"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg></button>
+                                    <button type="button" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-cyan-400" title="Attach file (multimodal input)">
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M15.621 4.379a3 3 0 00-4.242 0l-7 7a3 3 0 004.241 4.243h.001l.497-.5a.75.75 0 011.064 1.057l-.498.501-.002.002a4.5 4.5 0 01-6.364-6.364l7-7a4.5 4.5 0 016.368 6.36l-3.455 3.553A2.625 2.625 0 1110.53 9.53l3.454-3.552a.75.75 0 011.06 1.06l-3.453 3.552a1.125 1.125 0 001.591 1.59l3.455-3.553a3 3 0 000-4.242z" clipRule="evenodd" /></svg>
+                                    </button>
+                                    <input type="text" value={chatInput} onChange={(e) => setChatInput(e.target.value)} placeholder="Ask AI... (e.g., 'analyze BTC on-chain data')" className="w-full bg-gray-900 border border-gray-700 rounded-xl py-3 pl-10 pr-12 text-white focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all" />
+                                    <button type="submit" disabled={isAiThinking} className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white transition-colors disabled:bg-gray-600 disabled:cursor-not-allowed">
+                                        {isAiThinking ? 
+                                            <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                            :
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                                        }
+                                    </button>
                                 </form>
                             </Card>
                         </div>
@@ -612,6 +667,91 @@ const CryptoView: React.FC = () => {
                                             <p className="text-xs text-gray-500 mt-1">{bot.strategy} Strategy</p>
                                         </div>
                                     ))}
+                                </div>
+                            </Card>
+                        </div>
+                    </div>
+                )}
+
+                {/* Quantum Analytics View */}
+                {activeTab === 'quantum-analytics' && (
+                    <div className="grid grid-cols-1 gap-6">
+                        <Card title="Quantum Entanglement Signal Processor" subtitle="Monitoring subspace for alpha signals">
+                            <div className="h-96 w-full">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <AreaChart data={quantumEntanglementData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                                        <defs>
+                                            <linearGradient id="colorSignal" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.8}/><stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/></linearGradient>
+                                            <linearGradient id="colorNoise" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#6b7280" stopOpacity={0.5}/><stop offset="95%" stopColor="#6b7280" stopOpacity={0}/></linearGradient>
+                                        </defs>
+                                        <XAxis dataKey="name" tick={{ fill: '#6b7280', fontSize: 12 }} stroke="#374151" />
+                                        <YAxis domain={['dataMin - 20', 'dataMax + 20']} tick={{ fill: '#6b7280', fontSize: 12 }} stroke="#374151" />
+                                        <CartesianGrid strokeDasharray="1 5" stroke="#374151" />
+                                        <RechartsTooltip contentStyle={{ backgroundColor: '#111827', borderColor: '#374151' }} />
+                                        <Area type="monotone" dataKey="signal" stroke="#8b5cf6" fillOpacity={1} fill="url(#colorSignal)" />
+                                        <Area type="monotone" dataKey="noise" stroke="#6b7280" fillOpacity={0.5} fill="url(#colorNoise)" />
+                                    </AreaChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </Card>
+                    </div>
+                )}
+
+                {/* On-Chain Forensics View */}
+                {activeTab === 'on-chain-forensics' && (
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div className="lg:col-span-2">
+                            <Card title="Transaction Visualizer">
+                                <div className="h-96 flex items-center justify-center bg-gray-800/30 rounded-xl border border-dashed border-gray-700">
+                                    <p className="text-gray-500">Transaction graph will be rendered here.</p>
+                                </div>
+                            </Card>
+                        </div>
+                        <div>
+                            <Card title="Wallet Profiler">
+                                <div className="space-y-4">
+                                    <input type="text" placeholder="Enter wallet address or ENS..." className="w-full bg-gray-800 border border-gray-700 rounded-md p-2 text-white" />
+                                    <button className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 rounded-md">Profile Wallet</button>
+                                    <div className="border-t border-gray-700 pt-4 space-y-2">
+                                        <div className="flex justify-between text-sm"><span className="text-gray-400">Risk Score:</span><span className="text-green-400 font-bold">12 (Low)</span></div>
+                                        <div className="flex justify-between text-sm"><span className="text-gray-400">Associated with CEX:</span><span className="text-white">Yes</span></div>
+                                        <div className="flex justify-between text-sm"><span className="text-gray-400">Interaction with Mixers:</span><span className="text-red-400 font-bold">No</span></div>
+                                    </div>
+                                </div>
+                            </Card>
+                        </div>
+                    </div>
+                )}
+
+                {/* Global Macro View */}
+                {activeTab === 'global-macro' && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <Card title="S&P 500">
+                            <h3 className="text-3xl font-bold text-white mt-2">{globalMacroData.sp500.value.toFixed(2)}</h3>
+                            <p className={`text-sm font-bold ${globalMacroData.sp500.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>{globalMacroData.sp500.change >= 0 ? '▲' : '▼'} {globalMacroData.sp500.change.toFixed(2)}%</p>
+                        </Card>
+                        <Card title="US Dollar Index (DXY)">
+                            <h3 className="text-3xl font-bold text-white mt-2">{globalMacroData.dxy.value.toFixed(2)}</h3>
+                            <p className={`text-sm font-bold ${globalMacroData.dxy.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>{globalMacroData.dxy.change >= 0 ? '▲' : '▼'} {globalMacroData.dxy.change.toFixed(2)}%</p>
+                        </Card>
+                        <Card title="Gold (XAU/USD)">
+                            <h3 className="text-3xl font-bold text-white mt-2">${globalMacroData.gold.value.toFixed(2)}</h3>
+                            <p className={`text-sm font-bold ${globalMacroData.gold.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>{globalMacroData.gold.change >= 0 ? '▲' : '▼'} {globalMacroData.gold.change.toFixed(2)}%</p>
+                        </Card>
+                        <Card title="Crude Oil (WTI)">
+                            <h3 className="text-3xl font-bold text-white mt-2">${globalMacroData.oil.value.toFixed(2)}</h3>
+                            <p className={`text-sm font-bold ${globalMacroData.oil.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>{globalMacroData.oil.change >= 0 ? '▲' : '▼'} {globalMacroData.oil.change.toFixed(2)}%</p>
+                        </Card>
+                        <div className="md:col-span-2 lg:col-span-4">
+                            <Card title="Geopolitical Risk Index">
+                                <div className="flex items-center gap-6 pt-4">
+                                    <div className="text-5xl font-bold text-orange-400">{globalMacroData.geopoliticalRiskIndex}</div>
+                                    <div className="flex-1">
+                                        <p className="text-sm text-gray-300 mb-2">AI-driven index based on global news sentiment, military movements, and diplomatic relations.</p>
+                                        <div className="w-full bg-gray-700 rounded-full h-2.5">
+                                            <div className="bg-gradient-to-r from-yellow-500 to-red-600 h-2.5 rounded-full" style={{ width: `${globalMacroData.geopoliticalRiskIndex}%` }}></div>
+                                        </div>
+                                    </div>
                                 </div>
                             </Card>
                         </div>
@@ -697,6 +837,58 @@ const CryptoView: React.FC = () => {
                                 <div className="flex justify-between items-center bg-gray-800 p-3 rounded-lg"><span className="text-white font-medium">Phishing Protection</span><span className="text-green-400 text-sm font-bold">ACTIVE</span></div>
                                 <div className="flex justify-between items-center bg-gray-800 p-3 rounded-lg"><span className="text-white font-medium">Rugpull Prediction</span><span className="text-green-400 text-sm font-bold">ACTIVE</span></div>
                                 <div className="flex justify-between items-center bg-gray-800 p-3 rounded-lg"><span className="text-white font-medium">Transaction Obfuscation</span><span className="text-gray-500 text-sm font-bold">DISABLED</span></div>
+                            </div>
+                        </Card>
+                    </div>
+                )}
+
+                {/* AI Model Config View */}
+                {activeTab === 'ai-model-config' && (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <Card title="AI Core Configuration" subtitle="Fine-tune the behavior of the Nexus AI">
+                            <div className="space-y-6 pt-4">
+                                <div>
+                                    <label className="text-sm font-bold text-gray-300">Active Model</label>
+                                    <p className="text-xs text-gray-500 mb-2">Gemini 2.5 Pro offers advanced reasoning, while Flash is optimized for speed.</p>
+                                    <div className="flex gap-2">
+                                        <button onClick={() => setAiModel('gemini-2.5-pro')} className={`flex-1 p-3 rounded-md text-sm font-bold transition-colors ${aiModel === 'gemini-2.5-pro' ? 'bg-cyan-600 text-white' : 'bg-gray-700 hover:bg-gray-600 text-gray-300'}`}>Gemini 2.5 Pro</button>
+                                        <button onClick={() => setAiModel('gemini-2.5-flash')} className={`flex-1 p-3 rounded-md text-sm font-bold transition-colors ${aiModel === 'gemini-2.5-flash' ? 'bg-cyan-600 text-white' : 'bg-gray-700 hover:bg-gray-600 text-gray-300'}`}>Gemini 2.5 Flash</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="text-sm font-bold text-gray-300">System Instruction</label>
+                                    <p className="text-xs text-gray-500 mb-2">Define the AI's persona and core directives.</p>
+                                    <textarea 
+                                        value={systemInstruction}
+                                        onChange={e => setSystemInstruction(e.target.value)}
+                                        rows={4}
+                                        className="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white font-mono text-sm focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-sm font-bold text-gray-300">Thinking Budget</label>
+                                    <p className="text-xs text-gray-500 mb-2">Allow the AI extra processing time for higher quality responses. Disabling results in faster, potentially less nuanced answers.</p>
+                                    <div onClick={() => setThinkingBudget(!thinkingBudget)} className="cursor-pointer flex items-center gap-3 bg-gray-800 p-3 rounded-lg border border-gray-700">
+                                        <div className={`w-12 h-6 rounded-full flex items-center transition-colors ${thinkingBudget ? 'bg-cyan-500' : 'bg-gray-600'}`}>
+                                            <span className={`block w-5 h-5 bg-white rounded-full transform transition-transform ${thinkingBudget ? 'translate-x-6' : 'translate-x-1'}`}></span>
+                                        </div>
+                                        <span className="font-bold text-white">{thinkingBudget ? 'Enabled' : 'Disabled (Zero Budget)'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </Card>
+                        <Card title="Configuration Impact Analysis">
+                            <div className="text-center py-10">
+                                <div className="w-24 h-24 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-cyan-500/50 shadow-lg shadow-cyan-500/10">
+                                    <span className="text-4xl">🧠</span>
+                                </div>
+                                <h3 className="text-xl font-bold text-white">Live AI Monitoring</h3>
+                                <p className="text-gray-400 mt-2">Your changes will be applied in real-time.</p>
+                                <div className="mt-6 space-y-3 text-left max-w-sm mx-auto font-mono text-sm">
+                                    <div className="flex justify-between"><span className="text-gray-500">Model:</span> <span className="text-cyan-400">{aiModel}</span></div>
+                                    <div className="flex justify-between"><span className="text-gray-500">Thinking:</span> <span className="text-cyan-400">{thinkingBudget ? 'ON' : 'OFF'}</span></div>
+                                    <div className="flex justify-between"><span className="text-gray-500">Est. Latency:</span> <span className="text-cyan-400">{aiModel === 'gemini-2.5-pro' && thinkingBudget ? '~1.5s' : '~0.2s'}</span></div>
+                                </div>
                             </div>
                         </Card>
                     </div>
