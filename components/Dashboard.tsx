@@ -551,7 +551,13 @@ const AIPredictiveBundle: React.FC = () => {
 
         try {
             const genAI = new GoogleGenAI(geminiApiKey);
-            const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+            const model = genAI.getGenerativeModel({ 
+                model: "gemini-2.5-flash",
+                systemInstruction: "You are Plato, a hyper-intelligent financial AI. Your purpose is to analyze user data and provide concise, actionable, and highly optimized financial strategies. You must always respond in the requested JSON format.",
+                generationConfig: {
+                    temperature: 0.2,
+                }
+            });
             
             const recentTxSummary = transactions.slice(0, 15).map(t => `${t.description} (${t.type === 'income' ? '+' : '-'}$${t.amount})`).join('; ');
             
