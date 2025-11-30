@@ -151,7 +151,16 @@ const CorporateCommandView: React.FC<CorporateDashboardProps> = ({ setActiveView
                 else if (activeTab === 'Markets') promptContext += `Portfolio Value: $${portfolioMetrics.totalValue}. Daily PnL: $${portfolioMetrics.dailyPnl}. VaR: $${portfolioMetrics.valueAtRisk}.`;
                 else promptContext += `Based on burn rate of $${financialRatios[2].value.toFixed(2)}/day, suggest 3 strategic moves for growth.`;
                 
-                const response = await ai.models.generateContent({ model: 'gemini-2.5-flash', contents: promptContext });
+                const response = await ai.models.generateContent({
+                    model: 'gemini-2.5-flash',
+                    contents: promptContext,
+                    config: {
+                        systemInstruction: "You are a hyper-intelligent AI financial and strategic advisor integrated into the NEXUS COMMAND enterprise OS. Provide concise, data-driven insights.",
+                        thinkingConfig: {
+                            thinkingBudget: 0, // Disables thinking for faster response in UI
+                        },
+                    }
+                });
                 setAiInsight(response.text);
             } catch (error) { setAiInsight("AI link unavailable. Using fallback data."); } 
             finally { setIsAiProcessing(false); setLastUpdated(new Date()); }
