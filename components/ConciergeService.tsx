@@ -1,27 +1,24 @@
 import React, { useState, useEffect, useCallback } from 'react';
 
-const ConciergeAnimationStyles = React.memo(() => {
+const ConciergeAnimationStyles = () => {
   useEffect(() => {
-    const styleId = 'concierge-pulse-animation';
-    if (document.getElementById(styleId)) {
-      return;
-    }
-
     const style = document.createElement('style');
-    style.id = styleId;
-    style.innerHTML = `@keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }`;
+    style.innerHTML = `
+      @keyframes pulse {
+        0% { opacity: 0.5; }
+        50% { opacity: 1; }
+        100% { opacity: 0.5; }
+      }
+    `;
     document.head.appendChild(style);
 
     return () => {
-      const styleElement = document.getElementById(styleId);
-      if (styleElement) {
-        document.head.removeChild(styleElement);
-      }
+      document.head.removeChild(style);
     };
   }, []);
 
   return null;
-});
+};
 
 // --- CORE TYPES & INTERFACES ---
 type Category = 'JETS' | 'YACHTS' | 'RESIDENCES' | 'EXPERIENCES' | 'DINING' | 'SECURITY';
@@ -563,7 +560,7 @@ const ConciergeService: React.FC = () => {
       case 'confirmed':
         return (
           <div style={{ textAlign: 'center', padding: '40px 0' }}>
-            <div style={{ fontSize: '4rem', color: '#d4af37', marginBottom: '20px' }}>âœ“</div>
+            <div style={{ fontSize: '4rem', color: '#d4af37', marginBottom: '20px' }}>✓</div>
             <h2 style={{ color: '#fff', fontSize: '1.5rem', marginBottom: '10px' }}>Access Granted</h2>
             <p style={{ color: '#888' }}>
               The <strong>{booking.asset.title}</strong> has been secured.
