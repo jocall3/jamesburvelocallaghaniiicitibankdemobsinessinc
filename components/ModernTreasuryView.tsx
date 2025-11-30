@@ -1,253 +1,365 @@
 /*
-This file is currently a placeholder. I will replace its entire content with a new, feature-rich implementation of the Modern Treasury dashboard.
+This file has been completely reimplemented to serve as a Gemini API Playground.
+It demonstrates various features of the Google Gemini API based on the provided documentation,
+including content generation, system instructions, configuration, multimodal input, streaming, and chat.
 */
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Input } from './ui/input';
-import { Banknote, Users, Building, ArrowUpRight, ArrowDownLeft, Plus, XCircle, TrendingUp, Clock, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import { Textarea } from './ui/textarea';
+import { Slider } from './ui/slider';
+import { Switch } from './ui/switch';
+import { Sparkles, Bot, User, Settings, Image as ImageIcon, Send, Loader2, CornerDownLeft, FileUp } from 'lucide-react';
 
-// --- TYPE DEFINITIONS (Simplified from OpenAPI Spec) ---
+// --- TYPE DEFINITIONS ---
 
-interface InternalAccount {
-  id: string;
-  name: string;
-  party_name: string;
-  currency: 'USD' | 'CAD' | 'EUR';
-  balance: number;
-  connection: { vendor_name: string };
+type Role = 'user' | 'model';
+
+interface ChatMessage {
+  role: Role;
+  text: string;
 }
 
-interface PaymentOrder {
-  id: string;
-  type: 'ach' | 'wire' | 'rtp' | 'check';
-  amount: number;
-  direction: 'credit' | 'debit';
-  status: 'approved' | 'completed' | 'pending' | 'returned' | 'sent' | 'failed';
-  originating_account_id: string;
-  receiving_account_id: string;
-  effective_date: string;
-  counterparty_name: string;
-}
+type DemoTab = 'generate' | 'chat' | 'multimodal';
 
-interface Counterparty {
-  id: string;
-  name: string;
-  email: string;
-  account_count: number;
-  created_at: string;
-}
+// --- MOCK API SIMULATION ---
 
-// --- MOCK DATA (Simulating API Response) ---
+const mockResponses = {
+  "How does AI work?": "Artificial intelligence (AI) is a broad field of computer science that deals with the creation of intelligent agents, which are systems that can reason, learn, and act autonomously. At its core, AI involves developing algorithms and statistical models that enable computers to perform tasks that typically require human intelligence, such as understanding natural language, recognizing patterns, and making decisions.",
+  "Hello there": "Hello! I am a large language model, trained by Google. How can I help you today?",
+  "I have 2 dogs in my house.": "That sounds lovely! Dogs can be wonderful companions.",
+  "How many paws are in my house?": "Since you have 2 dogs, and each dog has 4 paws, there would be a total of 8 paws in your house!",
+  "Tell me about this instrument": "This appears to be a pipe organ, a magnificent musical instrument that produces sound by driving pressurized air through pipes. It's often found in churches and concert halls and is known for its vast tonal range and complexity. The keyboard, pedals, and stops allow a musician to control a huge variety of sounds."
+};
 
-const mockInternalAccounts: InternalAccount[] = [
-  { id: 'acc_1', name: 'Primary Operating', party_name: 'Citibank Demo Business Inc', currency: 'USD', balance: 1254300.50, connection: { vendor_name: 'J.P. Morgan Chase' } },
-  { id: 'acc_2', name: 'International Payments', party_name: 'Citibank Demo Business Inc', currency: 'EUR', balance: 850200.75, connection: { vendor_name: 'Bank of America' } },
-  { id: 'acc_3', name: 'Payroll Account', party_name: 'Citibank Demo Business Inc', currency: 'USD', balance: 450123.00, connection: { vendor_name: 'Wells Fargo' } },
-  { id: 'acc_4', name: 'Canadian Operations', party_name: 'Citibank Demo Business Inc', currency: 'CAD', balance: 310450.00, connection: { vendor_name: 'J.P. Morgan Chase' } },
-];
-
-const mockPaymentOrders: PaymentOrder[] = [
-  { id: 'po_1', type: 'ach', amount: 5000.00, direction: 'credit', status: 'completed', originating_account_id: 'acc_1', receiving_account_id: 'ext_1', effective_date: '2023-10-27', counterparty_name: 'Innovate LLC' },
-  { id: 'po_2', type: 'wire', amount: 125000.00, direction: 'credit', status: 'sent', originating_account_id: 'acc_2', receiving_account_id: 'ext_2', effective_date: '2023-10-28', counterparty_name: 'Global Exports' },
-  { id: 'po_3', type: 'rtp', amount: 950.75, direction: 'debit', status: 'pending', originating_account_id: 'acc_1', receiving_account_id: 'ext_3', effective_date: '2023-10-28', counterparty_name: 'Quantum Solutions' },
-  { id: 'po_4', type: 'ach', amount: 1250.00, direction: 'credit', status: 'returned', originating_account_id: 'acc_3', receiving_account_id: 'ext_4', effective_date: '2023-10-26', counterparty_name: 'Synergy Co.' },
-  { id: 'po_5', type: 'check', amount: 3400.00, direction: 'credit', status: 'approved', originating_account_id: 'acc_1', receiving_account_id: 'ext_5', effective_date: '2023-10-29', counterparty_name: 'Nexus Properties' },
-  { id: 'po_6', type: 'wire', amount: 75000.00, direction: 'credit', status: 'failed', originating_account_id: 'acc_2', receiving_account_id: 'ext_6', effective_date: '2023-10-25', counterparty_name: 'Starlight Imports' },
-];
-
-const mockCounterparties: Counterparty[] = [
-  { id: 'cp_1', name: 'Innovate LLC', email: 'billing@innovate.com', account_count: 2, created_at: '2023-01-15' },
-  { id: 'cp_2', name: 'Global Exports', email: 'ap@globalexports.com', account_count: 3, created_at: '2022-11-20' },
-  { id: 'cp_3', name: 'Quantum Solutions', email: 'accounts@quantum.dev', account_count: 1, created_at: '2023-05-10' },
-  { id: 'cp_4', name: 'Synergy Co.', email: 'contact@synergy.co', account_count: 1, created_at: '2023-08-01' },
-];
+const streamResponse = async (text: string, callback: (chunk: string) => void) => {
+  const words = text.split(' ');
+  for (let i = 0; i < words.length; i++) {
+    await new Promise(resolve => setTimeout(resolve, 50));
+    callback(words.slice(0, i + 1).join(' '));
+  }
+};
 
 // --- UI SUB-COMPONENTS ---
 
-const KpiCard: React.FC<{ title: string; value: string; icon: React.ReactNode; trend?: number }> = ({ title, value, icon, trend }) => (
+const ConfigPanel: React.FC<{
+  systemInstruction: string;
+  setSystemInstruction: (val: string) => void;
+  temperature: number;
+  setTemperature: (val: number) => void;
+  thinkingEnabled: boolean;
+  setThinkingEnabled: (val: boolean) => void;
+}> = ({ systemInstruction, setSystemInstruction, temperature, setTemperature, thinkingEnabled, setThinkingEnabled }) => (
   <Card className="bg-gray-800/50 border-gray-700">
-    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-      <CardTitle className="text-sm font-medium text-gray-400">{title}</CardTitle>
-      {icon}
+    <CardHeader>
+      <CardTitle className="flex items-center gap-2 text-lg"><Settings className="w-5 h-5 text-cyan-400" />Configuration</CardTitle>
+      <CardDescription>Guide the model's behavior and output.</CardDescription>
+    </CardHeader>
+    <CardContent className="space-y-6">
+      <div>
+        <label className="text-sm font-medium text-gray-300">System Instruction</label>
+        <Textarea
+          placeholder="You are a cat. Your name is Neko."
+          className="mt-2"
+          value={systemInstruction}
+          onChange={(e) => setSystemInstruction(e.target.value)}
+        />
+      </div>
+      <div>
+        <label className="text-sm font-medium text-gray-300">Temperature: {temperature.toFixed(1)}</label>
+        <Slider
+          defaultValue={[temperature]}
+          max={1}
+          step={0.1}
+          onValueChange={(value) => setTemperature(value[0])}
+          className="mt-2"
+        />
+        <p className="text-xs text-gray-500 mt-1">Lower values for less random, more deterministic responses.</p>
+      </div>
+      <div className="flex items-center justify-between">
+        <label className="text-sm font-medium text-gray-300">Enable Thinking (2.5 Pro/Flash)</label>
+        <Switch checked={thinkingEnabled} onCheckedChange={setThinkingEnabled} />
+      </div>
+    </CardContent>
+  </Card>
+);
+
+const ResponseDisplay: React.FC<{ response: string; isLoading: boolean; title?: string }> = ({ response, isLoading, title = "Model Response" }) => (
+  <Card className="h-full bg-gray-800/50 border-gray-700">
+    <CardHeader>
+      <CardTitle className="flex items-center gap-2 text-lg"><Bot className="w-5 h-5 text-cyan-400" />{title}</CardTitle>
     </CardHeader>
     <CardContent>
-      <div className="text-2xl font-bold text-white">{value}</div>
-      {trend !== undefined && (
-        <p className={`text-xs ${trend >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-          {trend >= 0 ? '+' : ''}{trend.toFixed(2)}% from last month
-        </p>
+      {isLoading ? (
+        <div className="flex items-center gap-2 text-gray-400">
+          <Loader2 className="w-5 h-5 animate-spin" />
+          <span>Generating response...</span>
+        </div>
+      ) : (
+        <p className="text-gray-200 whitespace-pre-wrap">{response || <span className="text-gray-500">The model's response will appear here.</span>}</p>
       )}
     </CardContent>
   </Card>
 );
 
-const PaymentStatusBadge: React.FC<{ status: PaymentOrder['status'] }> = ({ status }) => {
-  const statusMap: Record<PaymentOrder['status'], { color: string; icon: React.ReactNode }> = {
-    completed: { color: 'bg-green-500/20 text-green-400', icon: <CheckCircle className="w-3 h-3" /> },
-    sent: { color: 'bg-blue-500/20 text-blue-400', icon: <TrendingUp className="w-3 h-3" /> },
-    pending: { color: 'bg-yellow-500/20 text-yellow-400', icon: <Clock className="w-3 h-3" /> },
-    approved: { color: 'bg-cyan-500/20 text-cyan-400', icon: <CheckCircle className="w-3 h-3" /> },
-    returned: { color: 'bg-orange-500/20 text-orange-400', icon: <AlertCircle className="w-3 h-3" /> },
-    failed: { color: 'bg-red-500/20 text-red-400', icon: <XCircle className="w-3 h-3" /> },
+const ChatInterface: React.FC = () => {
+  const [history, setHistory] = useState<ChatMessage[]>([
+    { role: 'model', text: "Great to meet you. What would you like to know?" }
+  ]);
+  const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSendMessage = async () => {
+    if (!input.trim()) return;
+    const newHistory: ChatMessage[] = [...history, { role: 'user', text: input }];
+    setHistory(newHistory);
+    setInput('');
+    setIsLoading(true);
+
+    const mockRes = mockResponses[input as keyof typeof mockResponses] || "I'm not sure how to respond to that, but I'm ready to help with other questions!";
+    
+    // Simulate streaming response
+    let streamedText = '';
+    await streamResponse(mockRes, (chunk) => {
+      streamedText = chunk;
+      setHistory([...newHistory, { role: 'model', text: streamedText + '...' }]);
+    });
+
+    setHistory([...newHistory, { role: 'model', text: mockRes }]);
+    setIsLoading(false);
   };
-  const { color, icon } = statusMap[status] || { color: 'bg-gray-500/20 text-gray-400', icon: <AlertCircle className="w-3 h-3" /> };
 
   return (
-    <Badge className={`capitalize border-0 ${color} flex items-center gap-1.5`}>
-      {icon}
-      {status}
-    </Badge>
+    <Card className="h-full flex flex-col bg-gray-800/50 border-gray-700">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg"><Sparkles className="w-5 h-5 text-cyan-400" />Multi-turn Chat</CardTitle>
+        <CardDescription>Converse with the model, which remembers previous turns.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex-grow overflow-y-auto space-y-4 pr-6">
+        {history.map((msg, index) => (
+          <div key={index} className={`flex items-start gap-3 ${msg.role === 'user' ? 'justify-end' : ''}`}>
+            {msg.role === 'model' && <div className="w-8 h-8 rounded-full bg-cyan-500/20 flex items-center justify-center flex-shrink-0"><Bot className="w-5 h-5 text-cyan-400" /></div>}
+            <div className={`p-3 rounded-lg max-w-[80%] ${msg.role === 'model' ? 'bg-gray-700/50 text-gray-200' : 'bg-blue-600 text-white'}`}>
+              {msg.text}
+            </div>
+            {msg.role === 'user' && <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center flex-shrink-0"><User className="w-5 h-5 text-gray-200" /></div>}
+          </div>
+        ))}
+        {isLoading && (
+           <div className="flex items-start gap-3">
+             <div className="w-8 h-8 rounded-full bg-cyan-500/20 flex items-center justify-center flex-shrink-0"><Bot className="w-5 h-5 text-cyan-400" /></div>
+             <div className="p-3 rounded-lg bg-gray-700/50 flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span className="text-gray-400">...</span>
+             </div>
+           </div>
+        )}
+      </CardContent>
+      <CardFooter>
+        <div className="relative w-full">
+          <Input
+            placeholder="Type your message..."
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+            disabled={isLoading}
+            className="pr-12"
+          />
+          <Button size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8" onClick={handleSendMessage} disabled={isLoading}>
+            <Send className="w-4 h-4" />
+          </Button>
+        </div>
+      </CardFooter>
+    </Card>
   );
 };
 
-const CreatePaymentOrderModal: React.FC<{ isOpen: boolean; onClose: () => void; accounts: InternalAccount[] }> = ({ isOpen, onClose, accounts }) => {
-  if (!isOpen) return null;
+const MultimodalInterface: React.FC = () => {
+    const [prompt, setPrompt] = useState('');
+    const [image, setImage] = useState<string | null>(null);
+    const [response, setResponse] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+
+    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                setImage(event.target?.result as string);
+            };
+            reader.readAsDataURL(e.target.files[0]);
+        }
+    };
+
+    const handleGenerate = async () => {
+        if (!image) {
+            alert("Please upload an image first.");
+            return;
+        }
+        setIsLoading(true);
+        setResponse('');
+        const mockRes = mockResponses["Tell me about this instrument"];
+        await streamResponse(mockRes, (chunk) => setResponse(chunk));
+        setIsLoading(false);
+    };
+
+    return (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
+            <Card className="bg-gray-800/50 border-gray-700">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-lg"><ImageIcon className="w-5 h-5 text-cyan-400" />Multimodal Input</CardTitle>
+                    <CardDescription>Combine text and media files in your prompts.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="aspect-video bg-gray-900/50 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-700">
+                        {image ? (
+                            <img src={image} alt="upload preview" className="max-h-full max-w-full object-contain rounded-md" />
+                        ) : (
+                            <div className="text-center text-gray-500">
+                                <FileUp className="w-10 h-10 mx-auto" />
+                                <p>Upload an image to get started</p>
+                            </div>
+                        )}
+                    </div>
+                    <Input type="file" accept="image/*" onChange={handleImageUpload} />
+                    <Textarea placeholder="e.g., Tell me about this instrument" value={prompt} onChange={e => setPrompt(e.target.value)} />
+                </CardContent>
+                <CardFooter>
+                    <Button variant="premium" onClick={handleGenerate} disabled={isLoading || !image}>
+                        {isLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                        Generate Description
+                    </Button>
+                </CardFooter>
+            </Card>
+            <ResponseDisplay response={response} isLoading={isLoading} title="Image Analysis" />
+        </div>
+    );
+};
+
+
+// --- MAIN VIEW COMPONENT ---
+
+const GeminiAPIDashboard: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<DemoTab>('generate');
+  
+  // State for "Generate Content" tab
+  const [prompt, setPrompt] = useState('How does AI work?');
+  const [response, setResponse] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isStreaming, setIsStreaming] = useState(true);
+
+  // State for Config
+  const [systemInstruction, setSystemInstruction] = useState('');
+  const [temperature, setTemperature] = useState(0.9);
+  const [thinkingEnabled, setThinkingEnabled] = useState(true);
+
+  const handleGenerateContent = useCallback(async () => {
+    setIsLoading(true);
+    setResponse('');
+    
+    let mockResKey = prompt as keyof typeof mockResponses;
+    if (systemInstruction.toLowerCase().includes("cat")) {
+        mockResKey = "Hello there"; // Use a different response for the cat persona
+    }
+    
+    let mockRes = mockResponses[mockResKey] || "I'm sorry, I don't have a pre-canned response for that. But I am a powerful AI model!";
+    
+    if (systemInstruction.toLowerCase().includes("cat")) {
+        mockRes = "Meow! I'm Neko, the cat. I prefer to talk about naps and chasing laser pointers. Purrrr."
+    }
+
+    if (isStreaming) {
+      await streamResponse(mockRes, (chunk) => setResponse(chunk));
+    } else {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      setResponse(mockRes);
+    }
+    
+    setIsLoading(false);
+  }, [prompt, isStreaming, systemInstruction]);
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'generate':
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-1">
+              <ConfigPanel 
+                systemInstruction={systemInstruction}
+                setSystemInstruction={setSystemInstruction}
+                temperature={temperature}
+                setTemperature={setTemperature}
+                thinkingEnabled={thinkingEnabled}
+                setThinkingEnabled={setThinkingEnabled}
+              />
+            </div>
+            <div className="lg:col-span-2 space-y-8">
+              <Card className="bg-gray-800/50 border-gray-700">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-lg"><CornerDownLeft className="w-5 h-5 text-cyan-400" />Generate Content</CardTitle>
+                  <CardDescription>Provide a prompt and see what the model generates.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Textarea
+                    placeholder="Enter your prompt here..."
+                    value={prompt}
+                    onChange={(e) => setPrompt(e.target.value)}
+                    rows={5}
+                  />
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                        <Switch id="streaming-mode" checked={isStreaming} onCheckedChange={setIsStreaming} />
+                        <label htmlFor="streaming-mode" className="text-sm font-medium text-gray-300">Stream Response</label>
+                    </div>
+                    <Button variant="premium" onClick={handleGenerateContent} disabled={isLoading}>
+                      {isLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                      Generate
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+              <ResponseDisplay response={response} isLoading={isLoading} />
+            </div>
+          </div>
+        );
+      case 'chat':
+        return <ChatInterface />;
+      case 'multimodal':
+        return <MultimodalInterface />;
+      default:
+        return null;
+    }
+  };
 
   return (
-    <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center backdrop-blur-sm" onClick={onClose}>
-      <div className="bg-gray-900 border border-cyan-700/50 rounded-2xl shadow-2xl w-full max-w-2xl" onClick={e => e.stopPropagation()}>
-        <Card className="bg-transparent border-none">
-          <CardHeader>
-            <CardTitle className="text-2xl flex items-center gap-3"><Banknote className="text-cyan-400"/>Create New Payment Order</CardTitle>
-            <CardDescription>Initiate a new transaction through the Modern Treasury rails.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Input label="Amount (USD)" type="number" placeholder="5000.00" />
-              <Input label="Payment Type" type="select" highPerformance>
-                <option>ACH</option>
-                <option>Wire</option>
-                <option>RTP</option>
-                <option>Check</option>
-              </Input>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Input label="Originating Account" type="select" highPerformance>
-                {accounts.map(acc => <option key={acc.id} value={acc.id}>{acc.name} ({acc.currency})</option>)}
-              </Input>
-              <Input label="Receiving Account ID" placeholder="ext_acc_..." />
-            </div>
-            <Input label="Effective Date" type="date" defaultValue={new Date().toISOString().split('T')[0]} />
-            <Input label="Description (for internal use)" placeholder="Q4 Software License" />
-          </CardContent>
-          <CardFooter className="flex justify-end gap-4">
-            <Button variant="secondary" onClick={onClose}>Cancel</Button>
-            <Button variant="premium" onClick={() => { alert('Simulating payment order creation...'); onClose(); }}>
-              <Plus className="w-4 h-4 mr-2" />
-              Submit Payment Order
-            </Button>
-          </CardFooter>
-        </Card>
+    <div className="space-y-8">
+      <header>
+        <h1 className="text-3xl font-extrabold text-white">Gemini API Playground</h1>
+        <p className="text-gray-400 mt-1">Explore the capabilities of Google's Gemini models interactively.</p>
+      </header>
+
+      <div className="flex space-x-2 border-b border-gray-700">
+        {(['generate', 'chat', 'multimodal'] as DemoTab[]).map(tab => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={`px-4 py-2 text-sm font-medium capitalize transition-colors ${
+              activeTab === tab
+                ? 'border-b-2 border-cyan-400 text-white'
+                : 'text-gray-400 hover:text-white'
+            }`}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      <div className="min-h-[600px]">
+        {renderContent()}
       </div>
     </div>
   );
 };
 
-// --- MAIN VIEW COMPONENT ---
-
-const ModernTreasuryView: React.FC = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const kpiData = useMemo(() => {
-    const totalVolume = mockPaymentOrders.reduce((sum, po) => sum + po.amount, 0);
-    const pendingPayments = mockPaymentOrders.filter(po => po.status === 'pending' || po.status === 'approved').length;
-    return { totalVolume, pendingPayments };
-  }, []);
-
-  return (
-    <>
-      <div className="space-y-8">
-        <header className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-extrabold text-white">Modern Treasury Command Center</h1>
-            <p className="text-gray-400 mt-1">Real-time overview of your corporate treasury operations.</p>
-          </div>
-          <Button variant="premium" onClick={() => setIsModalOpen(true)}>
-            <Plus className="w-4 h-4 mr-2" />
-            New Payment Order
-          </Button>
-        </header>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <KpiCard title="Total Volume (Last 30d)" value={`$${(kpiData.totalVolume / 1000).toFixed(1)}k`} icon={<TrendingUp className="text-gray-400" />} trend={5.2} />
-          <KpiCard title="Pending Payments" value={kpiData.pendingPayments.toString()} icon={<Clock className="text-gray-400" />} trend={-2.1} />
-          <KpiCard title="Connected Accounts" value={mockInternalAccounts.length.toString()} icon={<Building className="text-gray-400" />} />
-          <KpiCard title="Counterparties" value={mockCounterparties.length.toString()} icon={<Users className="text-gray-400" />} />
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2">
-            <Card className="h-full">
-              <CardHeader>
-                <CardTitle>Recent Payment Orders</CardTitle>
-                <CardDescription>Live feed of all payment order activity.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {mockPaymentOrders.map(po => (
-                    <div key={po.id} className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg hover:bg-gray-800 transition-colors">
-                      <div className="flex items-center gap-4">
-                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${po.direction === 'credit' ? 'bg-red-500/10 text-red-400' : 'bg-green-500/10 text-green-400'}`}>
-                          {po.direction === 'credit' ? <ArrowUpRight className="w-5 h-5" /> : <ArrowDownLeft className="w-5 h-5" />}
-                        </div>
-                        <div>
-                          <p className="font-semibold text-white">{po.counterparty_name}</p>
-                          <p className="text-xs text-gray-400">{po.type.toUpperCase()} - {po.id}</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-mono font-semibold text-white text-lg">${po.amount.toLocaleString()}</p>
-                        <PaymentStatusBadge status={po.status} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="lg:col-span-1 space-y-8">
-            <Card>
-              <CardHeader>
-                <CardTitle>Internal Accounts</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {mockInternalAccounts.map(acc => (
-                  <div key={acc.id} className="p-3 bg-gray-800/50 rounded-lg">
-                    <div className="flex justify-between items-center">
-                      <p className="font-semibold text-white">{acc.name}</p>
-                      <Badge variant="secondary">{acc.currency}</Badge>
-                    </div>
-                    <p className="font-mono text-cyan-400 text-xl mt-1">${acc.balance.toLocaleString()}</p>
-                    <p className="text-xs text-gray-500">{acc.connection.vendor_name}</p>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Counterparties</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {mockCounterparties.map(cp => (
-                  <div key={cp.id} className="p-3 bg-gray-800/50 rounded-lg">
-                    <p className="font-semibold text-white">{cp.name}</p>
-                    <p className="text-xs text-gray-400 truncate">{cp.email}</p>
-                    <p className="text-xs text-gray-500 mt-1">{cp.account_count} account(s)</p>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </div>
-
-      <CreatePaymentOrderModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} accounts={mockInternalAccounts} />
-    </>
-  );
-};
-
-export default ModernTreasuryView;
+export default GeminiAPIDashboard;
