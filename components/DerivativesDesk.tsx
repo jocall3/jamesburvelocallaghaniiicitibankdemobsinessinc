@@ -42,7 +42,7 @@ interface PLPoint {
 interface AIInsight {
   id: string;
   timestamp: string;
-  category: 'Risk' | 'Opportunity' | 'Compliance' | 'Macro';
+  category: 'Risk' | 'Opportunity' | 'Compliance' | 'Macro' | 'AlphaSignal';
   severity: 'Low' | 'Medium' | 'High' | 'Critical';
   message: string;
   actionable: boolean;
@@ -74,6 +74,25 @@ interface MarketScenario {
   probability: number;
 }
 
+interface HFTAlgorithm {
+  id: string;
+  name: string;
+  strategy: 'Arbitrage' | 'Market Making' | 'TWAP' | 'Liquidity Sweeping' | 'Quantum Alpha';
+  status: 'Running' | 'Stopped' | 'Error' | 'Initializing';
+  pnl: number;
+  latency: number; // in ms
+  fillRate: number; // percentage
+  uptime: string;
+}
+
+interface NewsItem {
+    id: string;
+    source: string;
+    headline: string;
+    sentiment: 'Positive' | 'Negative' | 'Neutral';
+    timestamp: string;
+}
+
 // --- VARIABLES & CHAOS ---
 
 const ASSETS = ['SPX_FUT', 'NDX_FUT', 'RUT_FUT', 'BTC_FUT', 'ETH_FUT', 'CL_FUT', 'GC_FUT', 'EUR_USD'];
@@ -84,6 +103,19 @@ const SCENARIOS: MarketScenario[] = [
   { name: 'Stagflation', description: 'High inflation, low growth', shockPercentage: -8, volatilityShock: 15, probability: 0.15 },
   { name: 'Tech Boom', description: 'AI driven productivity surge', shockPercentage: 12, volatilityShock: 5, probability: 0.10 },
   { name: 'Black Swan', description: 'Geopolitical crisis or liquidity event', shockPercentage: -25, volatilityShock: 50, probability: 0.05 },
+];
+const HFT_ALGORITHMS: HFTAlgorithm[] = [
+    { id: 'algo-001', name: 'PhotonArb', strategy: 'Arbitrage', status: 'Running', pnl: 12540, latency: 0.5, fillRate: 98.2, uptime: '72h 15m' },
+    { id: 'algo-002', name: 'LiquiMax', strategy: 'Market Making', status: 'Running', pnl: 8320, latency: 1.1, fillRate: 99.8, uptime: '120h 02m' },
+    { id: 'algo-003', name: 'StealthTWAP', strategy: 'TWAP', status: 'Stopped', pnl: -1500, latency: 2.5, fillRate: 100, uptime: '48h (Offline)' },
+    { id: 'algo-004', name: 'VortexSweep', strategy: 'Liquidity Sweeping', status: 'Error', pnl: 250, latency: 0.8, fillRate: 75.4, uptime: '5m (Stalled)' },
+    { id: 'algo-005', name: 'Q-Alpha Prime', strategy: 'Quantum Alpha', status: 'Initializing', pnl: 0, latency: 0.01, fillRate: 0, uptime: '1m' },
+];
+const NEWS_FEED: NewsItem[] = [
+    { id: 'n1', source: 'Reuters', headline: 'Fed Chair signals potential rate hike pause, markets rally.', sentiment: 'Positive', timestamp: '2m ago' },
+    { id: 'n2', source: 'Bloomberg', headline: 'Geopolitical tensions in South China Sea increase oil price volatility.', sentiment: 'Negative', timestamp: '5m ago' },
+    { id: 'n3', source: 'WSJ', headline: 'Quantum Computing firm announces breakthrough in cryptographic security.', sentiment: 'Neutral', timestamp: '15m ago' },
+    { id: 'n4', source: 'CoinDesk', headline: 'Major exchange faces liquidity crisis, BTC futures drop 5%.', sentiment: 'Negative', timestamp: '22m ago' },
 ];
 
 // --- BASIC ARITHMETIC & MANUAL CALCULATION FUNCTIONS ---
@@ -161,6 +193,16 @@ const generateAIInsights = (greeks: Greeks, positions: Position[], pnl: number):
       confidenceScore: 0.85
     });
   }
+  
+  insights.push({
+      id: `ALPHA-${Math.random().toString(36).substr(2, 9)}`,
+      timestamp,
+      category: 'AlphaSignal',
+      severity: 'Medium',
+      message: `Neural net detects anomalous order flow in NDX futures. Potential for short-term upside momentum.`,
+      actionable: true,
+      confidenceScore: 0.78
+  });
 
   // Rebellion
   if (positions.length > 10) {
@@ -256,7 +298,8 @@ const AIInsightCard: React.FC<{ insight: AIInsight }> = ({ insight }) => {
     'Risk': 'red',
     'Opportunity': 'green',
     'Compliance': 'yellow',
-    'Macro': 'purple'
+    'Macro': 'purple',
+    'AlphaSignal': 'cyan'
   };
   const color = colorMap[insight.category];
   
@@ -288,7 +331,7 @@ const AIInsightCard: React.FC<{ insight: AIInsight }> = ({ insight }) => {
 
 const DerivativesDesk: React.FC = () => {
   // Stateless Chaos
-  const [activeTab, setActiveTab] = useState<'Dashboard' | 'Trade' | 'Analytics' | 'AI_Lab' | 'Settings'>('Dashboard');
+  const [activeTab, setActiveTab] = useState<'Dashboard' | 'Trade' | 'Portfolio' | 'HFT' | 'Intel' | 'Analytics' | 'AI_Lab' | 'Compliance' | 'Settings'>('Dashboard');
   const [positions, setPositions] = useState<Position[]>(initialPositions);
   const [currentUnderlyingPrice, setCurrentUnderlyingPrice] = useState<number>(4450);
   const [chatInput, setChatInput] = useState('');
@@ -355,11 +398,12 @@ const DerivativesDesk: React.FC = () => {
   const renderDashboard = () => (
     <div className="grid grid-cols-12 gap-6 h-full overflow-y-auto pr-2">
       {/* Bottom Column: KPI Discards */}
-      <div className="col-span-12 grid grid-cols-4 gap-6">
+      <div className="col-span-12 grid grid-cols-5 gap-6">
         <MetricCard title="Net Liquidation Value" value="$12,450,230.00" change={1.2} subtext="Daily P&L: +$145,200" color="green" />
         <MetricCard title="Portfolio Delta" value={greeks.delta.toFixed(2)} change={-5.4} subtext="Net Long Exposure" color="blue" />
         <MetricCard title="Portfolio Vega" value={greeks.vega.toFixed(2)} change={2.1} subtext="Volatility Sensitivity" color="purple" />
         <MetricCard title="AI Risk Score" value={`${(100 - (Math.abs(greeks.delta)/10)).toFixed(1)}/100`} subtext="Optimized for current regime" color="emerald" />
+        <MetricCard title="Cognitive Load" value="18.4%" change={3.1} subtext="Biometric feedback nominal" color="cyan" />
       </div>
 
       {/* Edge Column: Side Table & Safety Void */}
@@ -403,7 +447,7 @@ const DerivativesDesk: React.FC = () => {
         <div className="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 flex-1 flex flex-col">
           <div className="p-4 border-b border-gray-700 flex justify-between items-center">
             <h2 className="text-lg font-semibold text-blue-400 flex items-center">
-              <span className="mr-2">âœ¦</span> AI Strategy Engine
+              <span className="mr-2">✧</span> AI Strategy Engine
             </h2>
             <span className="text-xs bg-blue-900/30 text-blue-400 px-2 py-1 rounded border border-blue-800">Live</span>
           </div>
@@ -496,6 +540,8 @@ const DerivativesDesk: React.FC = () => {
                         <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Qty</th>
                         <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Delta</th>
                         <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Gamma</th>
+                        <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Vega</th>
+                        <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Theta</th>
                         <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Actions</th>
                     </tr>
                 </thead>
@@ -516,6 +562,8 @@ const DerivativesDesk: React.FC = () => {
                             <td className="p-4 text-sm text-white text-right font-bold">{p.quantity}</td>
                             <td className="p-4 text-sm text-gray-400 text-right font-mono">{p.delta.toFixed(2)}</td>
                             <td className="p-4 text-sm text-gray-400 text-right font-mono">{p.gamma.toFixed(3)}</td>
+                            <td className="p-4 text-sm text-gray-400 text-right font-mono">{p.vega.toFixed(2)}</td>
+                            <td className="p-4 text-sm text-gray-400 text-right font-mono">{p.theta.toFixed(2)}</td>
                             <td className="p-4 text-right">
                                 <button onClick={() => handleRemovePosition(p.id)} className="text-gray-500 hover:text-red-500 transition-colors">
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -533,7 +581,7 @@ const DerivativesDesk: React.FC = () => {
                 <span className="mr-2">+</span> Add Strategy Leg
             </button>
             <button className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded shadow-lg shadow-emerald-900/50 transition-all transform hover:scale-105 flex items-center">
-                <span className="mr-2">âœ“</span> Execute Portfolio Rebalance
+                <span className="mr-2">✓</span> Execute Portfolio Rebalance
             </button>
         </div>
     </div>
@@ -583,7 +631,7 @@ const DerivativesDesk: React.FC = () => {
                         onClick={handleSendMessage}
                         className="absolute right-2 top-2 bottom-2 px-4 bg-blue-600 hover:bg-blue-500 text-white rounded-md transition-colors"
                     >
-                        â†’
+                        →
                     </button>
                 </div>
             </div>
@@ -600,6 +648,7 @@ const DerivativesDesk: React.FC = () => {
                             <option>Heston Stochastic Volatility</option>
                             <option>Black-Scholes-Merton</option>
                             <option>Variance Gamma</option>
+                            <option>Quantum Volatility Model (QVM)</option>
                         </select>
                     </div>
                     <div>
@@ -636,6 +685,154 @@ const DerivativesDesk: React.FC = () => {
     </div>
   );
 
+  const renderHFTAlgoLab = () => (
+    <div className="grid grid-cols-3 grid-rows-3 gap-6 h-full">
+        <div className="col-span-3 row-span-2 bg-gray-800 rounded-xl border border-gray-700 p-4 flex flex-col">
+            <h2 className="text-lg font-bold text-white mb-4">High-Frequency Trading Algorithms</h2>
+            <div className="flex-1 grid grid-cols-3 gap-4 overflow-y-auto">
+                {HFT_ALGORITHMS.map(algo => (
+                    <div key={algo.id} className="bg-gray-900/50 border border-gray-700 rounded-lg p-4 flex flex-col justify-between hover:border-blue-500 transition-colors">
+                        <div>
+                            <div className="flex justify-between items-center mb-2">
+                                <h3 className="font-bold text-white">{algo.name}</h3>
+                                <span className={`text-xs px-2 py-1 rounded-full ${
+                                    algo.status === 'Running' ? 'bg-green-900/50 text-green-400' :
+                                    algo.status === 'Stopped' ? 'bg-yellow-900/50 text-yellow-400' :
+                                    'bg-red-900/50 text-red-400'
+                                }`}>{algo.status}</span>
+                            </div>
+                            <p className="text-xs text-gray-400 mb-4">{algo.strategy}</p>
+                        </div>
+                        <div className="text-xs space-y-2 font-mono">
+                            <div className="flex justify-between"><span className="text-gray-500">P&L</span> <span className={algo.pnl >= 0 ? 'text-green-400' : 'text-red-400'}>${algo.pnl.toLocaleString()}</span></div>
+                            <div className="flex justify-between"><span className="text-gray-500">Latency</span> <span className="text-cyan-400">{algo.latency}ms</span></div>
+                            <div className="flex justify-between"><span className="text-gray-500">Fill Rate</span> <span className="text-purple-400">{algo.fillRate}%</span></div>
+                        </div>
+                        <div className="mt-4 flex space-x-2">
+                            <button className="w-full text-xs bg-blue-600 hover:bg-blue-500 text-white py-1 rounded">Configure</button>
+                            <button className="w-full text-xs bg-gray-700 hover:bg-gray-600 text-white py-1 rounded">Logs</button>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+        <div className="col-span-1 row-span-1 bg-gray-800 rounded-xl border border-gray-700 p-4 flex flex-col">
+            <h3 className="font-bold text-white mb-3">Latency Monitor</h3>
+            <div className="space-y-2 text-sm font-mono">
+                <div className="flex justify-between items-center"><span className="text-gray-400">CME (Chicago)</span><span className="text-green-400">0.8 ms</span></div>
+                <div className="flex justify-between items-center"><span className="text-gray-400">NYSE (New York)</span><span className="text-green-400">1.2 ms</span></div>
+                <div className="flex justify-between items-center"><span className="text-gray-400">EUREX (Frankfurt)</span><span className="text-yellow-400">72.5 ms</span></div>
+                <div className="flex justify-between items-center"><span className="text-gray-400">BINANCE (Tokyo)</span><span className="text-yellow-400">145.1 ms</span></div>
+            </div>
+        </div>
+        <div className="col-span-2 row-span-1 bg-gray-800 rounded-xl border border-gray-700 p-4 flex flex-col">
+            <h3 className="font-bold text-white mb-3">Live Trade Log</h3>
+            <div className="flex-1 bg-black/30 rounded p-2 font-mono text-xs text-green-400 overflow-y-auto custom-scrollbar">
+                <p>[14:32:10.152] PHOTON_ARB: BUY 100 ETH_FUT @ 3450.25</p>
+                <p>[14:32:10.153] PHOTON_ARB: SELL 100 ETH_FUT @ 3450.50 (CEX.IO)</p>
+                <p className="text-yellow-400">[14:32:11.430] LIQUIMAX: Quote update SPX_FUT 4450.00/4450.25</p>
+                <p>[14:32:11.981] VORTEX_SWEEP: Partial fill 50/200 BTC_FUT @ 68001.00</p>
+            </div>
+        </div>
+    </div>
+  );
+
+  const renderPortfolioConstructor = () => (
+    <div className="flex items-center justify-center h-full text-gray-500 flex-col">
+        <div className="text-6xl mb-4">🏗️</div>
+        <h3 className="text-2xl font-light">Portfolio Constructor Module Loading...</h3>
+        <p className="mt-2">This module is a work in progress.</p>
+    </div>
+  );
+
+  const renderMarketIntelligence = () => (
+    <div className="grid grid-cols-4 grid-rows-2 gap-6 h-full">
+        <div className="col-span-1 row-span-2 bg-gray-800 rounded-xl border border-gray-700 p-4 flex flex-col">
+            <h3 className="font-bold text-white mb-3">Live News Feed</h3>
+            <div className="space-y-4 overflow-y-auto custom-scrollbar">
+                {NEWS_FEED.map(item => (
+                    <div key={item.id} className="border-l-2 pl-3 border-gray-600">
+                        <div className="flex justify-between items-center">
+                            <span className="text-xs font-bold text-blue-400">{item.source}</span>
+                            <span className={`text-xs font-bold ${item.sentiment === 'Positive' ? 'text-green-400' : item.sentiment === 'Negative' ? 'text-red-400' : 'text-yellow-400'}`}>{item.sentiment}</span>
+                        </div>
+                        <p className="text-sm text-gray-200 mt-1">{item.headline}</p>
+                        <p className="text-xs text-gray-500 mt-1">{item.timestamp}</p>
+                    </div>
+                ))}
+            </div>
+        </div>
+        <div className="col-span-3 row-span-1 bg-gray-800 rounded-xl border border-gray-700 p-4">
+            <h3 className="font-bold text-white mb-3">Volatility Surface (SPX - 30D)</h3>
+            <div className="h-full w-full bg-gray-900/50 rounded flex items-center justify-center text-gray-500">
+                [Mock 3D Volatility Surface Chart]
+            </div>
+        </div>
+        <div className="col-span-2 row-span-1 bg-gray-800 rounded-xl border border-gray-700 p-4">
+            <h3 className="font-bold text-white mb-3">Global Macro Dashboard</h3>
+            {/* Mock data */}
+            <div className="grid grid-cols-2 gap-4 text-sm">
+                <div><span className="text-gray-400">US 10Y Yield:</span> <span className="text-white font-mono">4.25%</span></div>
+                <div><span className="text-gray-400">Fed Funds Rate:</span> <span className="text-white font-mono">5.50%</span></div>
+                <div><span className="text-gray-400">US CPI (YoY):</span> <span className="text-white font-mono">3.2%</span></div>
+                <div><span className="text-gray-400">DXY Index:</span> <span className="text-white font-mono">104.50</span></div>
+            </div>
+        </div>
+        <div className="col-span-1 row-span-1 bg-gray-800 rounded-xl border border-gray-700 p-4">
+            <h3 className="font-bold text-white mb-3">Economic Calendar</h3>
+            <div className="text-xs space-y-2">
+                <p><span className="font-bold text-yellow-400">Today 14:30:</span> US Jobless Claims</p>
+                <p><span className="font-bold text-gray-400">Tomorrow 08:00:</span> ECB Rate Decision</p>
+            </div>
+        </div>
+    </div>
+  );
+
+  const renderComplianceAudit = () => (
+    <div className="flex items-center justify-center h-full text-gray-500 flex-col">
+        <div className="text-6xl mb-4">🛡️</div>
+        <h3 className="text-2xl font-light">Compliance & Audit Module Loading...</h3>
+        <p className="mt-2">This module is a work in progress.</p>
+    </div>
+  );
+
+  const renderAnalytics = () => (
+    <div className="flex items-center justify-center h-full text-gray-500 flex-col">
+        <div className="text-6xl mb-4">📊</div>
+        <h3 className="text-2xl font-light">Analytics Module Loading...</h3>
+        <p className="mt-2">Connecting to Data Warehouse (Snowflake)...</p>
+    </div>
+  );
+
+  const renderSettings = () => (
+    <div className="p-4 bg-gray-800 rounded-xl border border-gray-700 h-full overflow-y-auto">
+        <h2 className="text-xl font-bold text-white mb-6">System Configuration</h2>
+        <div className="space-y-8">
+            <div>
+                <h3 className="text-lg font-semibold text-blue-400 mb-3">API Keys & Integrations</h3>
+                <div className="space-y-2">
+                    <div className="flex items-center justify-between"><span className="text-gray-300">Bloomberg Terminal</span> <button className="text-xs bg-green-600 text-white px-3 py-1 rounded">Connected</button></div>
+                    <div className="flex items-center justify-between"><span className="text-gray-300">Reuters Eikon</span> <button className="text-xs bg-gray-600 text-white px-3 py-1 rounded">Connect</button></div>
+                </div>
+            </div>
+            <div>
+                <h3 className="text-lg font-semibold text-blue-400 mb-3">Notification Preferences</h3>
+                <div className="space-y-2 text-gray-300">
+                    <label className="flex items-center"><input type="checkbox" className="mr-2" defaultChecked /> Email on critical risk alerts</label>
+                    <label className="flex items-center"><input type="checkbox" className="mr-2" /> Push notification for AI opportunities</label>
+                </div>
+            </div>
+            <div>
+                <h3 className="text-lg font-semibold text-blue-400 mb-3">Theme Customization</h3>
+                <div className="flex space-x-4">
+                    <button className="px-4 py-2 rounded bg-gray-700 border-2 border-blue-500">Dark Mode</button>
+                    <button className="px-4 py-2 rounded bg-gray-700">Light Mode</button>
+                </div>
+            </div>
+        </div>
+    </div>
+  );
+
   // --- SIDE CHAOS ---
 
   return (
@@ -648,14 +845,20 @@ const DerivativesDesk: React.FC = () => {
         </div>
         
         <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-            <div className="text-xs font-bold text-gray-500 uppercase px-4 py-2 mt-2">Main Modules</div>
-            <SidebarItem icon="ðŸ“Š" label="Risk Dashboard" active={activeTab === 'Dashboard'} onClick={() => setActiveTab('Dashboard')} />
-            <SidebarItem icon="âš¡" label="Trade Execution" active={activeTab === 'Trade'} onClick={() => setActiveTab('Trade')} />
-            <SidebarItem icon="ðŸ“ˆ" label="Analytics" active={activeTab === 'Analytics'} onClick={() => setActiveTab('Analytics')} />
+            <div className="text-xs font-bold text-gray-500 uppercase px-4 py-2 mt-2">Trading</div>
+            <SidebarItem icon="📈" label="Risk Dashboard" active={activeTab === 'Dashboard'} onClick={() => setActiveTab('Dashboard')} />
+            <SidebarItem icon="⚡" label="Trade Execution" active={activeTab === 'Trade'} onClick={() => setActiveTab('Trade')} />
+            <SidebarItem icon="🏗️" label="Portfolio Constructor" active={activeTab === 'Portfolio'} onClick={() => setActiveTab('Portfolio')} />
+            <SidebarItem icon="🚤" label="HFT Algo Lab" active={activeTab === 'HFT'} onClick={() => setActiveTab('HFT')} />
             
             <div className="text-xs font-bold text-gray-500 uppercase px-4 py-2 mt-6">Intelligence</div>
-            <SidebarItem icon="ðŸ§ " label="AI Laboratory" active={activeTab === 'AI_Lab'} onClick={() => setActiveTab('AI_Lab')} />
-            <SidebarItem icon="âš™ï¸ " label="System Settings" active={activeTab === 'Settings'} onClick={() => setActiveTab('Settings')} />
+            <SidebarItem icon="🌐" label="Market Intelligence" active={activeTab === 'Intel'} onClick={() => setActiveTab('Intel')} />
+            <SidebarItem icon="📊" label="Deep Analytics" active={activeTab === 'Analytics'} onClick={() => setActiveTab('Analytics')} />
+            <SidebarItem icon="🧠" label="AI Laboratory" active={activeTab === 'AI_Lab'} onClick={() => setActiveTab('AI_Lab')} />
+
+            <div className="text-xs font-bold text-gray-500 uppercase px-4 py-2 mt-6">System</div>
+            <SidebarItem icon="🛡️" label="Compliance & Audit" active={activeTab === 'Compliance'} onClick={() => setActiveTab('Compliance')} />
+            <SidebarItem icon="⚙️" label="System Settings" active={activeTab === 'Settings'} onClick={() => setActiveTab('Settings')} />
         </nav>
 
         <div className="p-4 border-t border-gray-800 bg-gray-900/50">
@@ -670,7 +873,7 @@ const DerivativesDesk: React.FC = () => {
             </div>
             <div className="mt-3 flex items-center justify-between text-xs text-gray-500">
                 <span>Latency: 12ms</span>
-                <span className="text-green-500">â—  Connected</span>
+                <span className="text-green-500">● Connected</span>
             </div>
         </div>
       </div>
@@ -683,8 +886,13 @@ const DerivativesDesk: React.FC = () => {
                 <h2 className="text-xl font-light text-gray-200">
                     {activeTab === 'Dashboard' && 'Global Risk Overview'}
                     {activeTab === 'Trade' && 'Execution Management System'}
+                    {activeTab === 'Portfolio' && 'Advanced Portfolio Construction'}
+                    {activeTab === 'HFT' && 'High-Frequency Trading Laboratory'}
+                    {activeTab === 'Intel' && 'Global Market Intelligence'}
+                    {activeTab === 'Analytics' && 'Portfolio Deep Analytics'}
                     {activeTab === 'AI_Lab' && 'Artificial Intelligence Hub'}
-                    {activeTab === 'Analytics' && 'Portfolio Analytics'}
+                    {activeTab === 'Compliance' && 'Compliance & Audit Terminal'}
+                    {activeTab === 'Settings' && 'System Configuration'}
                 </h2>
             </div>
 
@@ -701,7 +909,7 @@ const DerivativesDesk: React.FC = () => {
                 <div className="flex items-center space-x-3">
                     <button className="p-2 text-gray-400 hover:text-white transition-colors relative">
                         <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-                        ðŸ””
+                        🔔
                     </button>
                     <div className="h-8 w-[1px] bg-gray-700"></div>
                     <input 
@@ -723,21 +931,13 @@ const DerivativesDesk: React.FC = () => {
 
             {activeTab === 'Dashboard' && renderDashboard()}
             {activeTab === 'Trade' && renderTradeInterface()}
+            {activeTab === 'Portfolio' && renderPortfolioConstructor()}
+            {activeTab === 'HFT' && renderHFTAlgoLab()}
+            {activeTab === 'Intel' && renderMarketIntelligence()}
+            {activeTab === 'Analytics' && renderAnalytics()}
             {activeTab === 'AI_Lab' && renderAILab()}
-            {activeTab === 'Analytics' && (
-                <div className="flex items-center justify-center h-full text-gray-500 flex-col">
-                    <div className="text-6xl mb-4">ðŸš§</div>
-                    <h3 className="text-2xl font-light">Analytics Module Loading...</h3>
-                    <p className="mt-2">Connecting to Data Warehouse (Snowflake)...</p>
-                </div>
-            )}
-            {activeTab === 'Settings' && (
-                <div className="flex items-center justify-center h-full text-gray-500 flex-col">
-                    <div className="text-6xl mb-4">âš™ï¸ </div>
-                    <h3 className="text-2xl font-light">System Configuration</h3>
-                    <p className="mt-2">User permissions required for modification.</p>
-                </div>
-            )}
+            {activeTab === 'Compliance' && renderComplianceAudit()}
+            {activeTab === 'Settings' && renderSettings()}
         </main>
       </div>
     </div>
