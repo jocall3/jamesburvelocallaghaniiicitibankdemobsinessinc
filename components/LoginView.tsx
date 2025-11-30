@@ -107,6 +107,75 @@ const CredentialForm: React.FC<{ onLogin: () => void; isLoading: boolean; }> = (
     );
 };
 
+// Sub-component for Biometric authentication options
+const BiometricAuth: React.FC<{ onLogin: () => void; isLoading: boolean; }> = ({ onLogin, isLoading }) => (
+    <div className="space-y-4 animate-fade-in delay-300">
+        <p className="text-center text-sm text-gray-400">Authenticate using registered biological markers.</p>
+        <button
+            disabled={true}
+            className="w-full flex items-center justify-center py-3 px-4 border border-gray-700 rounded-lg text-gray-500 bg-gray-800/50 cursor-not-allowed"
+        >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.022 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
+            </svg>
+            Initiate Retinal Scan
+        </button>
+        <button
+            disabled={true}
+            className="w-full flex items-center justify-center py-3 px-4 border border-gray-700 rounded-lg text-gray-500 bg-gray-800/50 cursor-not-allowed"
+        >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.636 5.636a9 9 0 0112.728 0M8.464 15.536a5 5 0 01-7.072 0" />
+            </svg>
+            Analyze Voiceprint
+        </button>
+        <button
+            disabled={true}
+            className="w-full flex items-center justify-center py-3 px-4 border border-gray-700 rounded-lg text-gray-500 bg-gray-800/50 cursor-not-allowed"
+        >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 1 1 0 000-2z" clipRule="evenodd" />
+            </svg>
+            DNA Key Authentication
+        </button>
+    </div>
+);
+
+// Sub-component for Neural Interface authentication
+const NeuralAuth: React.FC<{ onLogin: () => void; isLoading: boolean; }> = ({ onLogin, isLoading }) => (
+    <div className="space-y-6 animate-fade-in delay-300 text-center">
+        <div className="flex justify-center items-center space-x-3">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-cyan-400" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round">
+               <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+               <path d="M15.5 14a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8"></path>
+               <path d="M8.5 14a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8"></path>
+               <path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-1.5"></path>
+               <path d="M6.5 16a3.5 3.5 0 0 1 0 -7h1.5"></path>
+               <path d="M16 5.5a3.5 3.5 0 0 0 -3.5 3.5v1.5a3.5 3.5 0 0 0 7 0v-1.5a3.5 3.5 0 0 0 -3.5 -3.5z"></path>
+               <path d="M8 5.5a3.5 3.5 0 0 1 3.5 3.5v1.5a3.5 3.5 0 0 1 -7 0v-1.5a3.5 3.5 0 0 1 3.5 -3.5z"></path>
+            </svg>
+            <h3 className="text-lg font-semibold text-white">Neural Interface Link</h3>
+        </div>
+        <div className="p-4 bg-gray-900/50 rounded-lg border border-gray-700">
+            <p className="text-sm text-gray-400">Cerebral Cortex Link Status:</p>
+            <p className="text-lg font-bold text-red-500 animate-pulse">DISCONNECTED</p>
+        </div>
+        <p className="text-xs text-gray-500">Requires authorized neuro-cybernetic hardware. Ensure your device is within the quantum entanglement field.</p>
+        <button
+            onClick={onLogin}
+            disabled={isLoading}
+            className="w-full py-3 px-4 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-cyan-500 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:scale-100"
+        >
+            {isLoading ? (
+                <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white mx-auto"></div>
+            ) : (
+                "Initiate Synaptic Handshake"
+            )}
+        </button>
+    </div>
+);
+
 // Sub-component for the footer message
 const FooterMessage: React.FC = () => (
     <div className="border-t border-gray-700 pt-6 animate-fade-in delay-500">
@@ -119,7 +188,7 @@ const FooterMessage: React.FC = () => (
     </div>
 );
 
-type AuthMethod = 'credentials' | 'sso';
+type AuthMethod = 'credentials' | 'sso' | 'biometric' | 'neural';
 
 const LoginView: React.FC = () => {
     const authContext = useContext(AuthContext);
@@ -134,6 +203,10 @@ const LoginView: React.FC = () => {
         switch (authMethod) {
             case 'sso':
                 return <SsoProviders onLogin={login} isLoading={isLoading} />;
+            case 'biometric':
+                return <BiometricAuth onLogin={login} isLoading={isLoading} />;
+            case 'neural':
+                return <NeuralAuth onLogin={login} isLoading={isLoading} />;
             case 'credentials':
             default:
                 return <CredentialForm onLogin={login} isLoading={isLoading} />;
@@ -145,18 +218,30 @@ const LoginView: React.FC = () => {
             <div className="w-full max-w-md p-8 space-y-8 bg-gray-800/80 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-700">
                 <LoginHeader />
                 
-                <div className="flex justify-center border-b border-gray-700">
+                <div className="flex justify-center flex-wrap border-b border-gray-700">
                     <button 
                         onClick={() => setAuthMethod('credentials')}
-                        className={`px-4 py-2 text-sm font-medium transition-colors duration-300 ${authMethod === 'credentials' ? 'border-b-2 border-cyan-500 text-white' : 'text-gray-400 hover:text-white'}`}
+                        className={`px-3 py-2 text-sm font-medium transition-colors duration-300 ${authMethod === 'credentials' ? 'border-b-2 border-cyan-500 text-white' : 'text-gray-400 hover:text-white'}`}
                     >
                         Credentials
                     </button>
                     <button 
                         onClick={() => setAuthMethod('sso')}
-                        className={`px-4 py-2 text-sm font-medium transition-colors duration-300 ${authMethod === 'sso' ? 'border-b-2 border-cyan-500 text-white' : 'text-gray-400 hover:text-white'}`}
+                        className={`px-3 py-2 text-sm font-medium transition-colors duration-300 ${authMethod === 'sso' ? 'border-b-2 border-cyan-500 text-white' : 'text-gray-400 hover:text-white'}`}
                     >
                         Single Sign-On
+                    </button>
+                    <button 
+                        onClick={() => setAuthMethod('biometric')}
+                        className={`px-3 py-2 text-sm font-medium transition-colors duration-300 ${authMethod === 'biometric' ? 'border-b-2 border-cyan-500 text-white' : 'text-gray-400 hover:text-white'}`}
+                    >
+                        Biometric
+                    </button>
+                    <button 
+                        onClick={() => setAuthMethod('neural')}
+                        className={`px-3 py-2 text-sm font-medium transition-colors duration-300 ${authMethod === 'neural' ? 'border-b-2 border-cyan-500 text-white' : 'text-gray-400 hover:text-white'}`}
+                    >
+                        Neural Link
                     </button>
                 </div>
 
