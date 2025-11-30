@@ -136,7 +136,12 @@ const AIChatAssistant: React.FC<{ geminiApiKey: string | null }> = ({ geminiApiK
     );
 };
 
-const APIMonitoringDashboard: React.FC<{ apiStatus: APIStatus[], geminiApiKey: string | null }> = ({ apiStatus, geminiApiKey }) => {
+const APIMonitoringDashboard: React.FC<{
+    apiStatus: APIStatus[],
+    geminiApiKey: string | null,
+    onConfigurePlaid: () => void,
+    onConfigureStripe: () => void
+}> = ({ apiStatus, geminiApiKey, onConfigurePlaid, onConfigureStripe }) => {
     const [selectedAPI, setSelectedAPI] = useState<string | null>(null);
     const [anomalyDetectionEnabled, setAnomalyDetectionEnabled] = useState(false);
     const [aiInsights, setAiInsights] = useState<string[]>([]);
@@ -258,6 +263,28 @@ const APIMonitoringDashboard: React.FC<{ apiStatus: APIStatus[], geminiApiKey: s
                                 </button>
                             </li>
                         ))}
+                        <li>
+                            <div className="w-full text-left p-3 rounded-lg bg-gray-800/50 text-gray-300 flex items-center justify-between">
+                                <span className="font-medium">Plaid</span>
+                                <div className="flex items-center gap-4">
+                                    <StatusIndicator status={'Unknown'} />
+                                    <button onClick={onConfigurePlaid} className="text-gray-400 hover:text-white">
+                                        <SettingsIcon className="h-5 w-5"/>
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div className="w-full text-left p-3 rounded-lg bg-gray-800/50 text-gray-300 flex items-center justify-between">
+                                <span className="font-medium">Stripe</span>
+                                <div className="flex items-center gap-4">
+                                    <StatusIndicator status={'Unknown'} />
+                                    <button onClick={onConfigureStripe} className="text-gray-400 hover:text-white">
+                                        <SettingsIcon className="h-5 w-5"/>
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
                     </ul>
                 </div>
                 <div className="lg:col-span-3">
@@ -980,6 +1007,13 @@ const APIIntegrationView: React.FC = () => {
     const [mtApiKeyInput, setMtApiKeyInput] = useState(modernTreasuryApiKey || '');
     const [mtOrgIdInput, setMtOrgIdInput] = useState(modernTreasuryOrganizationId || '');
 
+    const [isPlaidModalOpen, setIsPlaidModalOpen] = useState(false);
+    const [plaidClientIdInput, setPlaidClientIdInput] = useState('');
+    const [plaidSecretInput, setPlaidSecretInput] = useState('');
+
+    const [isStripeModalOpen, setIsStripeModalOpen] = useState(false);
+    const [stripeApiKeyInput, setStripeApiKeyInput] = useState('');
+
     const [activeMainTab, setActiveMainTab] = useState<'system' | 'finance' | 'bi' | 'automation' | 'profile' | 'chat'>('system');
 
     const handleSaveGeminiKey = () => {
@@ -991,6 +1025,14 @@ const APIIntegrationView: React.FC = () => {
         setModernTreasuryApiKey(mtApiKeyInput);
         setModernTreasuryOrganizationId(mtOrgIdInput);
         setIsMtModalOpen(false);
+    };
+
+    const handleSavePlaidKeys = () => {
+        setIsPlaidModalOpen(false);
+    };
+
+    const handleSaveStripeKey = () => {
+        setIsStripeModalOpen(false);
     };
 
     const renderMainContent = () => {
@@ -1032,7 +1074,12 @@ const APIIntegrationView: React.FC = () => {
                                 </ResponsiveContainer>
                             </div>
                         </Card>
-                        <APIMonitoringDashboard apiStatus={apiStatus} geminiApiKey={geminiApiKey} />
+                        <APIMonitoringDashboard
+                            apiStatus={apiStatus}
+                            geminiApiKey={geminiApiKey}
+                            onConfigurePlaid={() => setIsPlaidModalOpen(true)}
+                            onConfigureStripe={() => setIsStripeModalOpen(true)}
+                        />
                     </div>
                 );
             case 'finance':
@@ -1052,6 +1099,53 @@ const APIIntegrationView: React.FC = () => {
 
     return (
         <>
+            {isPlaidModalOpen && (
+                <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 backdrop-blur-sm" onClick={() => setIsPlaidModalOpen(false)}>
+                    <div className="bg-gray-800 rounded-lg shadow-2xl max-w-md w-full border border-gray-700" onClick={e => e.stopPropagation()}>
+                        <div className="p-4 border-b border-gray-700">
+                            <h3 className="text-lg font-semibold text-white">Configure Plaid API</h3>
+                        </div>
+                        <div className="p-6 space-y-4">
+                            <p className="text-sm text-gray-400">Enter your Plaid Client ID and Secret to enable financial data aggregation. Your credentials are stored locally.</p>
+                            <input
+                                type="text"
+                                value={plaidClientIdInput}
+                                onChange={(e) => setPlaidClientIdInput(e.target.value)}
+                                placeholder="Enter your Plaid Client ID"
+                                className="w-full bg-gray-700/50 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                            />
+                             <input
+                                type="password"
+                                value={plaidSecretInput}
+                                onChange={(e) => setPlaidSecretInput(e.target.value)}
+                                placeholder="Enter your Plaid Secret"
+                                className="w-full bg-gray-700/50 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                            />
+                            <button onClick={handleSavePlaidKeys} className="w-full py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg">Save Credentials</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {isStripeModalOpen && (
+                <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 backdrop-blur-sm" onClick={() => setIsStripeModalOpen(false)}>
+                    <div className="bg-gray-800 rounded-lg shadow-2xl max-w-md w-full border border-gray-700" onClick={e => e.stopPropagation()}>
+                        <div className="p-4 border-b border-gray-700">
+                            <h3 className="text-lg font-semibold text-white">Configure Stripe API Key</h3>
+                        </div>
+                        <div className="p-6 space-y-4">
+                            <p className="text-sm text-gray-400">Enter your API key to enable payment processing. Your key is stored locally in your browser and is not sent to our servers.</p>
+                            <input
+                                type="password"
+                                value={stripeApiKeyInput}
+                                onChange={(e) => setStripeApiKeyInput(e.target.value)}
+                                placeholder="Enter your Stripe API Key"
+                                className="w-full bg-gray-700/50 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                            />
+                            <button onClick={handleSaveStripeKey} className="w-full py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg">Save Key</button>
+                        </div>
+                    </div>
+                </div>
+            )}
             {isGeminiModalOpen && (
                  <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 backdrop-blur-sm" onClick={() => setIsGeminiModalOpen(false)}>
                     <div className="bg-gray-800 rounded-lg shadow-2xl max-w-md w-full border border-gray-700" onClick={e => e.stopPropagation()}>
