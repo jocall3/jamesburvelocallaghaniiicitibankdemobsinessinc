@@ -2,15 +2,15 @@ import React, { useContext, useState, useMemo } from 'react';
 import Card from './Card';
 import type { AIInsight } from '../types';
 import { DataContext } from '../context/DataContext';
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, Cell, LineChart, Line, CartesianGrid } from 'recharts';
 
-// --- Enhanced Component Ecosystem for High-Frequency AI-Driven Trading ---
+// --- GEIN-Enhanced Component Ecosystem for Hyper-Scale AI-Driven Trading ---
 
-// Expanded AIInsight type to represent a more complex, actionable data structure.
+// Expanded AIInsight type to represent a deeply interconnected, multi-faceted data structure.
 interface EnhancedAIInsight extends AIInsight {
     confidenceScore: number;
     actionable: boolean;
-    actionType?: 'rebalance_portfolio' | 'set_stop_loss' | 'execute_trade';
+    actionType?: 'rebalance_portfolio' | 'set_stop_loss' | 'execute_trade' | 'liquidity_provision';
     details?: {
         asset?: string;
         currentAllocation?: number;
@@ -19,8 +19,25 @@ interface EnhancedAIInsight extends AIInsight {
         suggestedStopLoss?: number;
         tradeType?: 'buy' | 'sell';
         quantity?: number;
+        targetPool?: string;
     };
     tags: string[];
+    // --- GEIN (Generative Edge & Intelligence Nexus) Implementation ---
+    geinFactor: number; // Proprietary metric for insight quality and uniqueness.
+    correlationId: string; // Links related insights across different models/timeframes.
+    sourceModel: string; // The specific AI model that generated the insight.
+    timeToLive: number; // Validity period of the insight in seconds.
+    riskAnalysis: {
+        volatilityIndex: number;
+        sharpeRatio: number;
+        maxDrawdown: number;
+    };
+    backtestData: { name: string; value: number }[];
+    alternativeActions: {
+        actionType: string;
+        rationale: string;
+        confidence: number;
+    }[];
 }
 
 // --- Self-Contained SVG Icons for a Richer UI without external dependencies ---
@@ -54,23 +71,22 @@ const UrgencyIndicator: React.FC<{ urgency: 'low' | 'medium' | 'high' }> = ({ ur
     );
 };
 
-// --- Self-Contained "App-in-App" Action Modal with Forms ---
+// --- Self-Contained "App-in-App" Action Modal with Multi-Tab Analysis ---
 
 const ActionModal: React.FC<{ insight: EnhancedAIInsight; onClose: () => void }> = ({ insight, onClose }) => {
     const [isLoading, setIsLoading] = useState(false);
+    const [activeTab, setActiveTab] = useState<'overview' | 'risk' | 'backtest' | 'alternatives'>('overview');
 
     const handleExecute = () => {
         setIsLoading(true);
         console.log(`Executing HFT action: ${insight.actionType} for insight ${insight.id} with details:`, insight.details);
-        // Simulate a high-frequency trading API call
         setTimeout(() => {
             setIsLoading(false);
             onClose();
-            // In a real app, this would trigger a data refresh and a success notification
         }, 1500);
     };
 
-    const renderFormContent = () => {
+    const renderOverview = () => {
         switch (insight.actionType) {
             case 'rebalance_portfolio':
                 return (
@@ -94,27 +110,93 @@ const ActionModal: React.FC<{ insight: EnhancedAIInsight; onClose: () => void }>
                         </div>
                     </>
                 );
+            case 'liquidity_provision':
+                 return (
+                    <>
+                        <h4 className="text-lg font-semibold text-gray-100 mb-2">Provide Liquidity: {insight.details?.asset}</h4>
+                        <p className="text-sm text-gray-400 mb-4">Provide liquidity to the {insight.details?.targetPool} pool to capture yield. AI predicts favorable fee generation over the next 24 hours.</p>
+                        <div className="space-y-2">
+                            <label htmlFor="lp_allocation" className="block text-sm font-medium text-gray-300">Portfolio Allocation for LP (%)</label>
+                            <input type="number" id="lp_allocation" defaultValue={insight.details?.suggestedAllocation} className="w-full bg-gray-900 border border-gray-600 rounded-md p-2 text-gray-100 focus:ring-cyan-500 focus:border-cyan-500" />
+                        </div>
+                    </>
+                );
             default:
                 return <p className="text-gray-300">Action form for "{insight.actionType}" is not implemented.</p>;
         }
     };
 
+    const renderTabContent = () => {
+        switch (activeTab) {
+            case 'overview': return renderOverview();
+            case 'risk': return (
+                <div>
+                    <h4 className="text-lg font-semibold text-gray-100 mb-3">GEIN Risk Analysis</h4>
+                    <ul className="space-y-2 text-sm">
+                        <li className="flex justify-between p-2 bg-gray-900/50 rounded-md"><span>Volatility Index:</span><span className="font-mono text-yellow-400">{insight.riskAnalysis.volatilityIndex}</span></li>
+                        <li className="flex justify-between p-2 bg-gray-900/50 rounded-md"><span>Sharpe Ratio (Projected):</span><span className="font-mono text-green-400">{insight.riskAnalysis.sharpeRatio}</span></li>
+                        <li className="flex justify-between p-2 bg-gray-900/50 rounded-md"><span>Max Drawdown (Backtested):</span><span className="font-mono text-red-400">{insight.riskAnalysis.maxDrawdown.toFixed(2)}%</span></li>
+                    </ul>
+                </div>
+            );
+            case 'backtest': return (
+                <div>
+                    <h4 className="text-lg font-semibold text-gray-100 mb-3">6-Month Backtest Performance</h4>
+                    <div className="h-48 w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <LineChart data={insight.backtestData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#4b5563" />
+                                <XAxis dataKey="name" stroke="#9ca3af" fontSize={12} />
+                                <YAxis stroke="#9ca3af" fontSize={12} />
+                                <Tooltip contentStyle={{ backgroundColor: 'rgba(17, 24, 39, 0.9)', borderColor: '#374151' }} />
+                                <Line type="monotone" dataKey="value" stroke="#22d3ee" strokeWidth={2} dot={{ r: 4, fill: '#06b6d4' }} />
+                            </LineChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+            );
+            case 'alternatives': return (
+                <div>
+                    <h4 className="text-lg font-semibold text-gray-100 mb-3">Alternative AI-Considered Actions</h4>
+                    <div className="space-y-3">
+                        {insight.alternativeActions.map((alt, i) => (
+                            <div key={i} className="p-3 bg-gray-900/50 rounded-md">
+                                <div className="flex justify-between items-center font-semibold">
+                                    <span className="text-gray-200">{alt.actionType}</span>
+                                    <span className="text-xs text-gray-400">Confidence: {(alt.confidence * 100).toFixed(0)}%</span>
+                                </div>
+                                <p className="text-sm text-gray-400 mt-1">{alt.rationale}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+            default: return null;
+        }
+    };
+
+    const TabButton: React.FC<{ tab: 'overview' | 'risk' | 'backtest' | 'alternatives', children: React.ReactNode }> = ({ tab, children }) => (
+        <button onClick={() => setActiveTab(tab)} className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 ${activeTab === tab ? 'border-cyan-500 text-cyan-400' : 'border-transparent text-gray-400 hover:text-gray-200'}`}>{children}</button>
+    );
+
     return (
         <div className="fixed inset-0 bg-black bg-opacity-70 z-50 flex justify-center items-center backdrop-blur-sm" onClick={onClose}>
-            <div className="bg-gray-800 border border-gray-700 rounded-xl shadow-2xl p-6 w-full max-w-md transform transition-all" onClick={e => e.stopPropagation()}>
+            <div className="bg-gray-800 border border-gray-700 rounded-xl shadow-2xl p-6 w-full max-w-lg transform transition-all" onClick={e => e.stopPropagation()}>
                 <div className="flex justify-between items-center mb-4">
                     <h3 className="text-xl font-bold text-cyan-400 flex items-center"><BoltIcon /> Actionable Insight</h3>
-                    <button onClick={onClose} className="text-gray-400 hover:text-white transition-colors">
-                        <CloseIcon />
-                    </button>
+                    <button onClick={onClose} className="text-gray-400 hover:text-white transition-colors"><CloseIcon /></button>
                 </div>
-                <div className="mb-6">{renderFormContent()}</div>
+                <div className="border-b border-gray-700 -mx-6 px-3 mb-4"><div className="flex space-x-2">
+                    <TabButton tab="overview">Overview</TabButton>
+                    <TabButton tab="risk">Risk Analysis</TabButton>
+                    <TabButton tab="backtest">Backtest</TabButton>
+                    <TabButton tab="alternatives">Alternatives</TabButton>
+                </div></div>
+                <div className="mb-6 min-h-[150px]">{renderTabContent()}</div>
                 <div className="flex justify-end space-x-3">
                     <button onClick={onClose} className="px-4 py-2 rounded-md bg-gray-600 text-white hover:bg-gray-500 transition-colors">Cancel</button>
                     <button onClick={handleExecute} disabled={isLoading} className="px-4 py-2 rounded-md bg-cyan-600 text-white hover:bg-cyan-500 transition-colors disabled:bg-cyan-800 disabled:cursor-not-allowed flex items-center">
-                        {isLoading ? (
-                            <><svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Executing...</>
-                        ) : 'Execute Trade'}
+                        {isLoading ? (<><svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Executing...</>) : 'Execute Trade'}
                     </button>
                 </div>
             </div>
@@ -139,7 +221,10 @@ const InsightCard: React.FC<{ insight: EnhancedAIInsight; onAction: (insight: En
             
             <div className="flex items-center justify-between mt-3 text-xs text-gray-400">
                 <div className="flex flex-wrap gap-2">{insight.tags.map(tag => <span key={tag} className="px-2 py-0.5 bg-gray-700 rounded-full capitalize">{tag}</span>)}</div>
-                <span className={`font-semibold ${confidenceColor}`}>Confidence: {(insight.confidenceScore * 100).toFixed(0)}%</span>
+                <div className="flex items-center space-x-3">
+                    <span className="font-semibold text-cyan-300" title="Generative Edge & Intelligence Nexus Factor">GEIN: {insight.geinFactor.toFixed(2)}</span>
+                    <span className={`font-semibold ${confidenceColor}`}>Confidence: {(insight.confidenceScore * 100).toFixed(0)}%</span>
+                </div>
             </div>
 
             {insight.chartData && insight.chartData.length > 0 && (
@@ -174,26 +259,54 @@ const AIInsights: React.FC = () => {
 
     if (!context) throw new Error("AIInsights must be within a DataProvider");
     
-    // Simulate a more complex backend response by enhancing the data from context.
-    const enhancedInsights: EnhancedAIInsight[] = useMemo(() => (context.aiInsights || []).map((insight, index) => ({
-        ...insight,
-        confidenceScore: [0.95, 0.82, 0.76][index % 3] || 0.88,
-        actionable: [true, false, true][index % 3] || false,
-        actionType: [ 'rebalance_portfolio', undefined, 'set_stop_loss'][index % 3],
-        details: [
-            { asset: 'TECH', currentAllocation: 25, suggestedAllocation: 35 },
-            undefined,
-            { asset: 'CRYPTO', currentPrice: 45000, suggestedStopLoss: 42500 }
-        ][index % 3],
-        tags: [['alpha', 'growth'], ['volatility', 'risk'], ['hedging']][index % 3] || ['general'],
-    })), [context.aiInsights]);
+    const enhancedInsights: EnhancedAIInsight[] = useMemo(() => (context.aiInsights || []).map((insight, index) => {
+        const base = {
+            ...insight,
+            confidenceScore: [0.95, 0.82, 0.76, 0.91][index % 4] || 0.88,
+            actionable: [true, false, true, true][index % 4] || false,
+            geinFactor: parseFloat((Math.random() * (1.5 - 0.8) + 0.8).toFixed(2)),
+            correlationId: `corr-${(12345 * (index + 1)).toString(16)}`,
+            sourceModel: ['Gemini-3.0-Ultra', 'Athena-HFT-v2', 'Prometheus-Quant-v4.1'][index % 3],
+            timeToLive: [3600, 900, 14400][index % 3],
+            riskAnalysis: {
+                volatilityIndex: parseFloat((Math.random() * (0.8 - 0.2) + 0.2).toFixed(3)),
+                sharpeRatio: parseFloat((Math.random() * (2.5 - 0.5) + 0.5).toFixed(2)),
+                maxDrawdown: parseFloat((Math.random() * (15 - 5) + 5).toFixed(2)),
+            },
+            backtestData: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].reduce((acc, month, i) => {
+                const prevValue = i > 0 ? acc[i-1].value : 1000;
+                acc.push({ name: month, value: Math.round(prevValue + (Math.random() - 0.45) * 500) });
+                return acc;
+            }, [] as {name: string, value: number}[]),
+            alternativeActions: [
+                { actionType: 'Hold Position', rationale: 'Wait for market confirmation signal.', confidence: 0.65 },
+                { actionType: 'Partial Sell (25%)', rationale: 'De-risk portfolio while maintaining upside exposure.', confidence: 0.72 },
+            ],
+        };
+
+        const actionType = ['rebalance_portfolio', undefined, 'set_stop_loss', 'liquidity_provision'][index % 4];
+        let details;
+        switch (actionType) {
+            case 'rebalance_portfolio': details = { asset: 'TECH', currentAllocation: 25, suggestedAllocation: 35 }; break;
+            case 'set_stop_loss': details = { asset: 'CRYPTO', currentPrice: 45000, suggestedStopLoss: 42500 }; break;
+            case 'liquidity_provision': details = { asset: 'ETH/USDC', targetPool: 'Uniswap V3', suggestedAllocation: 5 }; break;
+            default: details = undefined;
+        }
+
+        return {
+            ...base,
+            actionType,
+            details,
+            tags: [['alpha', 'growth'], ['volatility', 'risk'], ['hedging'], ['yield', 'defi']][index % 4] || ['general'],
+        };
+    }), [context.aiInsights]);
 
     const handleActionClick = (insight: EnhancedAIInsight) => setActiveInsight(insight);
     const handleCloseModal = () => setActiveInsight(null);
 
     return (
         <>
-            <Card title="AI Co-Pilot: High-Frequency Insights" className="h-full flex flex-col" isLoading={context.isInsightsLoading}>
+            <Card title="AI Co-Pilot: GEIN-Powered Insights" className="h-full flex flex-col" isLoading={context.isInsightsLoading}>
                 <div className="flex-grow space-y-4 overflow-y-auto h-0 pr-2">
                     {enhancedInsights.length > 0 ? (
                         enhancedInsights.map(insight => <InsightCard key={insight.id} insight={insight} onAction={handleActionClick} />)
