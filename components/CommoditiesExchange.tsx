@@ -1,27 +1,36 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 
-const CommoditiesExchangeAnimationStyles = React.memo(() => {
+const CommoditiesExchangeAnimationStyles = () => {
   useEffect(() => {
+    const styleId = 'commodities-exchange-animations';
+    if (document.getElementById(styleId)) {
+      return;
+    }
+
     const style = document.createElement('style');
+    style.id = styleId;
     style.innerHTML = `
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #0f172a; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
-        @keyframes price-flash-up { 0% { background-color: transparent; } 50% { background-color: rgba(16, 185, 129, 0.3); } 100% { background-color: transparent; } }
-        @keyframes price-flash-down { 0% { background-color: transparent; } 50% { background-color: rgba(239, 68, 68, 0.3); } 100% { background-color: transparent; } }
-        .price-up-flash { animation: price-flash-up 0.5s ease-out; }
-        .price-down-flash { animation: price-flash-down 0.5s ease-out; }
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: #0f172a; }
+      ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: #475569; }
+      @keyframes price-flash-up { 0% { background-color: transparent; } 50% { background-color: rgba(16, 185, 129, 0.3); } 100% { background-color: transparent; } }
+      @keyframes price-flash-down { 0% { background-color: transparent; } 50% { background-color: rgba(239, 68, 68, 0.3); } 100% { background-color: transparent; } }
+      .price-up-flash { animation: price-flash-up 0.5s ease-out; }
+      .price-down-flash { animation: price-flash-down 0.5s ease-out; }
     `;
     document.head.appendChild(style);
 
     return () => {
-      document.head.removeChild(style);
+      const styleElement = document.getElementById(styleId);
+      if (styleElement) {
+        document.head.removeChild(styleElement);
+      }
     };
   }, []);
 
   return null;
-});
+};
 
 // --- Core Types & Interfaces ---
 
