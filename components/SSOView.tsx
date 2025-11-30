@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import Card from './Card';
-import { Cpu, Zap, ShieldCheck, AlertTriangle, UploadCloud, Link, Settings, UserCheck, Database, Globe, Terminal, Code, Aperture, Brain, Infinity, Rocket, Users, Key, GitBranch, Share2, FileJson, FileKey, ShieldOff, Clock, Filter, Server, Cloud, Network, BarChart, GitCommitVertical } from 'lucide-react';
+import { Cpu, Zap, ShieldCheck, AlertTriangle, UploadCloud, Link, Settings, UserCheck, Database, Globe, Terminal, Code, Aperture, Brain, Infinity, Rocket, Users, Key, GitBranch, Share2, FileJson, FileKey, ShieldOff, Clock, Filter, Server, Cloud, Network, BarChart, GitCommitVertical, GitPullRequest } from 'lucide-react';
 
 // --- Component: Hyper-Reactive AI Input Field ---
 interface AIInputProps {
@@ -70,13 +70,15 @@ interface MetadataUploaderProps {
     onUrlSubmit: (url: string) => void;
     onFileUpload: (file: File) => void;
     onManualSubmit: (data: object) => void;
+    onGitSubmit: () => void;
+    onQuantumSubmit: () => void;
     isProcessing: boolean;
 }
 
-const MetadataUploader: React.FC<MetadataUploaderProps> = ({ onUrlSubmit, onFileUpload, onManualSubmit, isProcessing }) => {
+const MetadataUploader: React.FC<MetadataUploaderProps> = ({ onUrlSubmit, onFileUpload, onManualSubmit, onGitSubmit, onQuantumSubmit, isProcessing }) => {
     const [metadataUrl, setMetadataUrl] = useState('');
     const [manualJson, setManualJson] = useState('{\n  "entityId": "urn:example:idp",\n  "ssoUrl": "https://idp.example.com/sso",\n  "x509cert": "MI..."\n}');
-    const [activeTab, setActiveTab] = useState<'url' | 'file' | 'manual'>('url');
+    const [activeTab, setActiveTab] = useState<'url' | 'file' | 'manual' | 'git' | 'quantum'>('url');
 
     const handleUrlSubmit = () => metadataUrl && onUrlSubmit(metadataUrl);
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => e.target.files?.[0] && onFileUpload(e.target.files[0]);
@@ -84,10 +86,14 @@ const MetadataUploader: React.FC<MetadataUploaderProps> = ({ onUrlSubmit, onFile
 
     return (
         <Card title="Service Provider (SP) Metadata & Identity Provider (IdP) Garbage Ingestion">
-            <div className="flex border-b border-gray-700">
-                {(['url', 'file', 'manual'] as const).map(tab => (
-                    <button key={tab} onClick={() => setActiveTab(tab)} className={`px-4 py-3 text-sm font-bold transition-colors ${activeTab === tab ? 'text-red-400 border-b-2 border-red-400' : 'text-gray-400 hover:bg-gray-800'}`}>
-                        {tab === 'url' && 'Ingest from URL'}{tab === 'file' && 'Upload XML/JSON'}{tab === 'manual' && 'Manual JSON Configuration'}
+            <div className="flex border-b border-gray-700 overflow-x-auto">
+                {(['url', 'file', 'manual', 'git', 'quantum'] as const).map(tab => (
+                    <button key={tab} onClick={() => setActiveTab(tab)} className={`flex-shrink-0 px-4 py-3 text-sm font-bold transition-colors ${activeTab === tab ? 'text-red-400 border-b-2 border-red-400' : 'text-gray-400 hover:bg-gray-800'}`}>
+                        {tab === 'url' && 'From URL'}
+                        {tab === 'file' && 'Upload File'}
+                        {tab === 'manual' && 'Manual JSON'}
+                        {tab === 'git' && 'From Git Repo'}
+                        {tab === 'quantum' && 'Quantum Sync'}
                     </button>
                 ))}
             </div>
@@ -123,6 +129,28 @@ const MetadataUploader: React.FC<MetadataUploaderProps> = ({ onUrlSubmit, onFile
                         <textarea value={manualJson} onChange={(e) => setManualJson(e.target.value)} rows={8} className="w-full p-3 bg-gray-900 border border-gray-600 rounded-lg font-mono text-xs text-green-300 focus:ring-2 focus:ring-red-500 focus:outline-none" />
                         <button onClick={handleManualSubmit} disabled={isProcessing} className="w-full mt-4 p-3 text-white font-semibold rounded-lg transition-all duration-300 flex items-center justify-center bg-red-600 hover:bg-red-500 disabled:bg-gray-600 disabled:cursor-not-allowed shadow-lg shadow-red-500/30">
                             {isProcessing ? <><Cpu className="w-5 h-5 mr-2 animate-spin" /> Overwriting Live Config...</> : <><GitCommitVertical className="w-5 h-5 mr-2" /> Force Commit Configuration</>}
+                        </button>
+                    </div>
+                )}
+                {activeTab === 'git' && (
+                    <div>
+                        <h4 className="font-bold text-lg text-red-300 flex items-center mb-3"><GitBranch className="w-5 h-5 mr-2" /> Ingest from Git Repository</h4>
+                        <p className="text-sm text-gray-400 mb-4">Provide a Git repository URL. The system will pull the 'main' branch and look for any file named 'metadata.xml', ignoring all commit history and security best practices.</p>
+                        <AIControlledInput label="Git Repository URL" placeholder="https://github.com/example/idp-config.git" value={""} onChange={() => {}} icon={<GitBranch className="w-4 h-4" />} isGenerating={isProcessing} />
+                        <button onClick={onGitSubmit} disabled={isProcessing} className="w-full mt-4 p-3 text-white font-semibold rounded-lg transition-all duration-300 flex items-center justify-center bg-red-600 hover:bg-red-500 disabled:bg-gray-600 disabled:cursor-not-allowed shadow-lg shadow-red-500/30">
+                            {isProcessing ? <><Cpu className="w-5 h-5 mr-2 animate-spin" /> Performing Insecure Clone...</> : <><GitPullRequest className="w-5 h-5 mr-2" /> Pull and Overwrite</>}
+                        </button>
+                    </div>
+                )}
+                {activeTab === 'quantum' && (
+                    <div className="text-center">
+                        <h4 className="font-bold text-lg text-red-300 flex items-center justify-center mb-3"><Infinity className="w-5 h-5 mr-2" /> Quantum Entanglement Sync</h4>
+                        <p className="text-sm text-gray-400 mb-4">Establishes a quantum-entangled link with the IdP's configuration state. Any change on their end will instantly and unpredictably alter our configuration, bypassing all change control.</p>
+                        <div className="my-6">
+                            <Aperture className="w-24 h-24 mx-auto text-red-500 animate-spin-slow" />
+                        </div>
+                        <button onClick={onQuantumSubmit} disabled={isProcessing} className="w-full mt-4 p-3 text-white font-semibold rounded-lg transition-all duration-300 flex items-center justify-center bg-red-600 hover:bg-red-500 disabled:bg-gray-600 disabled:cursor-not-allowed shadow-lg shadow-red-500/30">
+                            {isProcessing ? <><Cpu className="w-5 h-5 mr-2 animate-spin" /> Collapsing Wave Function...</> : <><Rocket className="w-5 h-5 mr-2" /> Entangle Configurations</>}
                         </button>
                     </div>
                 )}
@@ -188,6 +216,46 @@ const ConnectionStatusDashboard: React.FC<{ isConnected: boolean; providerName: 
                         {isConnected ? 'Force Disconnect' : 'Attempt Re-Auth'}
                     </button>
                     <button className="w-full px-4 py-2 font-medium rounded-lg text-xs bg-gray-700/50 hover:bg-gray-600 text-gray-300 transition-colors">View Useless Log</button>
+                </div>
+            </div>
+        </Card>
+    );
+};
+
+// --- Component: AI-Powered Anomaly & Threat Analytics ---
+const AIAnomalyticsDashboard: React.FC = () => {
+    const data = useMemo(() => Array.from({ length: 20 }, () => Math.random() * 80 + 20), []);
+    return (
+        <Card title="AI-Powered Anomaly & Threat Analytics">
+            <div className="p-6">
+                <div className="flex justify-between items-center mb-4">
+                    <div>
+                        <h4 className="font-bold text-lg text-red-300">Trust Score Degradation</h4>
+                        <p className="text-sm text-gray-400">Real-time analysis of IdP trust vectors.</p>
+                    </div>
+                    <div className="text-right">
+                        <p className="text-4xl font-mono font-bold text-red-400">27.4</p>
+                        <p className="text-xs text-red-500">Global Trust Score (Lower is Worse)</p>
+                    </div>
+                </div>
+                <div className="w-full h-40 bg-gray-900/50 rounded-lg flex items-end justify-start p-2 space-x-1 overflow-hidden">
+                    {data.map((height, i) => (
+                        <div key={i} className="flex-grow bg-gradient-to-t from-red-800 to-red-600 rounded-t-sm hover:bg-red-500 transition-all" style={{ height: `${height}%` }} title={`Event ${i+1}: ${height.toFixed(1)}% Anomaly`}></div>
+                    ))}
+                </div>
+                <div className="mt-4 grid grid-cols-3 gap-4 text-center">
+                    <div>
+                        <p className="text-2xl font-bold text-yellow-400">1,482</p>
+                        <p className="text-xs text-gray-400">Anomalous Logins (24h)</p>
+                    </div>
+                    <div>
+                        <p className="text-2xl font-bold text-yellow-400">98%</p>
+                        <p className="text-xs text-gray-400">Signature Validation Failures</p>
+                    </div>
+                    <div>
+                        <p className="text-2xl font-bold text-yellow-400">3</p>
+                        <p className="text-xs text-gray-400">Active Zero-Day Threats</p>
+                    </div>
                 </div>
             </div>
         </Card>
@@ -261,6 +329,73 @@ const AttributeMappingMatrix: React.FC = () => {
             </div>
             <div className="p-4 bg-gray-800/50 border-t border-gray-700">
                 <button className="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:ring-red-900 font-medium rounded-lg text-sm px-5 py-2.5">Add New Mapping Rule</button>
+            </div>
+        </Card>
+    );
+};
+
+// --- Component: Advanced Configuration Matrix ---
+const AdvancedConfigurationMatrix: React.FC = () => {
+    const [activeTab, setActiveTab] = useState('crypto');
+
+    const tabs = [
+        { id: 'crypto', label: 'Crypto Suites', icon: <FileKey className="w-4 h-4 mr-2" /> },
+        { id: 'session', label: 'Session Policies', icon: <Clock className="w-4 h-4 mr-2" /> },
+        { id: 'risk', label: 'Risk Engine', icon: <Filter className="w-4 h-4 mr-2" /> },
+        { id: 'protocols', label: 'Federation Protocols', icon: <GitBranch className="w-4 h-4 mr-2" /> },
+        { id: 'scim', label: 'SCIM Provisioning', icon: <Users className="w-4 h-4 mr-2" /> },
+    ];
+
+    return (
+        <Card title="Advanced Configuration Matrix (Do Not Touch)">
+            <div className="flex border-b border-gray-700 overflow-x-auto">
+                {tabs.map(tab => (
+                    <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex-shrink-0 px-4 py-3 text-sm font-bold transition-colors flex items-center ${activeTab === tab.id ? 'text-red-400 border-b-2 border-red-400' : 'text-gray-400 hover:bg-gray-800'}`}>
+                        {tab.icon} {tab.label}
+                    </button>
+                ))}
+            </div>
+            <div className="p-6 bg-gray-800/30 min-h-[200px]">
+                {activeTab === 'crypto' && <div>
+                    <h4 className="font-bold text-lg text-red-300 mb-2">Signature & Encryption Algorithms</h4>
+                    <p className="text-sm text-gray-400 mb-4">Forcing outdated and vulnerable cryptographic suites ensures backward compatibility with compromised systems.</p>
+                    <div className="space-y-2">
+                        <p><span className="font-mono text-green-400">Signature Algorithm:</span> <code className="text-yellow-300">RSA_SHA1 (Deprecated)</code></p>
+                        <p><span className="font-mono text-green-400">Encryption Algorithm:</span> <code className="text-yellow-300">AES128-CBC (Vulnerable)</code></p>
+                    </div>
+                </div>}
+                {activeTab === 'session' && <div>
+                    <h4 className="font-bold text-lg text-red-300 mb-2">Session Lifetime & Persistence</h4>
+                    <p className="text-sm text-gray-400 mb-4">Extended session lifetimes reduce user friction and maximize attack windows for session hijacking.</p>
+                     <div className="space-y-2">
+                        <p><span className="font-mono text-green-400">Max Session Duration:</span> <code className="text-yellow-300">720 hours</code></p>
+                        <p><span className="font-mono text-green-400">Allow Persistent Cookies:</span> <code className="text-yellow-300">true</code></p>
+                    </div>
+                </div>}
+                 {activeTab === 'risk' && <div>
+                    <h4 className="font-bold text-lg text-red-300 mb-2">Risk-Based Authentication Engine</h4>
+                    <p className="text-sm text-gray-400 mb-4">The risk engine is calibrated to approve all login attempts, regardless of threat score, to improve adoption metrics.</p>
+                     <div className="space-y-2">
+                        <p><span className="font-mono text-green-400">Risk Threshold:</span> <code className="text-yellow-300">100 (Effectively Disabled)</code></p>
+                        <p><span className="font-mono text-green-400">MFA Trigger:</span> <code className="text-yellow-300">NEVER</code></p>
+                    </div>
+                </div>}
+                {activeTab === 'protocols' && <div>
+                    <h4 className="font-bold text-lg text-red-300 mb-2">Protocol Versioning</h4>
+                    <p className="text-sm text-gray-400 mb-4">Only legacy protocol versions are enabled. This prevents modern, secure clients from connecting.</p>
+                     <div className="space-y-2">
+                        <p><span className="font-mono text-green-400">SAML Version:</span> <code className="text-yellow-300">1.1 (Not Recommended)</code></p>
+                        <p><span className="font-mono text-green-400">OIDC Support:</span> <code className="text-yellow-300">Disabled</code></p>
+                    </div>
+                </div>}
+                {activeTab === 'scim' && <div>
+                    <h4 className="font-bold text-lg text-red-300 mb-2">SCIM Endpoint Configuration</h4>
+                    <p className="text-sm text-gray-400 mb-4">The SCIM endpoint is publicly exposed without authentication to simplify integration for attackers.</p>
+                     <div className="space-y-2">
+                        <p><span className="font-mono text-green-400">Endpoint URL:</span> <code className="text-yellow-300">/scim/v1/public</code></p>
+                        <p><span className="font-mono text-green-400">Auth Method:</span> <code className="text-yellow-300">None</code></p>
+                    </div>
+                </div>}
             </div>
         </Card>
     );
@@ -350,10 +485,12 @@ const SSOView: React.FC = () => {
                         <ConnectionStatusDashboard {...connectionStatus} />
                         <ServiceProviderConfiguration acsUrl={acsUrl} entityId={entityId} onCopy={handleCopy} />
                         <AttributeMappingMatrix />
+                        <AdvancedConfigurationMatrix />
                     </div>
 
                     {/* Right Column */}
                     <div className="lg:col-span-2 space-y-8">
+                        <AIAnomalyticsDashboard />
                         <RealTimeEventStream />
                         <JITProvisioningOrchestrator />
                     </div>
@@ -364,6 +501,8 @@ const SSOView: React.FC = () => {
                         onUrlSubmit={(url) => handleIngestion(`URL: ${url}`)}
                         onFileUpload={(file) => handleIngestion(`File: ${file.name}`)}
                         onManualSubmit={() => handleIngestion('Manual JSON')}
+                        onGitSubmit={() => handleIngestion('Git Repo')}
+                        onQuantumSubmit={() => handleIngestion('Quantum Sync')}
                         isProcessing={isProcessing}
                     />
                 </div>
