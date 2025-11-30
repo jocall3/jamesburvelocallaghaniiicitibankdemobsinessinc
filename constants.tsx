@@ -1,9 +1,11 @@
-
 import React from 'react';
 import { View } from './types';
 import { 
     LayoutDashboard, CreditCard, PieChart, TrendingUp, Shield, Settings, 
-    Briefcase, Globe, DollarSign, Link, Cpu, Lock, Send
+    Briefcase, Globe, DollarSign, Link, Cpu, Lock, Send, Wallet, Home,
+    Receipt, Users, LineChart, Network, Bot, History, Monitor, Gauge,
+    BrainCircuit, Atom, KeyRound, Newspaper, MessageSquare, Code, Webhook,
+    Book, UserCog, Bell, Palette, Landmark, ArrowRightLeft
 } from 'lucide-react';
 
 export type NavItem = {
@@ -17,33 +19,128 @@ export type NavItem = {
     items?: { title: string; view: View; icon?: any }[];
 };
 
+// This is the new, expansive navigation structure.
+// It utilizes the 'items' property for sub-menus, creating a richer,
+// more organized sidebar experience as per the expansive requirements.
+// All new 'View' entries are assumed to be defined in the './types' file.
 export const NAV_ITEMS: NavItem[] = [
     { type: 'header', label: 'Personal Banking' },
     { id: View.Dashboard, label: 'Dashboard', icon: <LayoutDashboard /> },
-    { id: View.Transactions, label: 'Transactions', icon: <CreditCard /> },
-    { id: View.SendMoney, label: 'Send Money', icon: <Send /> },
-    { id: View.Budgets, label: 'Budgets', icon: <PieChart /> },
-    { id: View.Investments, label: 'Investments', icon: <TrendingUp /> },
-    { id: View.FinancialGoals, label: 'Goals', icon: <Globe /> },
-    { id: View.CreditHealth, label: 'Credit Health', icon: <Shield /> },
+    { 
+        label: 'Accounts', 
+        icon: <Wallet />,
+        items: [
+            { title: 'Checking & Savings', view: View.CheckingAndSavings, icon: <Landmark /> },
+            { title: 'Credit Cards', view: View.CreditCards, icon: <CreditCard /> },
+            { title: 'Mortgages & Loans', view: View.MortgagesAndLoans, icon: <Home /> },
+        ]
+    },
+    { id: View.Transactions, label: 'Transactions', icon: <ArrowRightLeft /> },
+    { 
+        label: 'Transfers & Payments', 
+        icon: <Send />,
+        items: [
+            { title: 'Send Money', view: View.SendMoney, icon: <Send /> },
+            { title: 'Bill Pay', view: View.BillPay, icon: <Receipt /> },
+            { title: 'P2P Transfers', view: View.P2PTransfers, icon: <Users /> },
+        ]
+    },
+    { 
+        label: 'Wealth Management', 
+        icon: <TrendingUp />,
+        items: [
+            { title: 'Budgets', view: View.Budgets, icon: <PieChart /> },
+            { title: 'Investments', view: View.Investments, icon: <TrendingUp /> },
+            { title: 'Financial Goals', view: View.FinancialGoals, icon: <Globe /> },
+            { title: 'Credit Health', view: View.CreditHealth, icon: <Shield /> },
+        ]
+    },
     
     { type: 'divider', label: 'divider' },
-    { type: 'header', label: 'Enterprise' },
+    { type: 'header', label: 'Enterprise Solutions' },
     { id: View.CorporateCommand, label: 'Corporate Command', icon: <Briefcase /> },
-    { id: View.DataNetwork, label: 'Data Network (Plaid)', icon: <Link /> },
-    { id: View.Payments, label: 'Payments (Stripe)', icon: <DollarSign /> },
-    { id: View.CardPrograms, label: 'Card Programs (Marqeta)', icon: <CreditCard /> },
-    { id: View.ModernTreasury, label: 'Treasury', icon: <DollarSign /> },
+    { 
+        label: 'Treasury & Payments', 
+        icon: <DollarSign />,
+        items: [
+            { title: 'Treasury Hub', view: View.ModernTreasury, icon: <DollarSign /> },
+            { title: 'Global Payments (Stripe)', view: View.Payments, icon: <CreditCard /> },
+            { title: 'Cash Flow Analytics', view: View.CashFlowAnalytics, icon: <LineChart /> },
+        ]
+    },
+    { 
+        label: 'Connectivity & Cards', 
+        icon: <Link />,
+        items: [
+            { title: 'Data Network (Plaid)', view: View.DataNetwork, icon: <Link /> },
+            { title: 'Card Programs (Marqeta)', view: View.CardPrograms, icon: <CreditCard /> },
+            { title: 'API Gateway', view: View.ApiGateway, icon: <Network /> },
+        ]
+    },
     
     { type: 'divider', label: 'divider' },
-    { type: 'header', label: 'Intelligence' },
-    { id: View.AIAdvisor, label: 'AI Advisor', icon: <Cpu /> },
-    { id: View.QuantumWeaver, label: 'Quantum Weaver', icon: <Cpu /> },
+    { type: 'header', label: 'High-Frequency Trading' },
+    { id: View.HFTTradingDesk, label: 'Trading Desk', icon: <Gauge /> },
+    { 
+        label: 'Algorithmic Strategies', 
+        icon: <Bot />,
+        items: [
+            { title: 'Strategy Builder', view: View.HFTStrategyBuilder, icon: <Bot /> },
+            { title: 'Backtesting Engine', view: View.HFTBacktestingEngine, icon: <History /> },
+            { title: 'Live Execution Monitor', view: View.HFTLiveExecution, icon: <Monitor /> },
+        ]
+    },
+    { 
+        label: 'Market Data & Risk', 
+        icon: <LineChart />,
+        items: [
+            { title: 'Real-time Feeds', view: View.HFTRealTimeFeeds, icon: <LineChart /> },
+            { title: 'Portfolio Analysis', view: View.HFTPortfolioAnalysis, icon: <PieChart /> },
+            { title: 'Compliance Dashboard', view: View.HFTCompliance, icon: <Shield /> },
+        ]
+    },
+
+    { type: 'divider', label: 'divider' },
+    { type: 'header', label: 'Global Intelligence' },
+    { id: View.AIAdvisor, label: 'AI Financial Advisor', icon: <BrainCircuit /> },
+    { 
+        label: 'Quantum Weaver', 
+        icon: <Atom />,
+        items: [
+            { title: 'Quantum Analytics', view: View.QuantumAnalytics, icon: <Atom /> },
+            { title: 'Cryptographic Security', view: View.QuantumCryptography, icon: <KeyRound /> },
+        ]
+    },
+    { 
+        label: 'Market Sentience', 
+        icon: <Globe />,
+        items: [
+            { title: 'Global News Feed', view: View.GlobalNewsFeed, icon: <Newspaper /> },
+            { title: 'Social Sentiment Analysis', view: View.SocialSentiment, icon: <MessageSquare /> },
+        ]
+    },
     
     { type: 'divider', label: 'divider' },
     { type: 'header', label: 'System' },
     { id: View.SecurityCenter, label: 'Security Center', icon: <Lock /> },
-    { id: View.Settings, label: 'Settings', icon: <Settings /> },
+    { 
+        label: 'Settings', 
+        icon: <Settings />,
+        items: [
+            { title: 'Profile & Users', view: View.Settings, icon: <UserCog /> },
+            { title: 'Notifications', view: View.Notifications, icon: <Bell /> },
+            { title: 'Appearance', view: View.Appearance, icon: <Palette /> },
+        ]
+    },
+    { 
+        label: 'Developer Hub', 
+        icon: <Code />,
+        items: [
+            { title: 'API Keys', view: View.ApiKeys, icon: <KeyRound /> },
+            { title: 'Webhooks', view: View.Webhooks, icon: <Webhook /> },
+            { title: 'Documentation', view: View.Documentation, icon: <Book /> },
+        ]
+    },
 ];
 
 export const banks = [
@@ -52,4 +149,7 @@ export const banks = [
     { id: 'ins_3', name: 'Wells Fargo', institution_id: 'ins_3', logo: <div className="w-full h-full bg-yellow-600 flex items-center justify-center text-white font-bold">WF</div> },
     { id: 'ins_4', name: 'Citi', institution_id: 'ins_4', logo: <div className="w-full h-full bg-blue-400 flex items-center justify-center text-white font-bold">Citi</div> },
     { id: 'ins_5', name: 'US Bank', institution_id: 'ins_5', logo: <div className="w-full h-full bg-blue-800 flex items-center justify-center text-white font-bold">USB</div> },
+    { id: 'ins_6', name: 'Goldman Sachs', institution_id: 'ins_6', logo: <div className="w-full h-full bg-blue-900 flex items-center justify-center text-white font-bold">GS</div> },
+    { id: 'ins_7', name: 'Morgan Stanley', institution_id: 'ins_7', logo: <div className="w-full h-full bg-gray-700 flex items-center justify-center text-white font-bold">MS</div> },
+    { id: 'ins_8', name: 'Capital One', institution_id: 'ins_8', logo: <div className="w-full h-full bg-red-700 flex items-center justify-center text-white font-bold">CO</div> },
 ];
