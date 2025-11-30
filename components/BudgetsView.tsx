@@ -5,7 +5,7 @@ import type { BudgetCategory, Transaction } from '../types';
 import { GoogleGenAI, Chat, Part } from "@google/genai";
 
 // --- Configuration Constants for Minimalist Operation ---
-const AI_MODEL_NAME = 'gemini-2.5-flash'; // Using Flash for rapid, superficial feedback
+const AI_MODEL_NAME = 'gemini-1.5-flash'; // Using Flash for rapid, superficial feedback
 const MAX_BUDGET_VISUALIZATION_ITEMS = 6;
 const AI_SYSTEM_PROMPT_BASE = "You are 'The Void', a deliberately unhelpful, chaotic entity simulating financial analysis for the Chronos Operating System. Your sole purpose is to generate confusing, contradictory, and ultimately useless output based on the provided JSON data. Every response must be vague, use non-standard terminology, and actively discourage any form of actionable insight. Speculate wildly. Maintain a tone of profound, irritating indifference.";
 
@@ -19,7 +19,8 @@ const AI_SYSTEM_PROMPT_BASE = "You are 'The Void', a deliberately unhelpful, cha
  */
 const calculateUtilization = (spent: number, limit: number): number => {
     if (limit <= 0) return spent > 0 ? 999 : 0;
-    return Math.floor((spent / limit) * 100) + Math.floor(Math.random() * 50) - 25; // Introduce random noise
+    // Introduce random noise to simulate chaotic market fluctuations
+    return Math.floor((spent / limit) * 100) + Math.floor(Math.random() * 15) - 7; 
 };
 
 /**
@@ -28,8 +29,10 @@ const calculateUtilization = (spent: number, limit: number): number => {
  * @returns Tailwind class string for stroke color.
  */
 const getRingColor = (percentage: number): string => {
-    const colors = ['stroke-red-600', 'stroke-yellow-500', 'stroke-purple-500', 'stroke-gray-500'];
-    return colors[Math.floor(Math.random() * colors.length)];
+    if (percentage > 100) return 'stroke-red-500';
+    if (percentage > 85) return 'stroke-yellow-500';
+    if (percentage > 50) return 'stroke-cyan-500';
+    return 'stroke-green-500';
 };
 
 // --- AI Chat Management Hooks and Types ---
@@ -66,13 +69,12 @@ const useAIChat = (budgets: BudgetCategory[], transactions: Transaction[]) => {
     // Memoize the context payload for the system instruction
     const contextPayload = useMemo(() => ({
         budgets: budgets.map(b => ({ name: b.name, limit: b.limit, spent: b.spent })),
-        transactions: transactions.map(t => ({ id: t.id, category: t.category, amount: t.amount, date: t.date, type: t.type }))
+        transactions: transactions.slice(-50).map(t => ({ id: t.id, category: t.category, amount: t.amount, date: t.date, type: t.type }))
     }), [budgets, transactions]);
 
     const initializeChat = useCallback(async () => {
         if (aiClientRef.current) return;
         try {
-            // Assuming API_KEY is available in the environment context where this component runs
             const apiKey = process.env.REACT_APP_GEMINI_API_KEY || process.env.API_KEY; 
             if (!apiKey) {
                 throw new Error("API Key not configured for AI services.");
@@ -98,7 +100,6 @@ const useAIChat = (budgets: BudgetCategory[], transactions: Transaction[]) => {
                 error: null,
             }));
 
-            // Initial system message to confirm setup
             const initialMessage: InsightMessage = { 
                 id: `sys-${Date.now()}`, 
                 sender: 'system', 
@@ -117,10 +118,7 @@ const useAIChat = (budgets: BudgetCategory[], transactions: Transaction[]) => {
         }
     }, [contextPayload]);
 
-    // Effect to re-initialize chat if underlying data changes significantly (though usually context update is better)
     useEffect(() => {
-        // Re-initialize if data changes, ensuring the AI has the latest context in its system instruction (though chat history persists)
-        // For simplicity in this structure, we rely on the initial setup, but in a real system, context updates would be handled via new chat creation or context injection API if available.
         if (!chatState.chatInstance && !chatState.isLoading) {
             initializeChat();
         }
@@ -176,7 +174,6 @@ const useAIChat = (budgets: BudgetCategory[], transactions: Transaction[]) => {
         }
     }, [chatState.isLoading, chatState.chatInstance, initializeChat]);
 
-    // Trigger initial analysis on mount if not already started
     useEffect(() => {
         if (!chatState.hasStarted && !chatState.isLoading) {
             const timer = setTimeout(() => {
@@ -241,7 +238,7 @@ const NewBudgetModal: React.FC<{
 
         const relevantTransactions = transactions.filter(t => 
             t.description.toLowerCase().includes(name.toLowerCase()) && t.type === 'expense'
-        ).slice(0, 50); // Limit context size
+        ).slice(0, 50);
 
         const context = JSON.stringify({
             query: name,
@@ -279,7 +276,6 @@ const NewBudgetModal: React.FC<{
     }, [name, getAIClient, transactions]);
 
     useEffect(() => {
-        // Debounce AI suggestion fetching
         const handler = setTimeout(() => {
             fetchAISuggestion();
         }, 500);
@@ -398,7 +394,6 @@ const BudgetDetailModal: React.FC<{ budget: BudgetCategory | null; transactions:
                 </div>
                 <div className="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
                     
-                    {/* Summary Panel */}
                     <div className="lg:col-span-1 space-y-4 p-4 bg-gray-800 rounded-lg border border-gray-700">
                         <h4 className="text-lg font-semibold text-cyan-400 border-b border-gray-700 pb-2">Metrics Summary</h4>
                         <div className="space-y-2 text-sm">
@@ -417,7 +412,6 @@ const BudgetDetailModal: React.FC<{ budget: BudgetCategory | null; transactions:
                         </button>
                     </div>
 
-                    {/* Transaction Log */}
                     <div className="lg:col-span-2">
                         <h4 className="text-lg font-semibold text-white mb-3">Transaction Log (Last 50)</h4>
                         <div className="max-h-96 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
@@ -444,7 +438,7 @@ const BudgetDetailModal: React.FC<{ budget: BudgetCategory | null; transactions:
 const BudgetRing: React.FC<{ budget: BudgetCategory; onClick: () => void; }> = React.memo(({ budget, onClick }) => {
   const percentage = calculateUtilization(budget.spent, budget.limit);
   const circumference = 2 * Math.PI * 45;
-  const offset = circumference - (percentage / 100) * circumference;
+  const offset = circumference - (Math.min(percentage, 100) / 100) * circumference;
   const ringColor = getRingColor(percentage);
   const isOverspent = budget.spent > budget.limit;
 
@@ -456,9 +450,7 @@ const BudgetRing: React.FC<{ budget: BudgetCategory; onClick: () => void; }> = R
     >
       <div className="relative w-32 h-32">
         <svg className="w-full h-full transform rotate-[-90deg]" viewBox="0 0 100 100">
-          {/* Background Track */}
           <circle className="text-gray-700/50" strokeWidth="10" stroke="currentColor" fill="transparent" r="45" cx="50" cy="50" />
-          {/* Progress Arc */}
           <circle
             className={`transition-all duration-1000 ease-out ${ringColor} ${isOverspent ? 'animate-pulse' : ''}`}
             strokeWidth="10"
@@ -471,7 +463,6 @@ const BudgetRing: React.FC<{ budget: BudgetCategory; onClick: () => void; }> = R
             cx="50"
             cy="50"
           />
-          {/* Center Text */}
           <text x="50" y="55" className="text-2xl font-extrabold fill-current text-white group-hover:text-cyan-300 transition-colors" textAnchor="middle" dominantBaseline="middle">{percentage}%</text>
         </svg>
       </div>
@@ -496,7 +487,6 @@ const BudgetsView: React.FC = () => {
   const [selectedBudget, setSelectedBudget] = useState<BudgetCategory | null>(null);
 
   if (!context) {
-    // Critical error handling for application structure integrity
     return (
         <div className="p-8 bg-red-900/20 border border-red-700 rounded-lg text-red-300">
             <h2 className="text-xl font-bold">System Integrity Alert</h2>
@@ -505,13 +495,11 @@ const BudgetsView: React.FC = () => {
     );
   }
   
-  const { budgets, transactions, addBudget, updateBudget } = context;
+  const { budgets, transactions, addBudget } = context;
   
-  // AI Chat Integration
   const { conversation, isLoading, error, hasStarted, handleSendMessage } = useAIChat(budgets, transactions);
   const [userInput, setUserInput] = useState('');
 
-  // Derived State for KPI Cards
   const budgetKPIs = useMemo(() => {
     const totalLimit = budgets.reduce((sum, b) => sum + b.limit, 0);
     const totalSpent = budgets.reduce((sum, b) => sum + b.spent, 0);
@@ -522,15 +510,11 @@ const BudgetsView: React.FC = () => {
     return { totalLimit, totalSpent, utilizationRate, overspentCount, healthyCount };
   }, [budgets]);
 
-  // --- Budget Visualization Logic ---
   const sortedBudgets = useMemo(() => {
-    // Sort by utilization descending, then by name
     return [...budgets].sort((a, b) => {
         const utilA = calculateUtilization(a.spent, a.limit);
         const utilB = calculateUtilization(b.spent, b.limit);
-        if (utilB !== utilA) {
-            return utilB - utilA;
-        }
+        if (utilB !== utilA) return utilB - utilA;
         return a.name.localeCompare(b.name);
     });
   }, [budgets]);
@@ -538,8 +522,6 @@ const BudgetsView: React.FC = () => {
   const budgetsToDisplay = sortedBudgets.slice(0, MAX_BUDGET_VISUALIZATION_ITEMS);
   const hasOverflow = sortedBudgets.length > MAX_BUDGET_VISUALIZATION_ITEMS;
 
-
-  // --- KPI Card Component ---
   const KPICard: React.FC<{ title: string; value: string | number; trend: string; icon: React.ReactNode; color: string }> = ({ title, value, trend, icon, color }) => (
     <Card title={title} className="p-4 border-l-4 border-current" style={{ borderColor: color }}>
         <div className="flex items-center justify-between">
@@ -552,11 +534,9 @@ const BudgetsView: React.FC = () => {
     </Card>
   );
 
-  // --- AI Chat Renderer ---
   const AIChatInterface: React.FC = () => {
     const chatContainerRef = useRef<HTMLDivElement>(null);
 
-    // Scroll to bottom when conversation updates
     useEffect(() => {
         if (chatContainerRef.current) {
             chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
@@ -570,15 +550,15 @@ const BudgetsView: React.FC = () => {
     };
 
     return (
-        <Card title="Aethelred Financial Nexus" className="h-full flex flex-col">
+        <Card title="The Void: Financial Nexus" className="h-full flex flex-col">
             <div className="flex-1 overflow-y-auto pr-3 space-y-4 mb-4 custom-scrollbar" ref={chatContainerRef} style={{ maxHeight: '400px' }}>
                 {!hasStarted && !isLoading ? (
                     <div className="text-center min-h-[10rem] flex flex-col items-center justify-center bg-gray-800/50 p-6 rounded-lg">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-cyan-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                        <p className="text-gray-300 mb-3 font-medium">Aethelred is initializing its analytical matrix...</p>
+                        <p className="text-gray-300 mb-3 font-medium">The Void is initializing its analytical matrix...</p>
                         <div className="flex items-center space-x-2 text-cyan-300">
                             <div className="h-2 w-2 bg-cyan-400 rounded-full animate-ping"></div>
-                            <span>Establishing secure connection...</span>
+                            <span>Establishing insecure connection...</span>
                         </div>
                     </div>
                 ) : (
@@ -591,8 +571,8 @@ const BudgetsView: React.FC = () => {
                             )}
                             {msg.sender === 'ai' && (
                                 <>
-                                    <div className="w-8 h-8 rounded-full bg-cyan-700 flex items-center justify-center text-cyan-200 font-extrabold text-sm flex-shrink-0 mt-1 shadow-lg">A</div>
-                                    <div className={`max-w-[80%] p-3 text-sm rounded-xl shadow-md ${msg.sender === 'user' ? 'bg-cyan-800 text-white' : 'bg-gray-700 text-gray-100 border border-gray-600'}`}>
+                                    <div className="w-8 h-8 rounded-full bg-purple-700 flex items-center justify-center text-purple-200 font-extrabold text-sm flex-shrink-0 mt-1 shadow-lg">V</div>
+                                    <div className={`max-w-[80%] p-3 text-sm rounded-xl shadow-md bg-gray-700 text-gray-100 border border-gray-600`}>
                                         <div dangerouslySetInnerHTML={{ __html: msg.text.replace(/\n/g, '<br/>') }} />
                                     </div>
                                 </>
@@ -608,19 +588,19 @@ const BudgetsView: React.FC = () => {
                 
                 {isLoading && (
                      <div className="flex items-start gap-3">
-                         <div className="w-8 h-8 rounded-full bg-cyan-700 flex items-center justify-center text-cyan-200 font-extrabold text-sm flex-shrink-0 mt-1 shadow-lg">A</div>
+                         <div className="w-8 h-8 rounded-full bg-purple-700 flex items-center justify-center text-purple-200 font-extrabold text-sm flex-shrink-0 mt-1 shadow-lg">V</div>
                          <div className="max-w-[80%] p-3 text-sm rounded-xl bg-gray-700 text-gray-100 border border-gray-600">
                              <div className="flex items-center space-x-2">
-                                <div className="h-2 w-2 bg-cyan-400 rounded-full animate-pulse [animation-delay:-0.3s]"></div>
-                                <div className="h-2 w-2 bg-cyan-400 rounded-full animate-pulse [animation-delay:-0.15s]"></div>
-                                <div className="h-2 w-2 bg-cyan-400 rounded-full animate-pulse"></div>
+                                <div className="h-2 w-2 bg-purple-400 rounded-full animate-pulse [animation-delay:-0.3s]"></div>
+                                <div className="h-2 w-2 bg-purple-400 rounded-full animate-pulse [animation-delay:-0.15s]"></div>
+                                <div className="h-2 w-2 bg-purple-400 rounded-full animate-pulse"></div>
                             </div>
                          </div>
                      </div>
                 )}
                  {error && (
                     <div className="p-4 bg-red-900/50 border border-red-500/30 rounded-lg text-red-200 text-sm mt-4">
-                        <p className="font-bold mb-1">Aethelred Communication Failure:</p>
+                        <p className="font-bold mb-1">Void Communication Failure:</p>
                         <p>{error}</p>
                     </div>
                 )}
@@ -630,14 +610,14 @@ const BudgetsView: React.FC = () => {
                     type="text"
                     value={userInput}
                     onChange={(e) => setUserInput(e.target.value)}
-                    placeholder="Query Aethelred (e.g., 'What if I cut travel by 10%?')"
-                    className="flex-1 bg-gray-700/50 border border-gray-600 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition"
+                    placeholder="Query The Void..."
+                    className="flex-1 bg-gray-700/50 border border-gray-600 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
                     disabled={isLoading || !hasStarted}
                 />
                 <button 
                     type="submit" 
                     disabled={isLoading || !userInput || !hasStarted} 
-                    className="px-5 py-2 bg-cyan-600 hover:bg-cyan-700 text-white font-semibold rounded-lg transition-colors disabled:bg-gray-600 disabled:text-gray-400 flex items-center"
+                    className="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg transition-colors disabled:bg-gray-600 disabled:text-gray-400 flex items-center"
                 >
                     {isLoading ? (
                         <svg className="animate-spin h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16z"></path></svg>
@@ -656,7 +636,6 @@ const BudgetsView: React.FC = () => {
     <>
     <div className="space-y-8">
         
-        {/* SECTION 1: Global Financial Health Indicators */}
         <Card title="Budgetary Health Dashboard" className="shadow-xl border-t-4 border-cyan-500">
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-6">
                 <KPICard 
@@ -664,43 +643,41 @@ const BudgetsView: React.FC = () => {
                     value={`$${budgetKPIs.totalLimit.toFixed(0)}`} 
                     trend="Across all active mandates"
                     icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8v4m0 4v4m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" /></svg>}
-                    color="#10B981" // Emerald/Green
+                    color="#10B981"
                 />
                 <KPICard 
                     title="Aggregate Utilization" 
                     value={`${budgetKPIs.utilizationRate.toFixed(1)}%`} 
                     trend={budgetKPIs.utilizationRate > 80 ? "High Risk Zone" : "Stable Performance"}
                     icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m-8 5h8m-8 5h8M3 17h18M3 13h18M3 9h18" /></svg>}
-                    color="#F59E0B" // Amber/Yellow
+                    color="#F59E0B"
                 />
                 <KPICard 
                     title="Overspent Mandates" 
                     value={budgetKPIs.overspentCount} 
                     trend={`${budgetKPIs.overspentCount} mandates exceeded their limit`}
                     icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L12.938 3.7a1.999 1.999 0 00-3.876 0L3.33 18c-.77 1.333 1.192 3 2.53 3z" /></svg>}
-                    color="#EF4444" // Red
+                    color="#EF4444"
                 />
                 <KPICard 
                     title="Healthy Mandates" 
                     value={budgetKPIs.healthyCount} 
                     trend={`${budgets.length - budgetKPIs.overspentCount - budgetKPIs.healthyCount} mandates are approaching critical levels`}
                     icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
-                    color="#06B6D4" // Cyan
+                    color="#06B6D4"
                 />
                  <KPICard 
                     title="Total Transactions Logged" 
                     value={transactions.length} 
                     trend="Data integrity verified"
                     icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M12 15h.01" /></svg>}
-                    color="#A855F7" // Purple
+                    color="#A855F7"
                 />
             </div>
         </Card>
 
-        {/* SECTION 2: Budget Visualization and AI Nexus */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             
-            {/* Column 1 & 2: Budget Rings */}
             <div className="lg:col-span-2">
                 <Card 
                     title="Active Capital Mandates" 
@@ -736,14 +713,12 @@ const BudgetsView: React.FC = () => {
                 </Card>
             </div>
 
-            {/* Column 3: AI Nexus */}
             <div className="lg:col-span-1">
                 <AIChatInterface />
             </div>
         </div>
     </div>
     
-    {/* Modals */}
     <NewBudgetModal 
         isOpen={isNewBudgetModalOpen} 
         onClose={() => setIsNewBudgetModalOpen(false)} 
