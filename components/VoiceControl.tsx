@@ -76,6 +76,70 @@ function voiceReducer(state: VoiceAssistantState, action: Action): VoiceAssistan
     }
 }
 
+// --- Gemini-powered Action Definition ---
+type AiAction =
+    | { type: 'navigate'; view: View }
+    | { type: 'speak'; text: string }
+    | { type: 'request_payment_confirmation'; recipient: string; amount: number }
+    | { type: 'request_trade_confirmation'; action: 'buy' | 'sell'; shares: number; ticker: string }
+    | { type: 'query_stock_price'; ticker: string }
+    | { type: 'query_spending'; period: 'last_month' }
+    | { type: 'unhandled'; reason?: string };
+
+
+// --- Mock Gemini AI Service ---
+// In a real application, this would be a call to a backend service that interacts with the Google Gemini API.
+// This mock simulates the AI's ability to understand natural language and return structured data for the app to execute.
+const getAiAction = async (command: string, context: { transactions: Transaction[] }): Promise<AiAction> => {
+    await new Promise(res => setTimeout(res, 600 + Math.random() * 800)); // Simulate network latency and AI "thinking" time
+    const lowerCommand = command.toLowerCase().trim();
+
+    // Navigation
+    const navMatch = lowerCommand.match(/^(show|go to|take me to|open|view) (my )?(.+)$/i);
+    if (navMatch) {
+        const spokenView = navMatch[3].trim().replace(/\.$/, '');
+        const normalize = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
+        const aliases: { [key: string]: string } = { home: 'dashboard', overview: 'dashboard', sso: 'singlesignon', plaid: 'datanetwork', stripe: 'payments', marqeta: 'cardprograms', cards: 'cardprograms', budgets: 'budgeting', transactions: 'transaction-history' };
+        const searchKey = normalize(spokenView);
+        const canonicalKey = aliases[searchKey] || searchKey;
+        const targetView = Object.values(View).find(v => normalize(v) === canonicalKey);
+        if (targetView) {
+            return { type: 'navigate', view: targetView };
+        }
+    }
+
+    // Send Money
+    const payMatch = lowerCommand.match(/^(pay|send) (.+?) \$?(\d+(\.\d{1,2})?)/i);
+    if (payMatch) {
+        const recipient = payMatch[2].trim();
+        const amount = parseFloat(payMatch[3]);
+        return { type: 'request_payment_confirmation', recipient, amount };
+    }
+
+    // Trading
+    const tradeMatch = lowerCommand.match(/^(buy|sell) (\d+) shares? of ([a-zA-Z]+)/i);
+    if (tradeMatch) {
+        const [, action, sharesStr, ticker] = tradeMatch;
+        const shares = parseInt(sharesStr, 10);
+        return { type: 'request_trade_confirmation', action: action as 'buy' | 'sell', shares, ticker };
+    }
+
+    const priceMatch = lowerCommand.match(/^(what's|what is) the price of ([a-zA-Z]+)/i);
+    if (priceMatch) {
+        const ticker = priceMatch[2];
+        return { type: 'query_stock_price', ticker };
+    }
+
+    // Data Query
+    if (lowerCommand.includes('spending last month')) {
+        return { type: 'query_spending', period: 'last_month' };
+    }
+
+    // Fallback
+    return { type: 'unhandled', reason: 'Command not recognized' };
+};
+
+
 // --- Mock High-Frequency Trading API ---
 const mockTradingApi = {
     fetchStockPrice: async (ticker: string): Promise<number> => {
@@ -294,101 +358,98 @@ const VoiceControl: React.FC<VoiceControlProps> = ({ setActiveView }) => {
             return;
         }
 
-        // --- Command Router ---
-        // Navigation
-        const navMatch = lowerCommand.match(/^(show|go to|take me to|open|view) (my )?(.+)$/i);
-        if (navMatch) {
-            const spokenView = navMatch[3].trim().replace(/\.$/, '');
-            const normalize = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
-            const aliases: { [key: string]: string } = { home: 'dashboard', overview: 'dashboard', sso: 'singlesignon', plaid: 'datanetwork', stripe: 'payments', marqeta: 'cardprograms', cards: 'cardprograms', budgets: 'budgeting', transactions: 'transaction-history' };
-            const searchKey = normalize(spokenView);
-            const canonicalKey = aliases[searchKey] || searchKey;
-            const targetView = Object.values(View).find(v => normalize(v) === canonicalKey);
+        // --- Gemini-Powered Command Processing ---
+        const aiAction = await getAiAction(command, { transactions: dataContext?.transactions || [] });
 
-            if (targetView) {
-                setActiveView(targetView);
+        switch (aiAction.type) {
+            case 'navigate': {
+                setActiveView(aiAction.view);
                 const formatForTTS = (v: string) => v.replace(/-/g, ' ').replace(/\b(ai|sso|api)\b/gi, m => m.toUpperCase());
-                await speak(`Navigating to ${formatForTTS(targetView)}.`);
+                await speak(`Navigating to ${formatForTTS(aiAction.view)}.`);
                 dispatch({ type: 'CLOSE_MODAL' });
-                return;
+                break;
             }
-        }
 
-        // Send Money
-        const payMatch = lowerCommand.match(/^(pay|send) (.+?) \$?(\d+(\.\d{1,2})?)/i);
-        if (payMatch && dataContext) {
-            const recipient = payMatch[2].trim();
-            const amount = parseFloat(payMatch[3]);
-            dispatch({
-                type: 'REQUEST_CONFIRMATION',
-                payload: {
-                    type: 'payment',
-                    details: { recipient, amount },
-                    onConfirm: async () => {
-                        const newTx: Transaction = { id: `tx_voice_${Date.now()}`, type: 'expense', category: 'Transfer', description: `Sent to ${recipient}`, amount, date: new Date().toISOString().split('T')[0] };
-                        dataContext.addTransaction(newTx);
-                        dispatch({ type: 'RESET' });
-                        await speak(`Okay, I've sent $${amount} to ${recipient}.`);
-                        if (isMounted.current) dispatch({ type: 'CLOSE_MODAL' });
-                    }
-                }
-            });
-            await speak(`Just to confirm, you want to send $${amount} to ${recipient}?`);
-            if (isMounted.current) startListening();
-            return;
-        }
-
-        // Trading
-        const tradeMatch = lowerCommand.match(/^(buy|sell) (\d+) shares? of ([a-zA-Z]+)/i);
-        if (tradeMatch) {
-            const [, action, sharesStr, ticker] = tradeMatch;
-            const shares = parseInt(sharesStr, 10);
-            dispatch({
-                type: 'REQUEST_CONFIRMATION',
-                payload: {
-                    type: 'trade',
-                    details: { action, shares, ticker },
-                    onConfirm: async () => {
-                        const result = await mockTradingApi.executeTrade(ticker, shares, action as 'buy' | 'sell');
-                        dispatch({ type: 'RESET' });
-                        if (result.success) {
-                            await speak(`Trade executed. You ${action === 'buy' ? 'bought' : 'sold'} ${shares} shares of ${ticker.toUpperCase()}.`);
-                        } else {
-                            await speak(`Sorry, the trade for ${ticker.toUpperCase()} failed.`);
+            case 'request_payment_confirmation': {
+                const { recipient, amount } = aiAction;
+                dispatch({
+                    type: 'REQUEST_CONFIRMATION',
+                    payload: {
+                        type: 'payment',
+                        details: { recipient, amount },
+                        onConfirm: async () => {
+                            if (!dataContext) return;
+                            const newTx: Transaction = { id: `tx_voice_${Date.now()}`, type: 'expense', category: 'Transfer', description: `Sent to ${recipient}`, amount, date: new Date().toISOString().split('T')[0] };
+                            dataContext.addTransaction(newTx);
+                            dispatch({ type: 'RESET' });
+                            await speak(`Okay, I've sent $${amount} to ${recipient}.`);
+                            if (isMounted.current) dispatch({ type: 'CLOSE_MODAL' });
                         }
                     }
+                });
+                await speak(`Just to confirm, you want to send $${amount} to ${recipient}?`);
+                if (isMounted.current) startListening();
+                break;
+            }
+
+            case 'request_trade_confirmation': {
+                const { action, shares, ticker } = aiAction;
+                dispatch({
+                    type: 'REQUEST_CONFIRMATION',
+                    payload: {
+                        type: 'trade',
+                        details: { action, shares, ticker },
+                        onConfirm: async () => {
+                            const result = await mockTradingApi.executeTrade(ticker, shares, action);
+                            dispatch({ type: 'RESET' });
+                            if (result.success) {
+                                await speak(`Trade executed. You ${action === 'buy' ? 'bought' : 'sold'} ${shares} shares of ${ticker.toUpperCase()}.`);
+                            } else {
+                                await speak(`Sorry, the trade for ${ticker.toUpperCase()} failed.`);
+                            }
+                        }
+                    }
+                });
+                await speak(`Confirm: ${action} ${shares} shares of ${ticker.toUpperCase()}?`);
+                if (isMounted.current) startListening();
+                break;
+            }
+
+            case 'query_stock_price': {
+                const { ticker } = aiAction;
+                await speak(`One moment, fetching the price for ${ticker.toUpperCase()}.`);
+                const price = await mockTradingApi.fetchStockPrice(ticker);
+                await speak(`The current price of ${ticker.toUpperCase()} is $${price}.`);
+                if (isMounted.current) startListening();
+                break;
+            }
+
+            case 'query_spending': {
+                if (dataContext && aiAction.period === 'last_month') {
+                    const lastMonth = new Date();
+                    lastMonth.setMonth(lastMonth.getMonth() - 1);
+                    const total = dataContext.transactions
+                        .filter(t => new Date(t.date).getMonth() === lastMonth.getMonth() && t.type === 'expense')
+                        .reduce((sum, t) => sum + t.amount, 0);
+                    await speak(`Your total spending last month was $${total.toFixed(2)}.`);
+                    if (isMounted.current) startListening();
                 }
-            });
-            await speak(`Confirm: ${action} ${shares} shares of ${ticker.toUpperCase()}?`);
-            if (isMounted.current) startListening();
-            return;
-        }
+                break;
+            }
 
-        const priceMatch = lowerCommand.match(/^(what's|what is) the price of ([a-zA-Z]+)/i);
-        if (priceMatch) {
-            const ticker = priceMatch[2];
-            await speak(`One moment, fetching the price for ${ticker.toUpperCase()}.`);
-            const price = await mockTradingApi.fetchStockPrice(ticker);
-            await speak(`The current price of ${ticker.toUpperCase()} is $${price}.`);
-            if (isMounted.current) startListening();
-            return;
-        }
+            case 'speak': {
+                await speak(aiAction.text);
+                if (isMounted.current) startListening();
+                break;
+            }
 
-        // Data Query
-        if (lowerCommand.includes('spending last month') && dataContext) {
-            const lastMonth = new Date();
-            lastMonth.setMonth(lastMonth.getMonth() - 1);
-            const total = dataContext.transactions
-                .filter(t => new Date(t.date).getMonth() === lastMonth.getMonth() && t.type === 'expense')
-                .reduce((sum, t) => sum + t.amount, 0);
-            await speak(`Your total spending last month was $${total.toFixed(2)}.`);
-            if (isMounted.current) startListening();
-            return;
+            case 'unhandled':
+            default: {
+                await speak("I'm sorry, I didn't understand that. Please try again.");
+                if (isMounted.current) startListening();
+                break;
+            }
         }
-
-        // Fallback
-        await speak("I'm sorry, I didn't understand that. Please try again.");
-        if (isMounted.current) startListening();
     }, [setActiveView, dataContext, speak, startListening, confirmationPayload]);
 
     useEffect(() => {
