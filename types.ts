@@ -1,259 +1,445 @@
+/**
+ * @file types.ts
+ * @description This file contains the central type definitions for the entire application.
+ * It is designed to be extremely comprehensive, covering all domains from basic user
+ * data to advanced concepts like high-frequency trading, quantum financial modeling,
+ * and decentralized finance. The structure is modularized by domain for clarity.
+ */
 
+// --- System & Navigation ---
+
+/**
+ * Defines all possible views/pages within the application's navigation.
+ * This is the single source of truth for routing and sidebar/menu construction.
+ * It is intentionally expansive to represent the vast capabilities of the platform.
+ */
+export const View = {
+  // Core
+  Dashboard: 'Dashboard',
+  Transactions: 'Transactions',
+  Budgets: 'Budgets',
+  Goals: 'Goals',
+  Settings: 'Settings',
+  
+  // Money Movement
+  SendMoney: 'Send Money',
+  Payments: 'Payments', // Stripe
+  ModernTreasury: 'Modern Treasury',
+
+  // Wealth & Investments
+  Investments: 'Investments',
+  CreditHealth: 'Credit Health',
+  FinancialGoals: 'Financial Goals',
+  LegacyBuilder: 'Legacy Builder',
+  SovereignWealth: 'Sovereign Wealth',
+
+  // Advanced Trading
+  AlgoTradingLab: 'Algo-Trading Lab',
+  HFTTerminal: 'HFT Terminal',
+  ForexArena: 'Forex Arena',
+  CommoditiesExchange: 'Commodities Exchange',
+  DerivativesDesk: 'Derivatives Desk',
+
+  // Alternative & Exotic Assets
+  CryptoWeb3: 'Crypto & Web3',
+  DeFiNexus: 'DeFi Nexus',
+  RealEstateEmpire: 'Real Estate Empire',
+  ArtCollectibles: 'Art & Collectibles',
+  VentureCapital: 'Venture Capital',
+  PrivateEquity: 'Private Equity',
+  CarbonCreditMarketplace: 'Carbon Credit Marketplace',
+  BioTechVentures: 'BioTech Ventures',
+  SpaceEconomy: 'Space Economy',
+
+  // AI & Future Tech
+  AIAdvisor: 'AI Advisor',
+  AIStrategy: 'AI Strategy',
+  QuantumWeaver: 'Quantum Weaver',
+  AgentMarketplace: 'Agent Marketplace',
+  AIAdStudio: 'AI Ad Studio',
+
+  // Corporate & Business
+  CorporateCommand: 'Corporate Command',
+  GlobalSupplyChain: 'Global Supply Chain',
+  TaxOptimization: 'Tax Optimization',
+
+  // Platform & Services
+  CardPrograms: 'Card Programs', // Marqeta
+  CardCustomization: 'Card Customization',
+  DataNetwork: 'Data Network', // Plaid
+  OpenBanking: 'Open Banking',
+  APIIntegration: 'API Integration',
+  APIStatus: 'API Status',
+  Rewards: 'Rewards',
+  ConciergeService: 'Concierge Service',
+  Philanthropy: 'Philanthropy',
+
+  // Security & Governance
+  SecurityCenter: 'Security Center',
+  DigitalIdentity: 'Digital Identity',
+  Governance: 'Governance',
+  FinancialDemocracy: 'Financial Democracy',
+
+  // User & Personalization
+  Personalization: 'Personalization',
+  TheVision: 'The Vision',
+  SSO: 'SSO',
+} as const;
+
+export type View = typeof View[keyof typeof View];
+
+/**
+ * Represents the various stages of the Quantum Weaver AI financial planning process.
+ */
+export const WeaverStage = {
+  initial: 'initial',
+  Pitch: 'Pitch',
+  analyzing: 'analyzing',
+  Analysis: 'Analysis',
+  planning: 'planning',
+  Test: 'Test',
+  FinalReview: 'FinalReview',
+  Approved: 'Approved',
+  complete: 'complete',
+  error: 'error',
+  Error: 'Error',
+} as const;
+
+export type WeaverStage = typeof WeaverStage[keyof typeof WeaverStage];
+
+/**
+ * Defines the type of visual illusion effect applied to the UI background.
+ */
+export type IllusionType = 'none' | 'aurora' | 'grid' | 'nebula';
+
+
+// --- Core User & Profile Types ---
+
+/**
+ * Represents a user of the platform, including personal, security, and preference details.
+ */
 export interface User {
   id: string;
   name: string;
   email: string;
   picture?: string;
+  role: 'user' | 'admin' | 'analyst' | 'trader';
+  createdAt: string;
+  lastLogin: string;
+  twoFactorEnabled: boolean;
+  biometricAuthEnabled: boolean;
+  preferences: UserPreferences;
 }
 
+/**
+ * Defines user-specific settings for personalization and application behavior.
+ */
+export interface UserPreferences {
+  theme: 'dark' | 'light' | 'system';
+  defaultView: View;
+  notificationSettings: {
+    email: boolean;
+    push: boolean;
+    sms: boolean;
+  };
+  dataSharingConsent: ConsentRecord[];
+  preferredCurrency: string; // ISO 4217 currency code
+}
+
+/**
+ * Represents a user's company profile for corporate features.
+ */
+export interface CompanyProfile {
+  id: string;
+  userId: string;
+  companyName: string;
+  industry: string;
+  role: string;
+  linkedAccounts: string[]; // Array of CorporateTreasuryAccount IDs
+}
+
+
+// --- Financial Core Types ---
+
+/**
+ * Represents a single financial transaction with extensive metadata.
+ */
 export interface Transaction {
   id: string;
-  type: 'income' | 'expense' | 'scheduled_expense' | 'transfer';
+  userId: string;
+  accountId: string;
+  type: 'income' | 'expense' | 'scheduled_expense' | 'transfer' | 'investment' | 'dividend';
+  status: 'pending' | 'posted' | 'failed' | 'cancelled';
   category: string;
   description: string;
   amount: number;
-  date: string;
-  carbonFootprint?: number;
+  currency: string; // ISO 4217 currency code
+  date: string; // ISO 8601 format
+  carbonFootprint?: number; // In kg CO2e
   isScheduled?: boolean;
-  scheduledRule?: any;
+  scheduledRule?: RecurrenceRule;
+  counterparty?: Counterparty;
+  geolocation?: { lat: number; lon: number };
+  metadata?: Record<string, any>;
 }
 
-export interface Asset {
-  name: string;
-  value: number;
-  color: string;
-  esgRating?: number;
-  description?: string;
-  performanceYTD?: number;
-  id?: string;
-  category?: string;
-  lastUpdated?: string;
-  riskLevel: 'Low' | 'Medium' | 'High';
-  assetClass: string;
-  historicalData?: { date: string, value: number }[];
-}
-
-export interface AIInsight {
-  id: string;
-  title?: string;
-  description?: string;
-  urgency?: 'low' | 'medium' | 'high';
-  chartData?: { name: string; value: number }[];
-  // Stripe View Compatibility
-  type?: string;
-  severity?: 'Low' | 'Medium' | 'High' | 'Critical';
-  summary?: string;
-  details?: string;
-  timestamp?: number;
-  source?: string;
-  recommendation?: string;
-  confidence?: number;
-}
-
-export interface BudgetCategory {
-    id: string;
-    name: string;
-    limit: number;
-    spent: number;
-    color: string;
-}
-
-export interface GamificationState {
-    score: number;
-    level: number;
-    levelName: string;
-    progress: number;
-    credits: number;
-}
-
-export interface AIPlanStep {
-    title: string;
-    description: string;
-    timeline: string;
-    category?: string;
-}
-
-export interface AIPlan {
-    title: string;
-    summary: string;
-    steps: AIPlanStep[];
-    monthlyContribution?: number;
-    feasibilitySummary?: string;
-    actionableSteps?: string[];
-}
-
-export type IllusionType = 'none' | 'aurora';
-
+/**
+ * Represents a financial account linked to the platform, either via Plaid or manually.
+ */
 export interface LinkedAccount {
   id: string;
+  userId: string;
   name: string;
-  mask: string;
+  mask: string; // Last 4 digits
   institution?: string;
   institutionId?: string;
-  balance?: number;
-  type?: string;
-  subtype?: string;
-  status?: 'active' | 'error' | 'disconnected';
-  lastUpdated?: string;
+  balance: number;
+  currency: string;
+  type: string; // e.g., 'depository', 'investment', 'loan'
+  subtype?: string; // e.g., 'checking', 'savings', '401k'
+  status: 'active' | 'error' | 'disconnected' | 'reconnecting';
+  lastUpdated: string;
 }
 
 export type Account = LinkedAccount;
 
-// --- Marqeta Specific Types ---
-
-export interface MarqetaCardProductConfig {
-    poi: {
-        other: {
-            allow: boolean;
-            card_presence_required: boolean;
-            cardholder_presence_required: boolean;
-            track1_discretionary_data?: string;
-            track2_discretionary_data?: string;
-            use_static_pin: boolean;
-        };
-        ecommerce: boolean;
-        atm: boolean;
-    };
-    transaction_controls: {
-        accepted_countries_token: string;
-        always_require_pin: boolean;
-        always_require_icc: boolean;
-        allow_gpa_auth: boolean;
-        require_card_not_present_card_security_code: boolean;
-        allow_mcc_group_authorization_controls: boolean;
-        allow_first_pin_set_via_financial_transaction: boolean;
-        ignore_card_suspended_state: boolean;
-        allow_chip_fallback: boolean;
-        allow_network_load: boolean;
-        allow_network_load_card_activation: boolean;
-        allow_quasi_cash: boolean;
-        enable_partial_auth_approval: boolean;
-        address_verification: {
-            av_messages: {
-                validate: boolean;
-                decline_on_address_number_mismatch: boolean;
-                decline_on_postal_code_mismatch: boolean;
-            };
-            auth_messages: {
-                validate: boolean;
-                decline_on_address_number_mismatch: boolean;
-                decline_on_postal_code_mismatch: boolean;
-            };
-        };
-    };
-    card_life_cycle: {
-        activate_upon_issue: boolean;
-        expiration_offset: {
-            unit: string;
-            value: number;
-        };
-        card_service_code: number;
-        update_expiration_upon_activation: boolean;
-    };
-    fulfillment: {
-        payment_instrument: string;
-        package_id: string;
-        all_zero_card_security_code: boolean;
-        bin_prefix: string;
-        bulk_ship: boolean;
-        pan_length: string;
-        fulfillment_provider: string;
-        allow_card_creation: boolean;
-        uppercase_name_lines: boolean;
-        enable_offline_pin: boolean;
-    };
-    jit_funding?: {
-        program_funding_source: {
-            enabled: boolean;
-        }
-    };
+/**
+ * Represents a counterparty in a transaction.
+ */
+export interface Counterparty {
+  name: string;
+  type: 'person' | 'company' | 'financial_institution';
+  accountNumber?: string;
+  logoUrl?: string;
 }
 
-export interface MarqetaCardProduct {
-    token: string;
-    name: string;
-    active: boolean;
-    start_date: string;
-    config: MarqetaCardProductConfig;
-    created_time: string;
-    last_modified_time: string;
+
+// --- Investment & Asset Types ---
+
+/**
+ * Represents a generic financial asset in a user's portfolio.
+ */
+export interface Asset {
+  id: string;
+  userId: string;
+  name: string;
+  value: number;
+  currency: string;
+  color: string;
+  assetClass: string; // e.g., 'Equity', 'Fixed Income', 'Real Estate'
+  category?: string;
+  description?: string;
+  esgRating?: number; // Score from 1-100
+  performanceYTD?: number; // Percentage
+  lastUpdated?: string;
+  riskLevel: 'Low' | 'Medium' | 'High' | 'Speculative';
+  historicalData?: { date: string, value: number }[];
+  custodian?: string;
 }
 
-export interface MarqetaAPIResponse {
-    count: number;
-    start_index: number;
-    end_index: number;
-    is_more: boolean;
-    data: MarqetaCardProduct[];
+/**
+ * Represents a user's crypto asset holdings.
+ */
+export interface CryptoAsset extends Asset {
+  assetClass: 'Cryptocurrency';
+  quantity: number;
+  blockchain: string; // e.g., 'Ethereum', 'Bitcoin'
+  walletAddress?: string;
 }
 
-// --- Navigation Views ---
+/**
+ * Represents a user's NFT holdings.
+ */
+export interface NFTAsset extends Asset {
+  assetClass: 'NFT';
+  tokenId: string;
+  collectionName: string;
+  imageUrl: string;
+  contractAddress: string;
+}
 
-export const View = {
-  Dashboard: 'Dashboard',
-  Transactions: 'Transactions',
-  SendMoney: 'Send Money',
-  Budgets: 'Budgets',
-  FinancialGoals: 'Financial Goals',
-  CreditHealth: 'Credit Health',
-  Investments: 'Investments',
-  CryptoWeb3: 'Crypto & Web3',
-  AlgoTradingLab: 'Algo-Trading Lab',
-  ForexArena: 'Forex Arena',
-  CommoditiesExchange: 'Commodities Exchange',
-  RealEstateEmpire: 'Real Estate Empire',
-  ArtCollectibles: 'Art & Collectibles',
-  DerivativesDesk: 'Derivatives Desk',
-  VentureCapital: 'Venture Capital',
-  PrivateEquity: 'Private Equity',
-  TaxOptimization: 'Tax Optimization',
-  LegacyBuilder: 'Legacy Builder',
-  CorporateCommand: 'Corporate Command',
-  ModernTreasury: 'Modern Treasury',
-  CardPrograms: 'Card Programs', // Marqeta
-  DataNetwork: 'Data Network', // Plaid
-  Payments: 'Payments', // Stripe
-  SSO: 'SSO',
-  AIAdvisor: 'AI Advisor',
-  QuantumWeaver: 'Quantum Weaver',
-  AgentMarketplace: 'Agent Marketplace',
-  AIAdStudio: 'AI Ad Studio',
-  CardCustomization: 'Card Customization',
-  FinancialDemocracy: 'Financial Democracy',
-  OpenBanking: 'Open Banking',
-  APIStatus: 'API Status',
-  ConciergeService: 'Concierge Service',
-  Philanthropy: 'Philanthropy',
-  SovereignWealth: 'Sovereign Wealth',
-  SecurityCenter: 'Security Center',
-  Personalization: 'Personalization',
-  TheVision: 'The Vision',
-  Settings: 'Settings',
-  APIIntegration: 'API Integration', // Added
-  AIStrategy: 'AI Strategy', // Added
-  Rewards: 'Rewards', // Added
-  Goals: 'Goals' // Added
-} as const;
+/**
+ * Represents a user's credit score and related factors.
+ */
+export interface CreditScore {
+  score: number;
+  provider: 'Equifax' | 'Experian' | 'TransUnion';
+  rating: 'Excellent' | 'Good' | 'Fair' | 'Poor';
+  change: number; // Change since last report
+  history: { date: string; score: number }[];
+  factors: CreditFactor[];
+  lastUpdated: string;
+}
 
-export type View = typeof View[keyof typeof View];
+/**
+ * Details a specific factor affecting a user's credit score.
+ */
+export interface CreditFactor {
+  id: string;
+  name: string;
+  status: 'Excellent' | 'Good' | 'Fair' | 'Poor';
+  impact: 'High' | 'Medium' | 'Low';
+  description: string;
+}
 
-export const WeaverStage = {
-  initial: 'initial',
-  analyzing: 'analyzing',
-  planning: 'planning',
-  complete: 'complete',
-  error: 'error',
-  Pitch: 'Pitch', // Added
-  Analysis: 'Analysis', // Added
-  Test: 'Test', // Added
-  Error: 'Error', // Added
-  FinalReview: 'FinalReview', // Added
-  Approved: 'Approved' // Added
-} as const;
 
-export type WeaverStage = typeof WeaverStage[keyof typeof WeaverStage];
+// --- AI, Quantum & Advanced Analytics ---
 
-// --- Plaid Types ---
+/**
+ * Represents a sophisticated insight generated by the platform's AI.
+ * This is an evolution of the original AIInsight.
+ */
+export interface AIInsight {
+  id: string;
+  title: string;
+  summary: string;
+  details: string;
+  urgency: 'low' | 'medium' | 'high' | 'critical';
+  severity: 'Low' | 'Medium' | 'High' | 'Critical';
+  type: 'Optimization' | 'RiskWarning' | 'Opportunity' | 'BehavioralNudge';
+  source: string; // e.g., 'TransactionAnalysis', 'MarketVolatilityModel'
+  recommendation: string;
+  actionableSteps?: AIPlanStep[];
+  confidence: number; // 0.0 to 1.0
+  chartData?: { name: string; value: number }[];
+  timestamp: number;
+}
+
+/**
+ * Represents a single step in an AI-generated financial plan.
+ */
+export interface AIPlanStep {
+  title: string;
+  description: string;
+  timeline: string; // e.g., "Within 1 week", "Next 3 months"
+  category?: string;
+  status: 'pending' | 'in_progress' | 'completed';
+  metrics?: { name: string; target: number; current: number };
+}
+
+/**
+ * Represents a comprehensive financial plan generated by the AI.
+ */
+export interface AIPlan {
+  id: string;
+  title: string;
+  summary: string;
+  steps: AIPlanStep[];
+  monthlyContribution?: number;
+  feasibilitySummary?: string;
+  actionableSteps?: string[];
+  linkedGoalId?: string;
+}
+
+/**
+ * Represents the state of a Quantum Weaver financial modeling job.
+ */
+export interface QuantumWeaverState {
+  jobId: string;
+  status: 'queued' | 'running' | 'completed' | 'failed';
+  modelType: 'PortfolioOptimization' | 'RiskSimulation' | 'MarketPrediction';
+  parameters: Record<string, any>;
+  results?: any;
+  createdAt: string;
+  completedAt?: string;
+}
+
+
+// --- Budgeting & Financial Planning ---
+
+/**
+ * Represents a category for budgeting with detailed tracking.
+ */
+export interface BudgetCategory {
+  id: string;
+  name: string;
+  limit: number;
+  spent: number;
+  color: string;
+  period: 'weekly' | 'monthly' | 'quarterly' | 'yearly';
+  alertThreshold?: number; // Percentage (e.g., 80 for 80%)
+  subcategories?: BudgetCategory[];
+}
+
+/**
+ * Represents a user-defined financial goal.
+ */
+export interface FinancialGoal {
+  id: string;
+  userId: string;
+  name: string;
+  targetAmount: number;
+  currentAmount: number;
+  targetDate: string;
+  priority: 'low' | 'medium' | 'high' | 'critical';
+  category: 'Retirement' | 'HomePurchase' | 'Education' | 'Travel' | 'EmergencyFund' | 'Other';
+  description?: string;
+  linkedAccounts: string[]; // Array of Account IDs
+  monthlyContribution: number;
+  status: 'on_track' | 'at_risk' | 'off_track' | 'achieved';
+  aiProjections?: {
+    projectedCompletionDate: string;
+    confidenceScore: number;
+  };
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Represents a recurring bill or subscription detected by the system.
+ */
+export interface UpcomingBill {
+  id: string;
+  name: string;
+  amount: number;
+  dueDate: string;
+  category: string;
+  isPaid: boolean;
+  recurrence: RecurrenceRule;
+}
+
+
+// --- Gamification & Engagement ---
+
+/**
+ * Encapsulates the user's progress in the gamification system.
+ */
+export interface GamificationState {
+  score: number;
+  level: number;
+  levelName: string;
+  progress: number; // Percentage to next level
+  credits: number; // In-app currency
+  achievements: Achievement[];
+  leaderboardRank?: number;
+}
+
+/**
+ * Represents a specific achievement or badge a user can earn.
+ */
+export interface Achievement {
+  id: string;
+  name: string;
+  description: string;
+  iconUrl: string;
+  isUnlocked: boolean;
+  unlockedAt?: string;
+}
+
+/**
+ * Represents an item available for purchase with reward points/credits.
+ */
+export interface RewardItem {
+  id: string;
+  name: string;
+  description: string;
+  cost: number; // In credits
+  type: 'digital' | 'physical' | 'discount';
+  imageUrl: string;
+}
+
+
+// --- Plaid & Data Aggregation ---
 
 export type PlaidProduct = 'transactions' | 'auth' | 'identity' | 'assets' | 'investments' | 'liabilities';
 
@@ -278,64 +464,464 @@ export interface PlaidLinkSuccessMetadata {
 
 export type PlaidMetadata = PlaidLinkSuccessMetadata;
 
-// --- Other Shared Types ---
 
-export type QuantumWeaverState = any;
+// --- Marqeta & Card Services ---
+
+export interface MarqetaCardProductConfig {
+  poi: {
+    other: {
+      allow: boolean;
+      card_presence_required: boolean;
+      cardholder_presence_required: boolean;
+      track1_discretionary_data?: string;
+      track2_discretionary_data?: string;
+      use_static_pin: boolean;
+    };
+    ecommerce: boolean;
+    atm: boolean;
+  };
+  transaction_controls: {
+    accepted_countries_token: string;
+    always_require_pin: boolean;
+    always_require_icc: boolean;
+    allow_gpa_auth: boolean;
+    require_card_not_present_card_security_code: boolean;
+    allow_mcc_group_authorization_controls: boolean;
+    allow_first_pin_set_via_financial_transaction: boolean;
+    ignore_card_suspended_state: boolean;
+    allow_chip_fallback: boolean;
+    allow_network_load: boolean;
+    allow_network_load_card_activation: boolean;
+    allow_quasi_cash: boolean;
+    enable_partial_auth_approval: boolean;
+    address_verification: {
+      av_messages: {
+        validate: boolean;
+        decline_on_address_number_mismatch: boolean;
+        decline_on_postal_code_mismatch: boolean;
+      };
+      auth_messages: {
+        validate: boolean;
+        decline_on_address_number_mismatch: boolean;
+        decline_on_postal_code_mismatch: boolean;
+      };
+    };
+  };
+  card_life_cycle: {
+    activate_upon_issue: boolean;
+    expiration_offset: {
+      unit: string;
+      value: number;
+    };
+    card_service_code: number;
+    update_expiration_upon_activation: boolean;
+  };
+  fulfillment: {
+    payment_instrument: string;
+    package_id: string;
+    all_zero_card_security_code: boolean;
+    bin_prefix: string;
+    bulk_ship: boolean;
+    pan_length: string;
+    fulfillment_provider: string;
+    allow_card_creation: boolean;
+    uppercase_name_lines: boolean;
+    enable_offline_pin: boolean;
+  };
+  jit_funding?: {
+    program_funding_source: {
+      enabled: boolean;
+    }
+  };
+}
+
+export interface MarqetaCardProduct {
+  token: string;
+  name: string;
+  active: boolean;
+  start_date: string;
+  config: MarqetaCardProductConfig;
+  created_time: string;
+  last_modified_time: string;
+}
+
+export interface MarqetaAPIResponse {
+  count: number;
+  start_index: number;
+  end_index: number;
+  is_more: boolean;
+  data: MarqetaCardProduct[];
+}
+
+/**
+ * Represents a virtual or physical card issued via Marqeta.
+ */
+export interface VirtualCard {
+  id: string;
+  userId: string;
+  cardProductToken: string;
+  lastFour: string;
+  expDate: string; // MM/YY
+  status: 'ACTIVE' | 'SUSPENDED' | 'TERMINATED';
+  controls: CorporateCardControls;
+}
+
+
+// --- Stripe & Payments ---
+
+export interface StripeBalance {
+  available: { amount: number, currency: string }[];
+  pending: { amount: number, currency: string }[];
+}
+
+export interface StripeCharge {
+  id: string;
+  amount: number;
+  currency: string;
+  status: 'succeeded' | 'pending' | 'failed';
+  created: number;
+  description: string;
+  customer_id: string;
+}
+
+export interface StripeCustomer {
+  id: string;
+  email: string;
+  name: string;
+  created: number;
+  total_spent: number;
+}
+
+export interface StripeSubscription {
+  id: string;
+  customer_id: string;
+  plan_id: string;
+  status: 'active' | 'canceled' | 'past_due';
+  current_period_end: number;
+  amount: number;
+}
+
+
+// --- High-Frequency & Algorithmic Trading ---
+
+export type OrderType = 'MARKET' | 'LIMIT' | 'STOP' | 'STOP_LIMIT';
+export type OrderStatus = 'NEW' | 'PARTIALLY_FILLED' | 'FILLED' | 'CANCELED' | 'REJECTED';
+export type OrderSide = 'BUY' | 'SELL';
+
+/**
+ * Represents a trading order placed in the Algo-Trading Lab.
+ */
+export interface AlgoOrder {
+  id: string;
+  strategyId: string;
+  symbol: string;
+  side: OrderSide;
+  type: OrderType;
+  quantity: number;
+  price?: number; // Required for LIMIT and STOP_LIMIT
+  stopPrice?: number; // Required for STOP and STOP_LIMIT
+  status: OrderStatus;
+  filledQuantity: number;
+  avgFillPrice?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Represents a user-defined algorithmic trading strategy.
+ */
+export interface AlgoStrategy {
+  id: string;
+  userId: string;
+  name: string;
+  description: string;
+  script: string; // The code for the strategy
+  parameters: Record<string, any>;
+  isActive: boolean;
+  performanceMetrics?: BacktestResult;
+  createdAt: string;
+}
+
+/**
+ * Represents the results of a backtest for an AlgoStrategy.
+ */
+export interface BacktestResult {
+  id: string;
+  strategyId: string;
+  startDate: string;
+  endDate: string;
+  totalReturn: number;
+  sharpeRatio: number;
+  maxDrawdown: number;
+  tradeCount: number;
+  winRate: number;
+}
+
+
+// --- Exotic Asset Classes ---
+
+/**
+ * Represents a property in the Real Estate Empire module.
+ */
+export interface RealEstateProperty extends Asset {
+  assetClass: 'Real Estate';
+  address: string;
+  propertyType: 'Residential' | 'Commercial' | 'Industrial' | 'Land';
+  marketValue: number;
+  mortgageDetails?: {
+    lender: string;
+    outstandingBalance: number;
+    interestRate: number;
+  };
+  rentalIncome?: number; // Per month
+}
+
+/**
+ * Represents a piece of fine art or a collectible.
+ */
+export interface ArtPiece extends Asset {
+  assetClass: 'Art & Collectibles';
+  artist: string;
+  year: number;
+  medium: string;
+  provenance: string; // History of ownership
+  insuredValue: number;
+}
+
+/**
+ * Represents an investment in a startup through the Venture Capital module.
+ */
+export interface VentureStartup extends Asset {
+  assetClass: 'Venture Capital';
+  companyName: string;
+  investmentStage: 'Seed' | 'Series A' | 'Series B' | 'Growth';
+  equityPercentage: number;
+  lastValuation: number;
+}
+
+
+// --- Corporate & Treasury Management ---
+
+/**
+ * Represents a corporate treasury account with advanced features.
+ */
+export interface CorporateTreasuryAccount extends LinkedAccount {
+  type: 'corporate_treasury';
+  paymentOrders: PaymentOrder[];
+  invoices: Invoice[];
+  complianceCases: ComplianceCase[];
+}
+
+/**
+ * Represents a payment order in the Modern Treasury system.
+ */
+export interface PaymentOrder {
+  id: string;
+  amount: number;
+  currency: string;
+  status: 'pending' | 'processing' | 'completed' | 'failed';
+  originatingAccount: string;
+  receivingAccount: string;
+  createdAt: string;
+}
+
+/**
+ * Represents an invoice for corporate billing.
+ */
+export interface Invoice {
+  id: string;
+  invoiceNumber: string;
+  status: 'draft' | 'sent' | 'paid' | 'overdue';
+  amount: number;
+  dueDate: string;
+  recipient: Counterparty;
+}
+
+/**
+ * Represents a compliance case related to corporate transactions.
+ */
+export interface ComplianceCase {
+  id: string;
+  caseType: 'AML' | 'KYC' | 'Fraud';
+  status: 'open' | 'under_review' | 'closed';
+  description: string;
+  assignedTo: string; // User ID of analyst
+}
+
+
+// --- Web3, DeFi & Crypto ---
+
+export type EIP6963ProviderDetail = any; // Placeholder for external library type
+
+// Extend the global Window interface for Web3 provider events
+declare global {
+  interface WindowEventMap {
+    "eip6963:announceProvider": CustomEvent<EIP6963AnnounceProviderEvent['detail']>;
+  }
+}
+
+export type EIP6963AnnounceProviderEvent = {
+  detail: {
+    info: any;
+    provider: any;
+  };
+};
+
+
+// --- Security, Identity & Compliance ---
+
+/**
+ * Represents a login activity record for security auditing.
+ */
+export interface LoginActivity {
+  id: string;
+  device: string;
+  browser: string;
+  os: string;
+  location: string;
+  ip: string;
+  timestamp: string;
+  isCurrent: boolean;
+  userAgent: string;
+}
+
+/**
+ * Represents a trusted device linked to the user's account.
+ */
+export interface Device {
+  id: string;
+  name: string;
+  type: 'Mobile' | 'Desktop' | 'Tablet' | 'Web';
+  model: string;
+  lastActivity: string;
+  location: string;
+  ip: string;
+  isCurrent: boolean;
+  permissions: string[];
+  status: 'Trusted' | 'Untrusted' | 'Blocked';
+  firstSeen: string;
+  userAgent: string;
+  pushNotificationsEnabled: boolean;
+  biometricAuthEnabled: boolean;
+  encryptionStatus: 'Enabled' | 'Disabled';
+}
+
+/**
+ * Represents a security threat alert for the user.
+ */
+export interface ThreatAlert {
+  alertId: string;
+  title: string;
+  description: string;
+  severity: 'Low' | 'Medium' | 'High' | 'Critical';
+  timestamp: string;
+  recommendedAction: string;
+  status: 'new' | 'acknowledged' | 'resolved';
+}
+
+/**
+ * Represents a single entry in the security audit log.
+ */
+export interface AuditLogEntry {
+  id: string;
+  timestamp: string;
+  userId: string;
+  action: string;
+  severity: 'Low' | 'Medium' | 'High' | 'Critical';
+  details: string;
+  targetResource?: string;
+  success?: boolean;
+}
+
+/**
+ * Represents a developer API key for platform integration.
+ */
+export interface APIKey {
+  id: string;
+  keyName: string;
+  keyPrefix: string;
+  creationDate: string;
+  lastUsedDate?: string;
+  scopes: string[];
+  isActive: boolean;
+}
+
+
+// --- Miscellaneous & Shared Types ---
+
+/**
+ * A generic rule for recurrence, used in scheduled transactions and bills.
+ */
+export interface RecurrenceRule {
+  frequency: 'daily' | 'weekly' | 'monthly' | 'yearly';
+  interval: number;
+  endDate?: string;
+  dayOfWeek?: number; // 0-6 for Sunday-Saturday
+  dayOfMonth?: number; // 1-31
+}
+
+/**
+ * Represents a notification to be displayed to the user.
+ */
+export interface Notification {
+  id: string | number;
+  message: string;
+  timestamp: string;
+  read: boolean;
+  view?: View;
+  type: 'success' | 'error' | 'info' | 'warning' | 'critical';
+}
+
+/**
+ * Represents a record of user consent for data sharing or terms.
+ */
+export interface ConsentRecord {
+  policyId: string;
+  policyName: string;
+  scope: string;
+  status: 'granted' | 'revoked';
+  timestamp: string;
+}
+
+/**
+ * Represents the status of a third-party API integration.
+ */
+export interface APIStatus {
+  serviceName: 'Plaid' | 'Stripe' | 'Marqeta' | 'Internal';
+  status: 'operational' | 'degraded' | 'outage';
+  lastChecked: string;
+  latencyMs?: number;
+}
+
+/**
+ * Represents a user profile for display purposes (e.g., in leaderboards).
+ */
+export interface UserProfile {
+  name: string;
+  email: string;
+  role: string;
+}
+
+// --- Deprecated or Placeholder Types (to be fully defined as needed) ---
+// These are kept for compatibility but should be replaced with specific interfaces.
 export type AIQuestion = any;
 export type Subscription = any;
-export type CreditScore = { score: number; history: { date: string; score: number }[]; rating: 'Excellent' | 'Good' | 'Fair' | 'Poor'; change: number };
-export type UpcomingBill = any;
-export type SavingsGoal = any;
+export type SavingsGoal = FinancialGoal; // Alias for clarity
 export type MarketMover = any;
 export type MarketplaceProduct = any;
-export type FinancialGoal = any;
-export type AIGoalPlan = any;
-export type CryptoAsset = any;
-export type VirtualCard = any;
+export type AIGoalPlan = AIPlan; // Alias for clarity
 export type PaymentOperation = any;
-export type CorporateCard = any;
-export type CorporateTransaction = any;
+export type CorporateCard = VirtualCard; // Alias for clarity
+export type CorporateTransaction = Transaction; // Alias for clarity
 export type RewardPoints = { balance: number; lastEarned: number; lastRedeemed: number; currency: string; };
-export type Notification = { id: string | number; message: string; timestamp: string; read: boolean; view?: View; type?: 'success' | 'error' | 'info' | 'warning' | 'critical'; };
-export type NFTAsset = any;
-export type RewardItem = any;
-export type APIStatus = any;
-export type CreditFactor = { id: string; name: string; status: 'Excellent' | 'Good' | 'Fair' | 'Poor'; impact: string; description: string };
 export type CorporateCardControls = any;
-export type Counterparty = any;
-export type PaymentOrder = any;
-export type Invoice = any;
-export type ComplianceCase = any;
 export type LedgerAccount = any;
-export type UserPreferences = any;
 export type RecurringContribution = any;
-export type Contribution = any;
+  export type Contribution = any;
 export type LinkedGoal = any;
-export type EIP6963ProviderDetail = any;
-export type CompanyProfile = any;
-export type RealEstateProperty = any;
-export type ArtPiece = any;
-export type AlgoStrategy = any;
-export type VentureStartup = any;
-export type DetectedSubscription = any;
-export type StripeBalance = { available: { amount: number, currency: string }[], pending: { amount: number, currency: string }[] };
-export type StripeCharge = { id: string; amount: number; currency: string; status: 'succeeded' | 'pending' | 'failed'; created: number; description: string; customer_id: string; };
-export type StripeCustomer = { id: string; email: string; name: string; created: number; total_spent: number; };
-export type StripeSubscription = { id: string; customer_id: string; plan_id: string; status: 'active' | 'canceled' | 'past_due'; current_period_end: number; amount: number; };
-export type LoginActivity = { id: string; device: string; browser: string; os: string; location: string; ip: string; timestamp: string; isCurrent: boolean; userAgent: string; };
-export type Device = { id: string; name: string; type: string; model: string; lastActivity: string; location: string; ip: string; isCurrent: boolean; permissions: string[]; status: string; firstSeen: string; userAgent: string; pushNotificationsEnabled: boolean; biometricAuthEnabled: boolean; encryptionStatus: string; };
-export type DataSharingPolicy = { policyId: string; policyName: string; scope: string; lastReviewed: string; isActive: boolean; };
-export type TransactionRule = { ruleId: string; name: string; triggerCondition: string; action: string; isEnabled: boolean; };
-export type ThreatAlert = { alertId: string; title: string; description: string; timestamp: string; };
-export type AuditLogEntry = { id: string; timestamp: string; userId: string; action: string; severity: 'Low' | 'Medium' | 'High' | 'Critical'; details: string; targetResource?: string; success?: boolean; };
-export type APIKey = { id: string; keyName: string; creationDate: string; scopes: string[]; };
-export type TrustedContact = { id: string; name: string; relationship: string; verified: boolean; };
-export type SecurityAwarenessModule = { moduleId: string; title: string; completionRate: number; };
-export type SecurityScoreMetric = { metricName: string; currentValue: string; };
-
-// --- Mega Dashboard Types (Added to fix errors) ---
-export type AccessLog = any;
-export type FraudCase = any;
+export type DetectedSubscription = UpcomingBill; // Alias for clarity
+export type AccessLog = AuditLogEntry; // Alias for clarity
+export type FraudCase = ComplianceCase; // Alias for clarity
 export type MLModel = any;
 export type LoanApplication = any;
 export type MortgageAsset = any;
@@ -355,7 +941,6 @@ export type License = any;
 export type Disclosure = any;
 export type LegalDoc = any;
 export type SandboxExperiment = any;
-export type ConsentRecord = any;
 export type ContainerImage = any;
 export type ApiUsage = any;
 export type Incident = any;
@@ -364,29 +949,13 @@ export type PayRun = any;
 export type Project = any;
 export type Course = any;
 export type Employee = any;
-export type PortfolioAsset = any;
+export type PortfolioAsset = Asset; // Alias for clarity
 export type FinancialAnomaly = any;
 export type AnomalyStatus = any;
 export type DynamicKpi = any;
 export type PaymentOrderStatus = any;
 export type NexusGraphData = any;
 export type WalletInfo = any;
-export type Recipient = any;
+export type Recipient = Counterparty; // Alias for clarity
 export type Currency = any;
 export type SecurityProfile = any;
-export type UserProfile = { name: string; email: string; role: string; };
-
-
-// Extend the global Window interface
-declare global {
-    interface WindowEventMap {
-        "eip6963:announceProvider": CustomEvent<EIP6963AnnounceProviderEvent['detail']>;
-    }
-}
-
-export type EIP6963AnnounceProviderEvent = {
-    detail: {
-        info: any;
-        provider: any;
-    };
-};
