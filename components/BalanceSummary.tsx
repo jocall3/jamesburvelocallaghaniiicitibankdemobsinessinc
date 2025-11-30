@@ -34,6 +34,9 @@ interface FinancialMetrics {
     allTimeHigh: number;
     allTimeLow: number;
     volatility: number; // Standard deviation of daily changes
+    averageDailyChange: number;
+    sharpeRatio: number;
+    trendSlope: number;
 }
 
 // --- Time Range Selector Component ---
@@ -72,6 +75,8 @@ const BalanceSummary: React.FC = () => {
     const [showGoalForm, setShowGoalForm] = useState(false);
     const [goal, setGoal] = useState<{ amount: number } | null>(null);
     const [goalInput, setGoalInput] = useState('');
+    const [aiSummary, setAiSummary] = useState<string>('');
+    const [isGeneratingSummary, setIsGeneratingSummary] = useState<boolean>(false);
 
     // --- Advanced Financial Data Processing and Predictive Analytics ---
     const {
@@ -81,10 +86,13 @@ const BalanceSummary: React.FC = () => {
         changePercentage,
         allTimeHigh,
         allTimeLow,
-        volatility
+        volatility,
+        averageDailyChange,
+        sharpeRatio,
+        trendSlope,
     }: FinancialMetrics = useMemo(() => {
         if (!transactions || transactions.length === 0) {
-            return { chartData: [], totalBalance: 0, change: 0, changePercentage: 0, allTimeHigh: 0, allTimeLow: 0, volatility: 0 };
+            return { chartData: [], totalBalance: 0, change: 0, changePercentage: 0, allTimeHigh: 0, allTimeLow: 0, volatility: 0, averageDailyChange: 0, sharpeRatio: 0, trendSlope: 0 };
         }
 
         const sortedTx = [...transactions].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
@@ -137,6 +145,7 @@ const BalanceSummary: React.FC = () => {
             }));
 
         // --- Predictive Modeling: Simple Linear Regression for Future Trend ---
+        let trendSlope = 0;
         if (processedChartData.length > 2) {
             const regressionData = processedChartData.map((p, i) => ({ x: i, y: p.balance }));
             const n = regressionData.length;
@@ -151,6 +160,7 @@ const BalanceSummary: React.FC = () => {
             );
             
             const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX) || 0;
+            trendSlope = slope;
             const intercept = (sumY - slope * sumX) / n;
 
             // Extend chart data with prediction
@@ -168,7 +178,7 @@ const BalanceSummary: React.FC = () => {
             }
         }
 
-        // --- Volatility Calculation (Standard Deviation of Daily % Change) ---
+        // --- Volatility & Advanced Metrics Calculation ---
         const dailyChanges: number[] = [];
         for (let i = 1; i < filteredHistory.length; i++) {
             const prevBalance = filteredHistory[i-1].balance;
@@ -180,7 +190,14 @@ const BalanceSummary: React.FC = () => {
         const variance = dailyChanges.reduce((a, b) => a + Math.pow(b - meanChange, 2), 0) / (dailyChanges.length || 1);
         const volatility = Math.sqrt(variance) * 100; // As a percentage
 
-        return { chartData: processedChartData, totalBalance: finalBalance, change, changePercentage, allTimeHigh, allTimeLow, volatility };
+        const daysInPeriod = (now.getTime() - startDate.getTime()) / (1000 * 3600 * 24);
+        const averageDailyChange = daysInPeriod > 1 ? change / daysInPeriod : change;
+        
+        // Simplified Sharpe Ratio (annualized, assuming risk-free rate is 0)
+        const dailyVolatility = volatility / 100;
+        const sharpeRatio = dailyVolatility > 0 ? (meanChange / dailyVolatility) * Math.sqrt(252) : 0; // 252 trading days
+
+        return { chartData: processedChartData, totalBalance: finalBalance, change, changePercentage, allTimeHigh, allTimeLow, volatility, averageDailyChange, sharpeRatio, trendSlope };
     }, [transactions, timeRange]);
     
     // --- High-Frequency Trading Simulation Effect ---
@@ -190,11 +207,10 @@ const BalanceSummary: React.FC = () => {
             const intervalId = setInterval(() => {
                 setLiveBalance(prev => {
                     if (prev === null) return totalBalance;
-                    // Simulate small, rapid market fluctuations
                     const fluctuation = (Math.random() - 0.49) * (prev * 0.00005);
                     return prev + fluctuation;
                 });
-            }, 80); // Update every 80ms for a high-frequency feel
+            }, 80);
             return () => clearInterval(intervalId);
         } else {
             setLiveBalance(null);
@@ -211,9 +227,49 @@ const BalanceSummary: React.FC = () => {
         }
     };
 
+    const generateAiSummary = async () => {
+        setIsGeneratingSummary(true);
+        setAiSummary('');
+
+        // MOCK FUNCTION: In a real app, you would call the Gemini API here.
+        const mockGeminiApiCall = (prompt: string): Promise<string> => {
+            console.log("--- AI Prompt ---", prompt);
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const isPositiveTrend = change >= 0;
+                    const summary = `
+                        Based on your activity over the last ${timeRange}, your financial health shows a ${isPositiveTrend ? "positive" : "negative"} trend, with a balance change of $${change.toFixed(2)} (${isFinite(changePercentage) ? changePercentage.toFixed(1) + '%' : ''}).
+                        Your portfolio volatility is at ${volatility.toFixed(2)}%, indicating moderate risk.
+                        The projection indicates a continued ${trendSlope > 0 ? "upward" : trendSlope < 0 ? "downward" : "stable"} trajectory.
+                        ${goal ? `To reach your goal of $${goal.amount.toLocaleString()}, consider optimizing expenses or exploring new income streams based on this trend.` : "Setting a financial goal could help focus your strategy and leverage the current momentum."}
+                    `;
+                    resolve(summary.trim().replace(/\s+/g, ' '));
+                }, 2000);
+            });
+        };
+
+        const prompt = `Analyze the following financial data for a user and provide a concise, insightful summary (2-3 sentences).
+            - Time Range: ${timeRange}
+            - Total Balance: $${totalBalance.toLocaleString()}
+            - Change in Period: $${change.toLocaleString()} (${isFinite(changePercentage) ? changePercentage.toFixed(1) : 'N/A'}%)
+            - Volatility: ${volatility.toFixed(2)}%
+            - Sharpe Ratio: ${sharpeRatio.toFixed(2)}
+            - Current Goal: ${goal ? `$${goal.amount.toLocaleString()}` : 'Not set'}
+            - Trend Prediction Slope: ${trendSlope.toFixed(4)}`;
+
+        try {
+            const summary = await mockGeminiApiCall(prompt);
+            setAiSummary(summary);
+        } catch (error) {
+            console.error("Failed to generate AI summary:", error);
+            setAiSummary("Could not generate summary at this time. Please try again later.");
+        } finally {
+            setIsGeneratingSummary(false);
+        }
+    };
+
     const displayBalance = isLive && liveBalance !== null ? liveBalance : totalBalance;
 
-    // --- Custom Tooltip for Richer Data Display ---
     const CustomTooltip = ({ active, payload, label }: any) => {
         if (active && payload && payload.length) {
             const data = payload[0].payload;
@@ -231,7 +287,16 @@ const BalanceSummary: React.FC = () => {
     return (
         <Card>
             <div className="flex justify-between items-center mb-4 flex-wrap gap-4">
-                <h2 className="text-xl font-bold text-white">Balance Intelligence</h2>
+                <div className="flex items-center gap-3">
+                    <h2 className="text-xl font-bold text-white">Balance Intelligence</h2>
+                    <button 
+                        onClick={generateAiSummary} 
+                        disabled={isGeneratingSummary}
+                        className="px-3 py-1 text-xs font-semibold rounded-md transition-colors duration-200 bg-purple-600 text-white hover:bg-purple-700 disabled:bg-purple-900 disabled:cursor-not-allowed flex items-center gap-2"
+                    >
+                        {isGeneratingSummary ? 'Analyzing...' : 'Get AI Summary'}
+                    </button>
+                </div>
                 <div className="flex items-center gap-4">
                     <TimeRangeSelector selected={timeRange} onSelect={setTimeRange} />
                     <div className="flex items-center space-x-2">
@@ -259,7 +324,7 @@ const BalanceSummary: React.FC = () => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 text-center border-t border-b border-gray-700 py-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6 text-center border-t border-b border-gray-700 py-4">
                 <div>
                     <p className="text-gray-400 text-xs uppercase tracking-wider">All-Time High</p>
                     <p className="text-lg font-semibold text-white">${allTimeHigh.toLocaleString()}</p>
@@ -273,12 +338,32 @@ const BalanceSummary: React.FC = () => {
                     <p className="text-lg font-semibold text-white">{volatility.toFixed(2)}%</p>
                 </div>
                 <div>
+                    <p className="text-gray-400 text-xs uppercase tracking-wider">Avg Daily Change</p>
+                    <p className={`text-lg font-semibold ${averageDailyChange >= 0 ? 'text-green-400' : 'text-red-400'}`}>{averageDailyChange >= 0 ? '+' : ''}${averageDailyChange.toFixed(2)}</p>
+                </div>
+                <div>
+                    <p className="text-gray-400 text-xs uppercase tracking-wider">Sharpe Ratio</p>
+                    <p className="text-lg font-semibold text-white">{sharpeRatio.toFixed(2)}</p>
+                </div>
+                <div>
                     <p className="text-gray-400 text-xs uppercase tracking-wider">Balance Goal</p>
                     <button onClick={() => setShowGoalForm(!showGoalForm)} className="text-lg font-semibold text-cyan-400 hover:text-cyan-300">
                         {goal ? `$${goal.amount.toLocaleString()}` : 'Set Goal'}
                     </button>
                 </div>
             </div>
+
+            {isGeneratingSummary && (
+                <div className="mb-4 p-4 bg-gray-800 rounded-lg text-center">
+                    <p className="text-purple-400 animate-pulse">Gemini is analyzing your data...</p>
+                </div>
+            )}
+            {aiSummary && !isGeneratingSummary && (
+                <div className="mb-4 p-4 bg-gray-800 border border-purple-500 rounded-lg">
+                    <h4 className="font-bold text-purple-400 mb-2">AI Financial Summary</h4>
+                    <p className="text-gray-300 text-sm">{aiSummary}</p>
+                </div>
+            )}
 
             {showGoalForm && (
                 <form onSubmit={handleSetGoal} className="flex items-center gap-2 mb-4 p-4 bg-gray-800 rounded-lg">
