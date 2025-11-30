@@ -118,6 +118,44 @@ const SettingsView: React.FC = () => {
             </div>
           </Card>
 
+          <Card title="Gemini 2.5 Pro Configuration" icon={<SlidersHorizontal className="text-cyan-400" />}>
+            <form className="space-y-6">
+              <div>
+                <label htmlFor="gemini-model" className="block text-sm font-medium text-gray-300 mb-2">Core Model</label>
+                <select id="gemini-model" className="w-full bg-gray-900/70 border border-gray-700 rounded-md px-3 py-2 text-white focus:ring-cyan-500 focus:border-cyan-500 font-mono">
+                  <option>gemini-2.5-pro</option>
+                  <option>gemini-2.5-flash</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="system-instruction" className="block text-sm font-medium text-gray-300 mb-2">System Instruction</label>
+                <textarea id="system-instruction" rows={3} className="w-full bg-gray-900/70 border border-gray-700 rounded-md px-3 py-2 text-white focus:ring-cyan-500 focus:border-cyan-500 font-mono text-sm" defaultValue="You are a cat. Your name is Neko."></textarea>
+                <p className="text-xs text-gray-500 mt-1">Guides the model's behavior and personality.</p>
+              </div>
+              <div>
+                <label htmlFor="temperature" className="block text-sm font-medium text-gray-300 mb-2">Temperature</label>
+                <input type="range" id="temperature" min="0" max="1" step="0.1" defaultValue="1.0" className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-cyan-500" />
+                <div className="flex justify-between text-xs text-gray-400 mt-1 font-mono">
+                  <span>Deterministic</span>
+                  <span>Creative (1.0)</span>
+                </div>
+                <p className="text-xs text-yellow-400 italic mt-1">Warning: Changing from default 1.0 may lead to unexpected behavior.</p>
+              </div>
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="font-medium text-gray-300">Enhanced Thinking</h4>
+                  <p className="text-xs text-gray-500">Allow model to take longer for higher quality responses. (2.5 Flash only)</p>
+                </div>
+                <div className="w-12 h-6 flex items-center bg-green-500 rounded-full p-1 cursor-pointer">
+                  <div className="bg-white w-4 h-4 rounded-full shadow-md transform translate-x-6"></div>
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <button type="submit" className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-4 rounded-md transition-colors shadow-lg shadow-cyan-500/20">Update Gemini Config</button>
+              </div>
+            </form>
+          </Card>
+
           <Card title="Sovereign Security Protocol" icon={<Shield className="text-cyan-400" />}>
             <div className="space-y-4">
               <div className="flex items-center justify-between p-3 bg-gray-900/50 rounded-lg border border-gray-700">
