@@ -13,7 +13,7 @@ export interface PlaidLinkButtonProps {
     disabled?: boolean;
 }
 
-type OSView = 'DASHBOARD' | 'AI_NEXUS' | 'FINANCIAL_LINK' | 'QUANTUM_SECURITY' | 'GLOBAL_MARKETS' | 'SETTINGS';
+type OSView = 'DASHBOARD' | 'AI_NEXUS' | 'FINANCIAL_LINK' | 'QUANTUM_SECURITY' | 'GLOBAL_MARKETS' | 'GEIN_MATRIX' | 'SETTINGS';
 
 interface AIResponse {
     id: string;
@@ -53,6 +53,24 @@ interface SecurityThreat {
     neutralized: boolean;
 }
 
+interface GeinNode {
+    id: string;
+    region: string;
+    type: 'Primary' | 'Secondary' | 'Tertiary';
+    activity: number; // 0-100
+    x: number; // position on map
+    y: number;
+}
+
+interface GeinInteraction {
+    id: string;
+    source: string;
+    target: string;
+    dataType: 'Finance' | 'Logistics' | 'Energy' | 'Cyber';
+    volume: number;
+    timestamp: number;
+}
+
 // ================================================================================================
 // RASTER IMAGE COLLECTION (ALL EXTERNAL IMPORTS)
 // ================================================================================================
@@ -63,8 +81,8 @@ const Icons = {
     AI: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 16a6 6 0 1 1 6-6 6 6 0 0 1-6 6z" /><path d="M12 8v4l3 3" /></svg>,
     Link: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>,
     Security: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>,
-... (Existing icons remain same, omitted for brevity but should be included in full file)
     Chart: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 20V10" /><path d="M12 20V4" /><path d="M6 20v-6" /></svg>,
+    GeinMatrix: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 2 L2 7 L12 12 L22 7 L12 2 Z" /><path d="M2 17 L12 22 L22 17" /><path d="M2 12 L12 17 L22 12" /></svg>,
     Settings: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>,
     Close: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12" /></svg>,
     Send: () => <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2"><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></svg>,
@@ -119,6 +137,32 @@ const generateThreats = (): SecurityThreat[] => [
     { id: 'nz-042', type: 'Neural Scrambling', severity: 'High', origin: 'Sub-Saharan Network', timestamp: Date.now() - 120000, neutralized: true },
     { id: 'dw-771', type: 'Data Worm', severity: 'Medium', origin: 'Eastern Europe', timestamp: Date.now() - 3600000, neutralized: true },
 ];
+
+const generateGeinNodes = (count: number): GeinNode[] => {
+    const regions = ['NA', 'EU', 'APAC', 'SA', 'AF', 'ME'];
+    return Array.from({ length: count }, (_, i) => ({
+        id: `node-${i}`,
+        region: regions[Math.floor(Math.random() * regions.length)],
+        type: Math.random() > 0.8 ? 'Primary' : Math.random() > 0.5 ? 'Secondary' : 'Tertiary',
+        activity: Math.random() * 100,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+    }));
+};
+
+const generateGeinInteraction = (nodes: GeinNode[]): GeinInteraction => {
+    const sourceNode = nodes[Math.floor(Math.random() * nodes.length)];
+    const targetNode = nodes[Math.floor(Math.random() * nodes.length)];
+    const dataTypes: GeinInteraction['dataType'][] = ['Finance', 'Logistics', 'Energy', 'Cyber'];
+    return {
+        id: Math.random().toString(36).substr(2, 9),
+        source: sourceNode.id,
+        target: targetNode.id,
+        dataType: dataTypes[Math.floor(Math.random() * dataTypes.length)],
+        volume: Math.random() * 1000,
+        timestamp: Date.now(),
+    };
+};
 
 // ================================================================================================
 // MODULAR UI COMPONENTS & WIDGETS
@@ -238,6 +282,11 @@ const EnterpriseOS: React.FC<{
     const [trades, setTrades] = useState<Trade[]>(() => Array.from({ length: 20 }, generateTrade));
     const [orderBook, setOrderBook] = useState({ bids: generateOrderBook(15), asks: generateOrderBook(15) });
     const [threats, setThreats] = useState<SecurityThreat[]>(generateThreats());
+    const [geinData, setGeinData] = useState(() => {
+        const nodes = generateGeinNodes(50);
+        const interactions = Array.from({ length: 100 }, () => generateGeinInteraction(nodes));
+        return { nodes, interactions };
+    });
 
     useEffect(() => {
         if (!isOpen) return;
@@ -254,10 +303,18 @@ const EnterpriseOS: React.FC<{
         const orderBookInterval = setInterval(() => {
             setOrderBook({ bids: generateOrderBook(15), asks: generateOrderBook(15) });
         }, 1500);
+        const geinInterval = setInterval(() => {
+            setGeinData(prev => {
+                const newNodes = prev.nodes.map(n => ({ ...n, activity: Math.max(0, Math.min(100, n.activity + (Math.random() - 0.5) * 10)) }));
+                const newInteractions = [generateGeinInteraction(newNodes), ...prev.interactions.slice(0, 199)];
+                return { nodes: newNodes, interactions: newInteractions };
+            });
+        }, 200);
         return () => {
             clearInterval(metricInterval);
             clearInterval(tradeInterval);
             clearInterval(orderBookInterval);
+            clearInterval(geinInterval);
         };
     }, [isOpen]);
 
@@ -456,6 +513,73 @@ const EnterpriseOS: React.FC<{
         </div>
     );
 
+    const renderGeinMatrix = () => (
+        <div className="animate-fadeIn h-full flex flex-col space-y-4 text-xs font-mono">
+            <div className="grid grid-cols-4 gap-4">
+                <div className="bg-gray-900/50 border border-gray-700 p-3 rounded-lg">
+                    <div className="text-gray-500">TOTAL NODES</div>
+                    <div className="text-cyan-400 text-xl font-bold">{geinData.nodes.length}</div>
+                </div>
+                <div className="bg-gray-900/50 border border-gray-700 p-3 rounded-lg">
+                    <div className="text-gray-500">INTERACTIONS/SEC</div>
+                    <div className="text-cyan-400 text-xl font-bold">{(1000 / 200).toFixed(0)}</div>
+                </div>
+                <div className="bg-gray-900/50 border border-gray-700 p-3 rounded-lg">
+                    <div className="text-gray-500">DATA VOLUME (TB/s)</div>
+                    <div className="text-cyan-400 text-xl font-bold">{(geinData.interactions.reduce((acc, i) => acc + i.volume, 0) / 1000).toFixed(2)}</div>
+                </div>
+                <div className="bg-gray-900/50 border border-gray-700 p-3 rounded-lg">
+                    <div className="text-gray-500">SYSTEM COHERENCE</div>
+                    <div className="text-green-400 text-xl font-bold">99.98%</div>
+                </div>
+            </div>
+            <div className="flex-1 grid grid-cols-3 gap-4 overflow-hidden">
+                <div className="col-span-2 bg-gray-900/50 border border-gray-700 rounded-lg p-4 relative overflow-hidden">
+                    <h3 className="text-sm font-semibold text-white mb-3">Global Economic Interaction Nexus</h3>
+                    <div className="relative w-full h-full">
+                        {/* Render nodes */}
+                        {geinData.nodes.map(node => (
+                            <div key={node.id} className="absolute rounded-full" style={{ left: `${node.x}%`, top: `${node.y}%`, transform: 'translate(-50%, -50%)' }}>
+                                <div className={`w-2 h-2 rounded-full ${node.type === 'Primary' ? 'bg-red-500' : node.type === 'Secondary' ? 'bg-yellow-500' : 'bg-cyan-500'}`}></div>
+                                <div className="absolute inset-0 rounded-full animate-ping" style={{ background: `rgba(0, 255, 255, ${node.activity / 200})` }}></div>
+                            </div>
+                        ))}
+                        {/* Render interaction lines */}
+                        <svg className="absolute inset-0 w-full h-full" style={{ pointerEvents: 'none' }}>
+                            {geinData.interactions.slice(0, 20).map(interaction => {
+                                const sourceNode = geinData.nodes.find(n => n.id === interaction.source);
+                                const targetNode = geinData.nodes.find(n => n.id === interaction.target);
+                                if (!sourceNode || !targetNode) return null;
+                                return (
+                                    <line 
+                                        key={interaction.id}
+                                        x1={`${sourceNode.x}%`} y1={`${sourceNode.y}%`}
+                                        x2={`${targetNode.x}%`} y2={`${targetNode.y}%`}
+                                        className="stroke-current text-cyan-500/20"
+                                        strokeWidth="0.5"
+                                    />
+                                );
+                            })}
+                        </svg>
+                    </div>
+                </div>
+                <div className="col-span-1 bg-gray-900/50 border border-gray-700 rounded-lg flex flex-col">
+                    <h3 className="text-sm font-semibold text-white p-4 border-b border-gray-700">Live Interaction Feed</h3>
+                    <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 p-2">
+                        {geinData.interactions.map(i => (
+                            <div key={i.id} className="p-1.5 grid grid-cols-4 gap-2 items-center hover:bg-gray-800/50 rounded">
+                                <span className="text-gray-500">{new Date(i.timestamp).toLocaleTimeString()}</span>
+                                <span className="text-purple-400">{i.dataType}</span>
+                                <span className="text-gray-300 truncate">{i.source} &rarr; {i.target}</span>
+                                <span className="text-right text-cyan-300">{i.volume.toFixed(2)}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+
     const renderQuantumSecurity = () => (
         <div className="animate-fadeIn h-full flex flex-col space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -573,6 +697,7 @@ const EnterpriseOS: React.FC<{
                                 { id: 'FINANCIAL_LINK', icon: Icons.Link, label: 'Bank Connections' },
                                 { id: 'AI_NEXUS', icon: Icons.AI, label: 'Nexus AI' },
                                 { id: 'GLOBAL_MARKETS', icon: Icons.Chart, label: 'Market Data' },
+                                { id: 'GEIN_MATRIX', icon: Icons.GeinMatrix, label: 'GEIN Matrix' },
                                 { id: 'QUANTUM_SECURITY', icon: Icons.Security, label: 'Security Layer' },
                                 { id: 'SETTINGS', icon: Icons.Settings, label: 'System Settings' },
                             ].map((item) => (
@@ -627,6 +752,7 @@ const EnterpriseOS: React.FC<{
                         {currentView === 'AI_NEXUS' && renderAINexus()}
                         {currentView === 'FINANCIAL_LINK' && renderFinancialLink()}
                         {currentView === 'GLOBAL_MARKETS' && renderGlobalMarkets()}
+                        {currentView === 'GEIN_MATRIX' && renderGeinMatrix()}
                         {currentView === 'QUANTUM_SECURITY' && renderQuantumSecurity()}
                         {currentView === 'SETTINGS' && renderSettings()}
                     </div>
