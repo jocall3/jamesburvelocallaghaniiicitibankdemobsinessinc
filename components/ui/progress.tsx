@@ -62,6 +62,8 @@ const AnimationStyles = React.memo(() => {
 type ProgressSize = 'sm' | 'md' | 'lg' | 'xl';
 type ProgressVariant = 'default' | 'striped' | 'animated-striped';
 type LabelPosition = 'inside' | 'outside' | 'floating';
+type ProgressRadius = 'none' | 'sm' | 'md' | 'lg' | 'full';
+type ProgressStatus = 'default' | 'success' | 'warning' | 'error';
 
 /**
  * @interface ProgressProps
@@ -71,26 +73,38 @@ type LabelPosition = 'inside' | 'outside' | 'floating';
 export interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
   /** The current value of the progress bar. Must be between `min` and `max`. */
   value?: number | null;
+  /** A secondary value for the progress bar, often used for buffering. Must be between `min` and `max`. */
+  bufferValue?: number | null;
   /** The minimum value of the progress range. Defaults to 0. */
   min?: number;
   /** The maximum value of the progress range. Defaults to 100. */
   max?: number;
   /** The visual style of the progress bar indicator. */
   variant?: ProgressVariant;
-  /** A custom color for the progress indicator. Accepts Tailwind classes (e.g., 'bg-green-500') or raw CSS color values. */
+  /** A custom color for the progress indicator. Accepts Tailwind classes (e.g., 'bg-green-500') or raw CSS color values. Overridden by `status` prop. */
   color?: string;
+  /** A custom color for the progress bar track. Accepts Tailwind classes or raw CSS color values. */
+  trackColor?: string;
   /** The height of the progress bar, offering more granular control. */
   size?: ProgressSize;
+  /** The border-radius of the progress bar. */
+  radius?: ProgressRadius;
   /** Toggles the visibility of the percentage or status label. */
   showLabel?: boolean;
   /** Defines the placement of the label relative to the progress bar. */
   labelPosition?: LabelPosition;
   /** The unit to display next to the label value. Defaults to '%'. */
   labelUnit?: string;
+  /** A function to format the label's content. Receives percentage, value, min, and max. */
+  labelFormatter?: (percentage: number, value: number | null, min: number, max: number) => React.ReactNode;
   /** If true, the progress bar enters an indeterminate state, ideal for unknown loading durations. */
   isIndeterminate?: boolean;
   /** The duration of the value transition animation in milliseconds. Defaults to 300ms. */
   transitionDuration?: number;
+  /** Shows a tooltip with the current value on hover. */
+  showTooltip?: boolean;
+  /** Sets a predefined color scheme based on status. Overrides the `color` prop. */
+  status?: ProgressStatus;
 }
 
 /**
@@ -114,27 +128,50 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
     {
       className,
       value = 0,
+      bufferValue,
       min = 0,
       max = 100,
       variant = 'default',
-      color = 'bg-cyan-500',
+      color: customColor = 'bg-cyan-500',
+      trackColor = 'bg-gray-700',
       size = 'md',
+      radius = 'full',
       showLabel = false,
       labelPosition = 'outside',
       labelUnit = '%',
+      labelFormatter,
       isIndeterminate = false,
       transitionDuration = 300,
+      showTooltip = false,
+      status = 'default',
       ...props
     },
     ref
   ) => {
     const percentage = calculatePercentage(value, min, max);
+    const bufferPercentage = calculatePercentage(bufferValue, min, max);
+
+    const statusColors: Record<ProgressStatus, string> = {
+      default: customColor,
+      success: 'bg-green-500',
+      warning: 'bg-yellow-500',
+      error: 'bg-red-500',
+    };
+    const color = statusColors[status] || customColor;
 
     const sizeClasses: Record<ProgressSize, string> = {
       sm: 'h-2',
       md: 'h-4',
       lg: 'h-6',
       xl: 'h-8',
+    };
+
+    const radiusClasses: Record<ProgressRadius, string> = {
+      none: 'rounded-none',
+      sm: 'rounded-sm',
+      md: 'rounded-md',
+      lg: 'rounded-lg',
+      full: 'rounded-full',
     };
 
     const labelSizeClasses: Record<ProgressSize, string> = {
@@ -150,6 +187,11 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
       ...(color && !color.startsWith('bg-') && { backgroundColor: color }),
     };
 
+    const bufferStyle: React.CSSProperties = {
+      width: `${bufferPercentage}%`,
+      transition: `width ${transitionDuration}ms cubic-bezier(0.4, 0, 0.2, 1)`,
+    };
+
     const ProgressLabel = () =>
       showLabel && !isIndeterminate ? (
         <span
@@ -157,19 +199,33 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
             'font-medium transition-all duration-300',
             labelSizeClasses[size],
             {
-              'absolute inset-0 flex items-center justify-center text-white mix-blend-difference z-10': labelPosition === 'inside',
+              'absolute inset-0 flex items-center justify-center text-white mix-blend-difference z-20': labelPosition === 'inside',
               'ml-2 text-gray-300': labelPosition === 'outside',
               'absolute bottom-full mb-1 rounded-md bg-gray-900 px-2 py-1 text-white': labelPosition === 'floating',
             }
           )}
           style={labelPosition === 'floating' ? { left: `${percentage}%`, transform: 'translateX(-50%)' } : {}}
         >
-          {Math.round(percentage)}{labelUnit}
+          {labelFormatter
+            ? labelFormatter(percentage, value, min, max)
+            : `${Math.round(percentage)}${labelUnit}`}
         </span>
       ) : null;
 
+    const Tooltip = () =>
+      showTooltip && !isIndeterminate ? (
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block whitespace-nowrap">
+          <span className="relative z-30 rounded-md bg-gray-900 px-2 py-1 text-sm text-white">
+            {labelFormatter
+              ? labelFormatter(percentage, value, min, max)
+              : `Value: ${value} (${Math.round(percentage)}${labelUnit})`}
+            <div className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-gray-900" />
+          </span>
+        </div>
+      ) : null;
+
     const indicatorClasses = cn(
-      'h-full w-full flex-1',
+      'h-full w-full flex-1 z-10',
       color.startsWith('bg-') ? color : '',
       {
         'bg-stripes': variant === 'striped' || variant === 'animated-striped',
@@ -190,36 +246,50 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
       </>
     );
 
+    const trackStyle: React.CSSProperties = {
+      ...(!trackColor.startsWith('bg-') && { backgroundColor: trackColor }),
+    };
+
     return (
       <div className={cn('w-full', { 'flex items-center': labelPosition === 'outside' })}>
         <AnimationStyles />
-        <div
-          ref={ref}
-          role="progressbar"
-          aria-valuenow={isIndeterminate ? undefined : percentage}
-          aria-valuemin={min}
-          aria-valuemax={max}
-          aria-valuetext={isIndeterminate ? 'Loading...' : `${Math.round(percentage)}${labelUnit}`}
-          className={cn(
-            "relative w-full overflow-hidden rounded-full bg-gray-700",
-            sizeClasses[size],
-            className
-          )}
-          {...props}
-        >
-          {isIndeterminate ? (
-            indeterminateIndicator
-          ) : (
-            <div className={indicatorClasses} style={indicatorStyle} />
-          )}
-          {labelPosition === 'inside' && <ProgressLabel />}
+        <div className="relative w-full group">
+          <div
+            ref={ref}
+            role="progressbar"
+            aria-valuenow={isIndeterminate ? undefined : percentage}
+            aria-valuemin={min}
+            aria-valuemax={max}
+            aria-valuetext={isIndeterminate ? 'Loading...' : `${Math.round(percentage)}${labelUnit}`}
+            className={cn(
+              "relative w-full overflow-hidden",
+              sizeClasses[size],
+              radiusClasses[radius],
+              trackColor.startsWith('bg-') ? trackColor : '',
+              className
+            )}
+            style={trackStyle}
+            {...props}
+          >
+            {isIndeterminate ? (
+              indeterminateIndicator
+            ) : (
+              <>
+                {bufferValue != null && (
+                  <div
+                    className="absolute left-0 top-0 h-full bg-gray-500 opacity-30"
+                    style={bufferStyle}
+                  />
+                )}
+                <div className={indicatorClasses} style={indicatorStyle} />
+              </>
+            )}
+            {labelPosition === 'inside' && <ProgressLabel />}
+          </div>
+          {labelPosition === 'floating' && <ProgressLabel />}
+          {showTooltip && <Tooltip />}
         </div>
         {labelPosition === 'outside' && <ProgressLabel />}
-        {labelPosition === 'floating' && (
-          <div className="relative w-full">
-            <ProgressLabel />
-          </div>
-        )}
       </div>
     );
   }
