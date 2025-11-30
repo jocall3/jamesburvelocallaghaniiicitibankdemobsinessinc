@@ -67,6 +67,76 @@ const CreditScoreDisplay: React.FC<CreditScoreDisplayProps> = React.memo(({ scor
 });
 CreditScoreDisplay.displayName = 'CreditScoreDisplay';
 
+// --- Sub-Component: AIParameterControls ---
+interface AIParameterControlsProps {
+    config: { temperature: number; topK: number; topP: number };
+    onConfigChange: (newConfig: { temperature: number; topK: number; topP: number }) => void;
+    isDisabled: boolean;
+}
+
+const AIParameterControls: React.FC<AIParameterControlsProps> = React.memo(({ config, onConfigChange, isDisabled }) => {
+    const handleSliderChange = (param: keyof typeof config, value: number) => {
+        onConfigChange({ ...config, [param]: value });
+    };
+
+    const controlClasses = isDisabled ? 'opacity-50 cursor-not-allowed' : '';
+
+    return (
+        <details className="mt-4">
+            <summary className="text-sm text-gray-400 cursor-pointer hover:text-white flex items-center gap-1"><SlidersHorizontal className="w-4 h-4"/> Tweak Generation Parameters</summary>
+            <div className={`mt-3 space-y-4 p-4 bg-gray-900/50 rounded-lg border border-gray-700 ${controlClasses}`}>
+                <div className="grid grid-cols-[auto,1fr,auto] gap-4 items-center">
+                    <label htmlFor="temperature" className="text-xs font-medium text-gray-300">Creativity</label>
+                    <input
+                        id="temperature"
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.1"
+                        value={config.temperature}
+                        onChange={(e) => handleSliderChange('temperature', parseFloat(e.target.value))}
+                        disabled={isDisabled}
+                        className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer disabled:cursor-not-allowed"
+                    />
+                    <span className="text-xs font-mono text-indigo-300 w-8 text-right">{config.temperature.toFixed(1)}</span>
+                </div>
+                <div className="grid grid-cols-[auto,1fr,auto] gap-4 items-center">
+                    <label htmlFor="topK" className="text-xs font-medium text-gray-300">Top-K</label>
+                    <input
+                        id="topK"
+                        type="range"
+                        min="1"
+                        max="40"
+                        step="1"
+                        value={config.topK}
+                        onChange={(e) => handleSliderChange('topK', parseInt(e.target.value, 10))}
+                        disabled={isDisabled}
+                        className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer disabled:cursor-not-allowed"
+                    />
+                    <span className="text-xs font-mono text-indigo-300 w-8 text-right">{config.topK}</span>
+                </div>
+                <div className="grid grid-cols-[auto,1fr,auto] gap-4 items-center">
+                    <label htmlFor="topP" className="text-xs font-medium text-gray-300">Top-P</label>
+                    <input
+                        id="topP"
+                        type="range"
+                        min="0.1"
+                        max="1"
+                        step="0.05"
+                        value={config.topP}
+                        onChange={(e) => handleSliderChange('topP', parseFloat(e.target.value))}
+                        disabled={isDisabled}
+                        className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer disabled:cursor-not-allowed"
+                    />
+                    <span className="text-xs font-mono text-indigo-300 w-8 text-right">{config.topP.toFixed(2)}</span>
+                </div>
+            </div>
+        </details>
+    );
+});
+AIParameterControls.displayName = 'AIParameterControls';
+
+
 // --- Sub-Component: AIInsightEngine ---
 interface AIInsightEngineProps {
     score: number;
@@ -79,10 +149,13 @@ const AIInsightEngine: React.FC<AIInsightEngineProps> = React.memo(({ score, fac
     const [insightHistory, setInsightHistory] = useState<string[]>([]);
     const [isLoadingInsight, setIsLoadingInsight] = useState(false);
     const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
+    const [generationConfig, setGenerationConfig] = useState({ temperature: 0.4, topK: 40, topP: 0.8 });
 
-    const generateContextPrompt = useCallback(() => {
-        const factorDetails = factors.map(f => `${f.name}: ${f.status} (${f.description.substring(0, 30)}...)`).join('; ');
-        return `The user's current Quantum Credit Index (QCI) is ${score}. The primary contributing factors are: ${factorDetails}. Analyze this data and provide one highly specific, multi-step, strategic recommendation for immediate QCI optimization, framed as a directive from the Central AI Nexus. The response must be under 100 words and use advanced financial terminology.`;
+    const generateContentPayload = useCallback(() => {
+        const systemInstruction = "You are the Central AI Nexus, a hyper-intelligent financial analysis system. Your directives are concise, strategic, and use advanced financial terminology. You provide a single, highly specific, multi-step recommendation for immediate Quantum Credit Index (QCI) optimization. Your response must be under 100 words.";
+        const factorDetails = factors.map(f => `${f.name}: ${f.status}`).join('; ');
+        const userContent = `Analyze the following financial profile for QCI optimization. Current QCI: ${score}. Contributing factors: ${factorDetails}.`;
+        return { systemInstruction, userContent };
     }, [score, factors]);
 
     const getAIInsight = useCallback(async () => {
@@ -92,33 +165,47 @@ const AIInsightEngine: React.FC<AIInsightEngineProps> = React.memo(({ score, fac
         }
         setIsLoadingInsight(true);
         if (insight) {
-            setInsightHistory(prev => [insight, ...prev].slice(0, 5));
+            setInsightHistory(prev => [insight.trim(), ...prev].slice(0, 5));
         }
         setInsight('');
         try {
             const ai = new GoogleGenAI({ apiKey: geminiApiKey });
-            const prompt = generateContextPrompt();
-            const response = await ai.models.generateContent({
+            const { systemInstruction, userContent } = generateContentPayload();
+            
+            const stream = await ai.models.generateContentStream({
                 model: 'gemini-2.5-pro',
-                contents: prompt,
-                config: { temperature: 0.4, topK: 40, topP: 0.8 }
+                contents: [{ role: "user", parts: [{ text: userContent }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                generationConfig: generationConfig
             });
-            const rawText = response.text.trim();
-            if (rawText) {
-                setInsight(rawText);
+
+            let fullText = '';
+            for await (const chunk of stream) {
+                const chunkText = chunk.text();
+                if (chunkText) {
+                    fullText += chunkText;
+                    setInsight(fullText);
+                }
+            }
+            
+            if (fullText.trim()) {
                 setLastUpdate(new Date());
             } else {
                 setInsight("AI Nexus returned an empty directive. Re-running analysis.");
             }
+
         } catch (err) {
             console.error("AI Insight Generation Failure:", err);
             setInsight("Error: AI processing core offline or API key invalid. Check System Logs.");
         } finally {
             setIsLoadingInsight(false);
         }
-    }, [geminiApiKey, generateContextPrompt, insight]);
+    }, [geminiApiKey, generateContentPayload, insight, generationConfig]);
 
-    useEffect(() => { getAIInsight(); }, [getAIInsight]);
+    useEffect(() => {
+        getAIInsight();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []); // Run only on mount
 
     return (
         <Card title="AI Predictive Optimization Directive" className="h-full flex flex-col">
@@ -130,26 +217,36 @@ const AIInsightEngine: React.FC<AIInsightEngineProps> = React.memo(({ score, fac
                 </button>
             </div>
             <div className="flex-grow flex flex-col justify-center min-h-[150px]">
-                {isLoadingInsight ? (
+                {isLoadingInsight && !insight ? (
                     <div className="flex flex-col items-center justify-center p-8 text-indigo-400">
                         <Zap className="w-8 h-8 animate-pulse mb-2" />
                         <p className="text-md font-medium">Synthesizing Strategic Vectors...</p>
                     </div>
                 ) : (
-                    <div className="text-center">
-                        {insight ? <p className="text-gray-200 italic text-lg leading-relaxed whitespace-pre-wrap">"{insight}"</p> : <p className="text-gray-500">Awaiting initial directive generation.</p>}
+                    <div className="text-left">
+                        {insight ? (
+                            <p className="text-gray-200 italic text-lg leading-relaxed whitespace-pre-wrap">
+                                "{insight}"
+                                {isLoadingInsight && <span className="inline-block w-2 h-5 bg-indigo-400 animate-pulse ml-1 align-bottom"></span>}
+                            </p>
+                        ) : (
+                            <p className="text-gray-500 text-center">Awaiting initial directive generation.</p>
+                        )}
                     </div>
                 )}
             </div>
-            {lastUpdate && !isLoadingInsight && <p className="text-xs text-gray-500 mt-3 pt-2 border-t border-gray-800">Last Optimized: {lastUpdate.toLocaleTimeString()}</p>}
-            {insightHistory.length > 0 && (
-                <details className="mt-4">
-                    <summary className="text-sm text-gray-400 cursor-pointer hover:text-white flex items-center gap-1"><History className="w-4 h-4"/> View Directive History</summary>
-                    <div className="mt-2 space-y-2 text-xs text-gray-500 border-l-2 border-gray-700 pl-3">
-                        {insightHistory.map((h, i) => <p key={i} className="italic">"{h}"</p>)}
-                    </div>
-                </details>
-            )}
+            <div className="mt-auto pt-3">
+                {lastUpdate && !isLoadingInsight && <p className="text-xs text-gray-500 pt-2 border-t border-gray-800">Last Optimized: {lastUpdate.toLocaleTimeString()}</p>}
+                {insightHistory.length > 0 && (
+                    <details className="mt-4">
+                        <summary className="text-sm text-gray-400 cursor-pointer hover:text-white flex items-center gap-1"><History className="w-4 h-4"/> View Directive History</summary>
+                        <div className="mt-2 space-y-2 text-xs text-gray-500 border-l-2 border-gray-700 pl-3">
+                            {insightHistory.map((h, i) => <p key={i} className="italic">"{h}"</p>)}
+                        </div>
+                    </details>
+                )}
+                <AIParameterControls config={generationConfig} onConfigChange={setGenerationConfig} isDisabled={isLoadingInsight} />
+            </div>
         </Card>
     );
 });
