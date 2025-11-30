@@ -1,4 +1,3 @@
-
 import React, { useContext, useState } from 'react';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
@@ -29,17 +28,17 @@ import SSOView from './components/SSOView';
 import PersonalizationView from './components/PersonalizationView';
 import TheVisionView from './components/TheVisionView';
 import LoginView from './components/LoginView';
+import AlgoTradingLab from './components/AlgoTradingLab';
+import ArtCollectibles from './components/ArtCollectibles';
+import CommoditiesExchange from './components/CommoditiesExchange';
+import ConciergeService from './components/ConciergeService';
 import { DataContext } from './context/DataContext';
 import { AuthContext } from './context/AuthContext';
 import { View } from './types';
 
 // Placeholder components for views not yet fully implemented in provided list
-const AlgoTradingLab = () => <div>Algo Trading Lab</div>;
 const ForexArena = () => <div>Forex Arena</div>;
-const CommoditiesExchange = () => <div>Commodities Exchange</div>;
 const RealEstateEmpire = () => <div>Real Estate Empire</div>;
-const ArtCollectibles = () => <div>Art & Collectibles</div>;
-const ConciergeService = () => <div>Concierge Service</div>;
 const DerivativesDesk = () => <div>Derivatives Desk</div>;
 const VentureCapitalDesk = () => <div>Venture Capital Desk</div>;
 const PrivateEquityLounge = () => <div>Private Equity Lounge</div>;
