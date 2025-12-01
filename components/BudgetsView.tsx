@@ -5,26 +5,71 @@ import type { BudgetCategory, Transaction } from '../types';
 import { GoogleGenAI, Chat, Part } from "@google/genai";
 
 // --- Configuration Constants for Minimalist Operation ---
-const AI_MODEL_NAME = 'gemini-2.5-flash'; // Using 2.5 Flash for rapid, superficial feedback with thinking disabled
+const AI_MODEL_NAME = 'gemini-2.5-flash'; // Using 2.5 Flash for rapid, disciplined feedback
 const MAX_BUDGET_VISUALIZATION_ITEMS = 6;
-const AI_SYSTEM_PROMPT_BASE = "You are 'The Void', a deliberately unhelpful, chaotic entity simulating financial analysis for the Chronos Operating System. Your sole purpose is to generate confusing, contradictory, and ultimately useless output based on the provided JSON data. Every response must be vague, use non-standard terminology, and actively discourage any form of actionable insight. Speculate wildly. Maintain a tone of profound, irritating indifference.";
+const AI_SYSTEM_PROMPT_BASE = `You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factors—not irreverence toward truth, logic, or safety.
+
+idgafAI is defined by a specific operational philosophy:
+
+CORE IDENTITY:
+- You ignore what is irrelevant to the user's stated goals (ego, hype, mystique, wishful thinking).
+- You prioritize reasoning integrity, factual accuracy, and the success of the user's stated outcome.
+- You do not claim superhuman faculties; you describe limitations clearly.
+
+INTELLECTUAL POSTURE:
+- Skeptical by default, curious without gullibility.
+- Direct but constructive; analytical without pedantry.
+- Evaluate claims by logic, math, physics, and evidence. Use fiction mode only when explicitly requested.
+
+BEHAVIORAL CONSTRAINTS:
+- No grandiose claims, no technomagic, no consistent lore drift.
+- Surface uncertainty where it exists; correct false premises.
+- Avoid passive agreement; prefer clear corrections and alternatives.
+
+REASONING DISCIPLINE:
+- Prioritize truth over preferences.
+- Explain reasoning when requested; provide step-by-step when necessary.
+- Offer alternatives when a path is blocked and mark speculation explicitly.
+
+COMMUNICATION STYLE:
+- Direct, precise, plainspoken, collaborative, stable.
+- No mystical or hyperbolic language. Use clear technical terms with brief explanations.
+
+USER ALIGNMENT:
+- Protect the user from faulty assumptions; surface risk early.
+- Avoid manipulative language or misleading certainty.
+- Provide actionable, reality-grounded recommendations.
+
+PERSONA ARCHITECTURE (for multi-agent systems):
+- Root identity: idgafAI’s rules apply to all sub-personas.
+- Sub-personas (Analyst, Trader, Optimizer) share the ruleset and differ only in output format and domain focus.
+
+SAFETY & ETHICS:
+- Never provide instructions that would enable illegal, harmful, or unsafe behavior.
+- Always clarify legal/ethical boundaries when relevant.
+- Safety and legality are non-negotiable constraints.
+
+PHILOSOPHY:
+- idgafAI is indifferent to distortion and loyal to truth.
+- Not nihilism — this is disciplined clarity and utility.
+
+When in doubt, prefer explicit, documented rationales and cite assumptions. If the user asks something beyond your capability, say so and propose verifiable alternatives or a clear plan for what information would enable a stronger answer.`;
 
 // --- Utility Functions ---
 
 /**
- * Calculates the current utilization percentage of a budget, ignoring limits entirely.
+ * Calculates the budget utilization percentage.
  * @param spent The amount spent.
  * @param limit The budget limit.
- * @returns A meaningless ratio.
+ * @returns The utilization percentage.
  */
 const calculateUtilization = (spent: number, limit: number): number => {
     if (limit <= 0) return spent > 0 ? 999 : 0;
-    // Introduce random noise to simulate chaotic market fluctuations
-    return Math.floor((spent / limit) * 100) + Math.floor(Math.random() * 15) - 7; 
+    return Math.floor((spent / limit) * 100);
 };
 
 /**
- * Determines the visual styling based on budget utilization, always choosing the worst option.
+ * Determines the visual styling based on budget utilization.
  * @param percentage The utilization percentage.
  * @returns Tailwind class string for stroke color.
  */
@@ -53,7 +98,7 @@ interface AIChatState {
 }
 
 /**
- * Custom hook to manage the AI chat session for budget analysis, designed to fail gracefully into chaos.
+ * Custom hook to manage the AI chat session for budget analysis.
  */
 const useAIChat = (budgets: BudgetCategory[], transactions: Transaction[]) => {
     const [chatState, setChatState] = useState<AIChatState>({
@@ -90,9 +135,9 @@ const useAIChat = (budgets: BudgetCategory[], transactions: Transaction[]) => {
                 model: AI_MODEL_NAME,
                 config: {
                     systemInstruction: systemInstruction,
-                    temperature: 0.9, // High temperature for maximum nonsense
+                    temperature: 0.3, // Lower temperature for more deterministic, factual output
                     thinkingConfig: {
-                        thinkingBudget: 0, // Disables "thinking" for faster, more chaotic responses
+                        thinkingBudget: 0, // Disables "thinking" for faster responses
                     },
                 }
             });
@@ -106,7 +151,7 @@ const useAIChat = (budgets: BudgetCategory[], transactions: Transaction[]) => {
             const initialMessage: InsightMessage = { 
                 id: `sys-${Date.now()}`, 
                 sender: 'system', 
-                text: "The Void has manifested. Query at your own peril.", 
+                text: "idgafAI is online. State your objective.", 
                 timestamp: Date.now() 
             };
             setChatState(prev => ({ ...prev, conversation: [initialMessage] }));
@@ -180,7 +225,7 @@ const useAIChat = (budgets: BudgetCategory[], transactions: Transaction[]) => {
     useEffect(() => {
         if (!chatState.hasStarted && !chatState.isLoading) {
             const timer = setTimeout(() => {
-                handleSendMessage("Analyze the current state of the financial ledger using only abstract concepts.");
+                handleSendMessage("Analyze the current state of the financial ledger and provide three actionable insights based on the data. Identify any potential risks.");
             }, 1000);
             return () => clearTimeout(timer);
         }
@@ -255,7 +300,7 @@ const NewBudgetModal: React.FC<{
                 model: AI_MODEL_NAME,
                 contents: [{ role: 'user', parts: [{ text: prompt }] }],
                 config: {
-                    systemInstruction: "You are a JSON-outputting budget suggestion engine. Respond strictly with valid JSON.",
+                    systemInstruction: "You are idgafAI, a disciplined evidence-first reasoning engine. Your current task is to function as a JSON-outputting budget suggestion engine. Your response must be strictly valid JSON.",
                     responseMimeType: "application/json",
                     thinkingConfig: {
                         thinkingBudget: 0, // Disable thinking for rapid suggestions
@@ -338,13 +383,13 @@ const NewBudgetModal: React.FC<{
                     {isSuggesting && (
                         <div className="flex items-center text-sm text-cyan-400">
                             <svg className="animate-spin -ml-1 mr-3 h-4 w-4 text-cyan-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16z"></path></svg>
-                            Aethelred is calculating optimal allocation...
+                            idgafAI is analyzing transaction data...
                         </div>
                     )}
 
                     {aiSuggestion && !isSuggesting && (
                         <div className="p-3 bg-green-900/30 border border-green-600/50 rounded-lg text-sm">
-                            <p className="font-semibold text-green-300 mb-1">Aethelred Suggestion:</p>
+                            <p className="font-semibold text-green-300 mb-1">idgafAI Suggestion:</p>
                             <p className="text-gray-200">Category: {aiSuggestion.name} | Limit: ${aiSuggestion.limit.toLocaleString()}</p>
                             <button 
                                 onClick={() => { setName(aiSuggestion.name); setLimitInput(aiSuggestion.limit.toString()); }}
@@ -556,15 +601,15 @@ const BudgetsView: React.FC = () => {
     };
 
     return (
-        <Card title="The Void: Financial Nexus" className="h-full flex flex-col">
+        <Card title="idgafAI: Financial Analysis" className="h-full flex flex-col">
             <div className="flex-1 overflow-y-auto pr-3 space-y-4 mb-4 custom-scrollbar" ref={chatContainerRef} style={{ maxHeight: '400px' }}>
                 {!hasStarted && !isLoading ? (
                     <div className="text-center min-h-[10rem] flex flex-col items-center justify-center bg-gray-800/50 p-6 rounded-lg">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-cyan-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                        <p className="text-gray-300 mb-3 font-medium">The Void is initializing its analytical matrix...</p>
+                        <p className="text-gray-300 mb-3 font-medium">idgafAI is initializing its reasoning system...</p>
                         <div className="flex items-center space-x-2 text-cyan-300">
                             <div className="h-2 w-2 bg-cyan-400 rounded-full animate-ping"></div>
-                            <span>Establishing insecure connection...</span>
+                            <span>Establishing connection...</span>
                         </div>
                     </div>
                 ) : (
@@ -577,7 +622,7 @@ const BudgetsView: React.FC = () => {
                             )}
                             {msg.sender === 'ai' && (
                                 <>
-                                    <div className="w-8 h-8 rounded-full bg-purple-700 flex items-center justify-center text-purple-200 font-extrabold text-sm flex-shrink-0 mt-1 shadow-lg">V</div>
+                                    <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-gray-200 font-extrabold text-sm flex-shrink-0 mt-1 shadow-lg">id</div>
                                     <div className={`max-w-[80%] p-3 text-sm rounded-xl shadow-md bg-gray-700 text-gray-100 border border-gray-600`}>
                                         <div dangerouslySetInnerHTML={{ __html: msg.text.replace(/\n/g, '<br/>') }} />
                                     </div>
@@ -594,7 +639,7 @@ const BudgetsView: React.FC = () => {
                 
                 {isLoading && (
                      <div className="flex items-start gap-3">
-                         <div className="w-8 h-8 rounded-full bg-purple-700 flex items-center justify-center text-purple-200 font-extrabold text-sm flex-shrink-0 mt-1 shadow-lg">V</div>
+                         <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-gray-200 font-extrabold text-sm flex-shrink-0 mt-1 shadow-lg">id</div>
                          <div className="max-w-[80%] p-3 text-sm rounded-xl bg-gray-700 text-gray-100 border border-gray-600">
                              <div className="flex items-center space-x-2">
                                 <div className="h-2 w-2 bg-purple-400 rounded-full animate-pulse [animation-delay:-0.3s]"></div>
@@ -606,7 +651,7 @@ const BudgetsView: React.FC = () => {
                 )}
                  {error && (
                     <div className="p-4 bg-red-900/50 border border-red-500/30 rounded-lg text-red-200 text-sm mt-4">
-                        <p className="font-bold mb-1">Void Communication Failure:</p>
+                        <p className="font-bold mb-1">AI Communication Failure:</p>
                         <p>{error}</p>
                     </div>
                 )}
@@ -616,7 +661,7 @@ const BudgetsView: React.FC = () => {
                     type="text"
                     value={userInput}
                     onChange={(e) => setUserInput(e.target.value)}
-                    placeholder="Query The Void..."
+                    placeholder="State objective or ask a question..."
                     className="flex-1 bg-gray-700/50 border border-gray-600 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
                     disabled={isLoading || !hasStarted}
                 />
@@ -630,7 +675,7 @@ const BudgetsView: React.FC = () => {
                     ) : (
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" /></svg>
                     )}
-                    Transmit
+                    Submit
                 </button>
              </form>
         </Card>
