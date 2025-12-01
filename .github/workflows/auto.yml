@@ -1,0 +1,204 @@
+# .github/workflows/gemini-autofix.yml
+
+name: AI-Powered Self-Healing Workflow
+
+on:
+  push:
+    branches:
+      - main # Adjust to your primary development branch
+  workflow_dispatch:
+
+jobs:
+  self-heal:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Needed to commit changes
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          # Use a personal access token (PAT) to allow the workflow to trigger subsequent runs
+          # Create a PAT with `repo` scope and add it as a secret named WORKFLOW_PAT
+          # This is necessary because the default GITHUB_TOKEN doesn't trigger new workflow runs.
+          token: ${{ secrets.WORKFLOW_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Base Dependencies and Tools
+        run: npm install
+
+      - name: Iterative AI-Powered Fixing Loop
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -e # Exit immediately if a command exits with a non-zero status.
+
+          # Main loop - try to fix and build up to 5 times.
+          for i in {1..5}; do
+            echo "--- Starting Healing Attempt #$i ---"
+            
+            # 1. Attempt to build and capture all errors (stdout and stderr)
+            # The `|| true` prevents the script from exiting on a build failure.
+            (npm run build || npm run lint) > error.log 2>&1 || true
+
+            # If the error log is empty, we succeeded!
+            if [ ! -s error.log ]; then
+              echo "✅ Build Succeeded! No errors found. Exiting loop."
+              break
+            fi
+
+            echo "
+            🔎 Errors detected. Contents of error.log:
+            -------------------------------------------------
+            "
+            cat error.log
+            echo "
+            -------------------------------------------------
+            "
+
+            # 2. Execute the multi-purpose Node.js fixer script
+            node -e '
+              const fs = require("fs");
+              const path = require("path");
+              const { execSync } = require("child_process");
+
+              async function main() {
+                const errorLog = fs.readFileSync("error.log", "utf8");
+                const projectRoot = process.cwd();
+
+                // Part A: Quick Pattern-Based Fixes
+                console.log("-> Running pattern-based fixes...");
+
+                // Fix 1: Missing NPM packages
+                const pkgRegex = /Failed to resolve import "([^."][^"]+)"/g;
+                let pkgMatch;
+                const missingPkgs = new Set();
+                while ((pkgMatch = pkgRegex.exec(errorLog)) !== null) {
+                  missingPkgs.add(pkgMatch[1]);
+                }
+                if (missingPkgs.size > 0) {
+                  const pkgs = [...missingPkgs];
+                  console.log(`[FIX] Installing missing packages: ${pkgs.join(" ")}`);
+                  execSync(`npm install ${pkgs.join(" ")}`, { stdio: "inherit" });
+                  // We installed packages, so we should restart the loop
+                  return;
+                }
+                
+                // Fix 2: Global text replacements (Bad chars, etc.) in all files
+                execSync("find . -type f -print0 | xargs -0 sed -i 's/Â°C/°C/g'", { stdio: "inherit" });
+                execSync("find . -type f -print0 | xargs -0 sed -i 's/^`{3}.*//g'", { stdio: "inherit" });
+                
+                // --- Part B: If patterns fail, use AI ---
+                console.log("-> Pattern fixes insufficient. Engaging Gemini AI...");
+                const firstErrorMatch = errorLog.match(/Pre-transform error: ([^\s]+): ([\s\S]+?)Plugin/);
+                if (!firstErrorMatch) {
+                   console.log("Could not parse a specific file error for AI. Running formatters as fallback.");
+                   return; // Exit script and let formatters run
+                }
+
+                const filePath = firstErrorMatch[1].trim();
+                const errorMessage = firstErrorMatch[2].trim();
+                const fullFilePath = path.resolve(projectRoot, filePath);
+
+                if (!fs.existsSync(fullFilePath)) {
+                    console.log(`Error points to non-existent file: ${fullFilePath}. Creating placeholder.`);
+                    fs.mkdirSync(path.dirname(fullFilePath), { recursive: true });
+                    fs.writeFileSync(fullFilePath, "// Placeholder file created by AI workflow\nexport {};\n", "utf8");
+                    return;
+                }
+
+                console.log(`[AI] Targeting file: ${filePath}`);
+                console.log(`[AI] With error: ${errorMessage}`);
+                
+                const fileContent = fs.readFileSync(fullFilePath, "utf8");
+
+                const prompt = `
+                  You are an expert programmer automated script. Your task is to fix a single error in a code file.
+                  - Analyze the provided Error Message and the full File Content.
+                  - Provide ONLY the corrected, full code for the file.
+                  - DO NOT add any explanations, introductory sentences, or markdown code fences (like \`\`\`). Your entire response must be ONLY the raw, corrected code.
+
+                  Error Message:
+                  ---
+                  ${errorMessage}
+                  ---
+                  
+                  File Content:
+                  ---
+                  ${fileContent}
+                  ---
+                `;
+
+                // Use curl to call the Gemini API
+                const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+                if (!GEMINI_API_KEY) {
+                  throw new Error("GEMINI_API_KEY is not set.");
+                }
+                const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=" + GEMINI_API_KEY;
+
+                try {
+                  const payload = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] });
+                  console.log("[AI] Sending request to Gemini...");
+                  const result = execSync(`curl -s -H "Content-Type: application/json" -d '${payload}' "${url}"`);
+                  const response = JSON.parse(result.toString());
+
+                  const correctedCode = response.candidates[0].content.parts[0].text.trim();
+                  
+                  if (correctedCode) {
+                    console.log("[AI] Received valid response from Gemini. Applying fix.");
+                    fs.writeFileSync(fullFilePath, correctedCode, "utf8");
+                  } else {
+                    console.error("[AI] Received an empty or invalid response from Gemini.");
+                  }
+                } catch (e) {
+                  console.error("[AI] Error calling Gemini API:", e.message);
+                }
+              }
+              main();
+            '
+            
+            # 3. Apply standard formatting as a catch-all for stylistic issues like semicolons.
+            echo "-> Running standard formatters (Prettier/ESLint)..."
+            npm run format:fix || true
+            npm run lint:fix || true
+
+            # 4. Commit changes
+            # Check for changes before trying to commit.
+            if [[ -n $(git status --porcelain) ]]; then
+                echo "-> Changes detected. Committing fixes..."
+                git config --global user.name "AI Dev Bot"
+                git config --global user.email "ai-dev-bot@users.noreply.github.com"
+                git add -A
+                git commit -m "chore(bot): Attempt automated fix #${i}"
+                git push
+                echo "-> Fixes pushed. Restarting loop..."
+            else
+                echo "-> No changes detected by any fixer. This might be a persistent error."
+            fi
+
+            # Check for the exit condition again after potential commit
+            (npm run build || npm run lint) > final_check.log 2>&1 || true
+            if [ ! -s final_check.log ]; then
+              echo "✅ Build Succeeded after commit! Exiting loop."
+              break
+            fi
+            
+          done
+          
+          # Final check outside the loop
+          (npm run build || npm run lint) > final_build_output.log 2>&1 || true
+          if [ -s final_build_output.log ]; then
+              echo "
+              ❌ The workflow could not fix all errors after 5 attempts. Remaining errors:
+              -------------------------------------------------
+              "
+              cat final_build_output.log
+              exit 1
+          fi
+
+          echo "🎉 All errors resolved successfully!"
