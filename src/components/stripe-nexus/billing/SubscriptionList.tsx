@@ -1,3 +1,4 @@
+```typescript
 import React from 'react';
 
 interface SubscriptionItemPrice {
@@ -172,3 +173,4 @@ const tableCellStyle: React.CSSProperties = {
 };
 
 export default SubscriptionList;
+```
