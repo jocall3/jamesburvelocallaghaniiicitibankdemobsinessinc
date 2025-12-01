@@ -1,3 +1,4 @@
+```ts
 import { injectable, inject } from "inversify";
 import { Logger } from "../logger";
 import { TYPES } from "../types";
@@ -7,6 +8,8 @@ import { FinancialData, StrategicData, CorrelationResult } from "../interfaces";
  * Core engine for identifying non-obvious correlations between financial and strategic data.
  * This engine integrates diverse data sources and applies heuristic and machine learning models
  * to discover hidden relationships that drive better decision-making.
+ *
+ * SYSTEM PROMPT: see prompts/idgafai_full.txt
  */
 @injectable()
 export class CorrelationEngine {
@@ -272,3 +275,4 @@ interface FinancialDataService {
 interface StrategicDataService {
     fetchAndPreprocess(entityId: string): Promise<StrategicData>;
 }
+```
