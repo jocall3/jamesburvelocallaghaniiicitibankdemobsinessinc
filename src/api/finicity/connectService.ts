@@ -38,7 +38,7 @@ export class ConnectService {
    * employment records page at the beginning of the MVS payroll app. Pass
    * the SSN value for the consumer in the body of the request call.
    *
-   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸](https://flagcdn.com/20x15/us.png)
    *
    * @param params The request parameters for generating a Connect URL.
    * @returns A promise that resolves to the generated Connect URL.
@@ -57,7 +57,7 @@ export class ConnectService {
    * However, if you want to use the SDK events, routes, and user events,
    * then you must integrate with the Connect Web SDK.
    *
-   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸](https://flagcdn.com/20x15/us.png)
    *
    * @param params The request parameters for generating a Lite Connect URL.
    * @returns A promise that resolves to the generated Connect URL.
@@ -75,7 +75,7 @@ export class ConnectService {
    * * The user's credentials were updated (for any number of reasons)
    * * The user's MFA challenge has expired
    *
-   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸](https://flagcdn.com/20x15/us.png)
    *
    * @param params The request parameters for generating a Fix Connect URL.
    * @returns A promise that resolves to the generated Connect URL.
@@ -88,7 +88,7 @@ export class ConnectService {
   /**
    * Same as Connect Full (`POST /connect/v2/generate`) but send a Connect email to a consumer.
    *
-   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸](https://flagcdn.com/20x15/us.png)
    *
    * @param params The request parameters for sending a Connect email.
    * @returns A promise that resolves to the Connect email URL details.
@@ -109,7 +109,7 @@ export class ConnectService {
    * MVS prompts both the primary and joint borrower to enter each of their
    * financial, payroll, and paystub information in the same Connect session.
    *
-   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸](https://flagcdn.com/20x15/us.png)
    *
    * @param params The request parameters for generating a Joint Borrower Connect URL.
    * @returns A promise that resolves to the generated Connect URL.
@@ -128,7 +128,7 @@ export class ConnectService {
    * The UI re-engages the consumer to enter two microdeposit amounts found
    * in their account and validates them.
    *
-   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸](https://flagcdn.com/20x15/us.png)
    *
    * @param params The request parameters for verifying a micro entry.
    * @returns A promise that resolves to the generated micro entry verification URL.
@@ -151,7 +151,7 @@ export class ConnectService {
    * joint borrower to enter each of their financial, payroll, and paystub
    * information in the same Connect session.
    *
-   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸](https://flagcdn.com/20x15/us.png)
    *
    * @param params The request parameters for sending a Joint Borrower Connect email.
    * @returns A promise that resolves to the Connect email URL details.
