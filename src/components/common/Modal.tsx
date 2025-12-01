@@ -1,4 +1,3 @@
-```typescript
 import React, { ReactNode } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogActions, Button, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
@@ -58,4 +57,3 @@ const Modal: React.FC<ModalProps> = ({
 };
 
 export default Modal;
-```
