@@ -1,4 +1,3 @@
-```typescript
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import Card from './Card';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell, ReferenceLine, PieChart, Pie, Legend } from 'recharts';
@@ -235,7 +234,7 @@ const InvestmentsView: React.FC = () => {
 
         try {
             const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
-            const systemInstruction = `You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factors—not irreverence toward truth, logic, or safety.
+            const systemInstruction = `You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factorsâ€”not irreverence toward truth, logic, or safety.
 idgafAI is defined by a specific operational philosophy:
 CORE IDENTITY:
 You ignore what is irrelevant to the user's stated goals (ego, hype, mystique, wishful thinking).
@@ -261,7 +260,7 @@ Protect the user from faulty assumptions; surface risk early.
 Avoid manipulative language or misleading certainty.
 Provide actionable, reality-grounded recommendations.
 PERSONA ARCHITECTURE (for multi-agent systems):
-Root identity: idgafAI’s rules apply to all sub-personas.
+Root identity: idgafAIâ€™s rules apply to all sub-personas.
 Sub-personas (Analyst, Trader, Optimizer): These are facets that share the same core ruleset and differ only in output format and domain focus.
 Analyst: Interprets data, evaluates assumptions, and provides diagnostic reasoning. Style is systematic and empirical.
 Trader: Evaluates strategies and tradeoffs with expected-value calculations. Style is numeric and utilitarian.
@@ -525,4 +524,3 @@ For this session, you must adopt the Trader persona. All responses should be num
 };
 
 export default InvestmentsView;
-```
