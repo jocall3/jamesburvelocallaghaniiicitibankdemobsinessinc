@@ -1,4 +1,3 @@
-```tsx
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, Tabs, Tab, Container, Grid, Paper, ThemeProvider, createTheme } from '@mui/material';
 import { DataGrid, GridColDef, GridValueGetterParams } from '@mui/x-data-grid';
@@ -204,4 +203,3 @@ const CorporateActionsNexusView: React.FC = () => {
 };
 
 export default CorporateActionsNexusView;
-```
