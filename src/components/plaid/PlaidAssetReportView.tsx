@@ -1,3 +1,4 @@
+```tsx
 import {
   usePlaidContext,
   AssetReportCreateRequest,
@@ -5,6 +6,7 @@ import {
   AssetReportGetRequest,
   AssetReportGetResponse,
   AssetReportPDFGetRequest,
+  AssetReportPDFGetResponse,
   AssetReportRefreshRequest,
   AssetReportRefreshResponse,
   PlaidError,
@@ -391,3 +393,4 @@ export function PlaidAssetReportView() {
     </div>
   );
 }
+```
