@@ -1,4 +1,3 @@
-```tsx
 import React, { useState, useEffect } from 'react';
 
 interface EarlyFraudWarning {
@@ -54,4 +53,3 @@ const EarlyFraudWarningFeed: React.FC = () => {
 };
 
 export default EarlyFraudWarningFeed;
-```
