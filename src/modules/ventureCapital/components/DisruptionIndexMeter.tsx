@@ -34,12 +34,12 @@ const DisruptionIndexMeter: React.FC<DisruptionIndexMeterProps> = ({
       if (percent <= nextStop.stop) {
         const progress = (percent - currentStop.stop) / (nextStop.stop - currentStop.stop);
 
-        const r = Math.round(currentStop.color.substring(1, 3), 16) * (1 - progress) +
-                  Math.round(nextStop.color.substring(1, 3), 16) * progress;
-        const g = Math.round(currentStop.color.substring(3, 5), 16) * (1 - progress) +
-                  Math.round(nextStop.color.substring(3, 5), 16) * progress;
-        const b = Math.round(currentStop.color.substring(5, 7), 16) * (1 - progress) +
-                  Math.round(nextStop.color.substring(5, 7), 16) * progress;
+        const r = Math.round(parseInt(currentStop.color.substring(1, 3), 16) * (1 - progress) +
+                  parseInt(nextStop.color.substring(1, 3), 16) * progress);
+        const g = Math.round(parseInt(currentStop.color.substring(3, 5), 16) * (1 - progress) +
+                  parseInt(nextStop.color.substring(3, 5), 16) * progress);
+        const b = Math.round(parseInt(currentStop.color.substring(5, 7), 16) * (1 - progress) +
+                  parseInt(nextStop.color.substring(5, 7), 16) * progress);
 
         return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
       }
