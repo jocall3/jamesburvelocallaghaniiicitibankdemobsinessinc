@@ -1,5 +1,5 @@
-```typescript
 import axios from 'axios';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 // --- Global Constants and Configuration ---
 const API_BASE_URL = 'https://sandbox.apihub.citi.com/openapi/partner/v1/prelogin/security/e2eKey';
@@ -103,24 +103,128 @@ export class SecurityAPI {
   }
 }
 
-// --- Example Usage (Illustrative) ---
-/*
-// Assuming you have an accessToken and a generated uuid
-const securityApi = new SecurityAPI(API_BASE_URL, CLIENT_ID);
+// --- React Context for SDK ---
 
-const fetchEncryptionKey = async (token: string, reqUuid: string) => {
-  try {
-    const keyData = await securityApi.getEncryptionKeyPreLogin(token, reqUuid);
-    console.log('Encryption Key:', keyData);
-    // Use keyData.modulus and keyData.exponent for encryption
-  } catch (error) {
-    console.error('Failed to fetch encryption key:', error);
-  }
+interface SecuritySDKContextProps {
+  securityAPI: SecurityAPI;
+  getEncryptionKey: (accessToken: string, uuid: string, clientDetails?: string) => Promise<GetEncryptionKeyResponse>;
+  loading: boolean;
+  error: Error | null;
+}
+
+const SecuritySDKContext = createContext<SecuritySDKContextProps | undefined>(undefined);
+
+interface SecuritySDKProviderProps {
+  children: ReactNode;
+  clientId?: string;
+  apiBaseUrl?: string;
+}
+
+export const SecuritySDKProvider: React.FC<SecuritySDKProviderProps> = ({
+  children,
+  clientId = CLIENT_ID,
+  apiBaseUrl = API_BASE_URL,
+}) => {
+  const [securityAPI, setSecurityAPI] = useState<SecurityAPI>(new SecurityAPI(apiBaseUrl, clientId));
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    setSecurityAPI(new SecurityAPI(apiBaseUrl, clientId));
+  }, [apiBaseUrl, clientId]);
+
+  const getEncryptionKey = async (accessToken: string, uuid: string, clientDetails?: string): Promise<GetEncryptionKeyResponse> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const keyData = await securityAPI.getEncryptionKeyPreLogin(accessToken, uuid, clientDetails);
+      setLoading(false);
+      return keyData;
+    } catch (err: any) {
+      setError(err);
+      setLoading(false);
+      throw err;
+    }
+  };
+
+  return (
+    <SecuritySDKContext.Provider value={{ securityAPI, getEncryptionKey, loading, error }}>
+      {children}
+    </SecuritySDKContext.Provider>
+  );
 };
 
-// Example call:
-// const myAccessToken = 'YOUR_ACCESS_TOKEN'; // Obtain this through your authentication flow
-// const myUuid = crypto.randomUUID(); // Generate a new UUID for each request
-// fetchEncryptionKey(myAccessToken, myUuid);
+export const useSecuritySDK = (): SecuritySDKContextProps => {
+  const context = useContext(SecuritySDKContext);
+  if (!context) {
+    throw new Error('useSecuritySDK must be used within a SecuritySDKProvider');
+  }
+  return context;
+};
+
+// --- Example Usage (Illustrative) ---
+/*
+// In your App.tsx or a parent component:
+import { SecuritySDKProvider } from './CitibankSecuritySDK';
+
+function App() {
+  return (
+    <SecuritySDKProvider clientId="YOUR_APP_CLIENT_ID">
+      // Your application components
+      <MyComponent />
+    </SecuritySDKProvider>
+  );
+}
+
+// In a child component:
+import { useSecuritySDK } from './CitibankSecuritySDK';
+import { useEffect, useState } from 'react';
+import crypto from 'crypto-js'; // Example for UUID generation if not available natively
+
+function MyComponent() {
+  const { getEncryptionKey, loading, error } = useSecuritySDK();
+  const [encryptionKey, setEncryptionKey] = useState<any>(null);
+
+  useEffect(() => {
+    const fetchKey = async () => {
+      // Replace with your actual token and UUID generation logic
+      const myAccessToken = 'YOUR_ACCESS_TOKEN';
+      // Use crypto.randomUUID() if available in your environment, otherwise use a polyfill or library
+      const myUuid = crypto.lib.WordArray.random(16).toString(); // Example using crypto-js for UUID
+
+      if (myAccessToken && myUuid) {
+        try {
+          const keyData = await getEncryptionKey(myAccessToken, myUuid);
+          setEncryptionKey(keyData);
+          console.log('Encryption Key:', keyData);
+          // Use keyData.modulus and keyData.exponent for encryption
+        } catch (err) {
+          console.error('Failed to fetch encryption key:', err);
+        }
+      }
+    };
+
+    fetchKey();
+  }, [getEncryptionKey]); // Depend on getEncryptionKey from context
+
+  if (loading) return <p>Loading encryption key...</p>;
+  if (error) return <p>Error fetching key: {error.message}</p>;
+
+  return (
+    <div>
+      <h1>Citibank Security SDK Example</h1>
+      {encryptionKey ? (
+        <div>
+          <p>Modulus: {encryptionKey.modulus}</p>
+          <p>Exponent: {encryptionKey.exponent}</p>
+          <p>Key Identifier: {encryptionKey.keyIdentifier}</p>
+        </div>
+      ) : (
+        <p>Encryption key not yet loaded.</p>
+      )}
+    </div>
+  );
+}
+
+export default App;
 */
-```
