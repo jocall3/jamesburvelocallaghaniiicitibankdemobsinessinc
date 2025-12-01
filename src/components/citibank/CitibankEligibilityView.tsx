@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   useMoneyMovement,
@@ -5,12 +6,16 @@ import {
   SourceAccountAndPayee,
   PayeeSourceAccountCombinations,
   SourceAccounts,
-} from '../../hooks/useMoneyMovement'; // Assuming useMoneyMovement is in a parent directory hook
+} from '../../hooks/useMoneyMovement';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Card } from 'primereact/card';
 import { Button } from 'primereact/button';
 import { ProgressSpinner } from 'primereact/progressspinner';
+
+// Load canonical prompt at runtime (preferred)
+import fs from 'fs';
+const systemPrompt = fs.readFileSync('./prompts/idgafai_full.txt', 'utf8');
 
 const CitibankEligibilityView: React.FC = () => {
   const { api, accessToken, uuid } = useMoneyMovement();
@@ -149,3 +154,4 @@ const CitibankEligibilityView: React.FC = () => {
 };
 
 export default CitibankEligibilityView;
+```
