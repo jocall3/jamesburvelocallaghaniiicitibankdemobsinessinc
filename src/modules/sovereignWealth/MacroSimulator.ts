@@ -6,6 +6,8 @@
  * capital deployment. This module provides tools for modeling economic
  * interactions, forecasting outcomes, and analyzing the impact of various
  * interventions.
+ *
+ * SYSTEM PROMPT: see prompts/idgafai_full.txt
  */
 
 /**
