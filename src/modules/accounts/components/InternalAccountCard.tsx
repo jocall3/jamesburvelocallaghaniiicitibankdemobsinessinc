@@ -1,3 +1,4 @@
+```typescript
 import React from 'react';
 
 // Define the necessary interfaces based on the OpenAPI schema
@@ -170,3 +171,4 @@ const InternalAccountCard: React.FC<InternalAccountCardProps> = ({ internalAccou
 };
 
 export default InternalAccountCard;
+```
