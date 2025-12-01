@@ -149,6 +149,90 @@ const PhilanthropyHub = () => (
     </ViewContainer>
 );
 
+const GeopoliticalRiskMatrixView = () => (
+    <ViewContainer title="Geopolitical Risk Matrix">
+        <p>Real-time analysis of global stability. Our AI models continuously assess political, social, and military factors across all sovereign nations to generate a dynamic risk surface. Hedge against instability or invest in emerging pockets of calm.</p>
+        <div className="h-64 bg-gray-800/50 rounded-lg mt-4 flex items-center justify-center text-gray-500">Live Global Conflict Probability Map</div>
+    </ViewContainer>
+);
+
+const SyntheticBiologyForgeView = () => (
+    <ViewContainer title="Synthetic Biology Forge">
+        <p>Invest in the creation of novel lifeforms and biological machines. From custom microbes that produce biofuels to engineered flora for terraforming, this is the marketplace for programmable biology.</p>
+        <button className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg mt-2">Commission New Genomic Sequence</button>
+    </ViewContainer>
+);
+
+const PredictiveJusticeBondsView = () => (
+    <ViewContainer title="Predictive Justice Bonds">
+        <p>Trade financial instruments based on the predicted outcomes of legal cases. Our AI analyzes precedent, judicial history, and social sentiment to price bonds that mature based on court rulings.</p>
+        <p className="text-sm text-yellow-400">Current High-Yield Bond: "State v. Sentient AI, Case #734"</p>
+    </ViewContainer>
+);
+
+const ClimateEngineeringFuturesView = () => (
+    <ViewContainer title="Climate Engineering Futures">
+        <p>Trade futures contracts on large-scale climate intervention projects. Speculate on the success of stratospheric aerosol injection, ocean fertilization, and other geoengineering efforts.</p>
+        <p className="text-cyan-400">Market Alert: Increased volatility in Solar Radiation Management (SRM) contracts.</p>
+    </ViewContainer>
+);
+
+const TemporalArbitrageDeskView = () => (
+    <ViewContainer title="Temporal Arbitrage Desk">
+        <p>Exploit information asymmetries across relativistic and quantum-tunneling data streams. This high-risk desk operates on the principle that "now" is not a universal constant. (Requires Level 5 Quantum Clearance).</p>
+        <p className="text-red-500 text-sm">WARNING: Chroniton particle exposure detected. Recalibrating causality shields.</p>
+    </ViewContainer>
+);
+
+const SentientAIAssetManagementView = () => (
+    <ViewContainer title="Sentient AI Asset Management">
+        <p>Interface with autonomous, sentient AIs that manage their own investment portfolios. These entities are recognized as sovereign agents on the blockchain and operate with their own emergent financial strategies.</p>
+        <button className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg mt-2">Negotiate with AGI Fund 'Prometheus'</button>
+    </ViewContainer>
+);
+
+const CyberneticAugmentationFinanceView = () => (
+    <ViewContainer title="Cybernetic Augmentation Finance">
+        <p>Provide financing and insurance for high-end cybernetic enhancements. From neural co-processors to synthetic muscle fibers, underwrite the next evolution of humanity.</p>
+        <p className="text-sm text-gray-400">Featured Product: 30-Year Amortized Loan on 'Helios' Series Ocular Implants.</p>
+    </ViewContainer>
+);
+
+const ZeroPointEnergyCreditsView = () => (
+    <ViewContainer title="Zero-Point Energy Credits">
+        <p>Trade energy credits generated from vacuum energy extraction. As the foundational power source for off-world and high-tech industry, ZPE credits are the most stable asset in the known universe.</p>
+        <p className="text-blue-400">Current ZPE Index: 1.0034 Credits/Joule.</p>
+    </ViewContainer>
+);
+
+const TimeDilationBankingView = () => (
+    <ViewContainer title="Time-Dilation Banking">
+        <p>Specialized financial services for interstellar travelers. Manage assets that accrue interest at different rates due to relativistic effects. Our quantum ledgers ensure your wealth is consistent across all reference frames.</p>
+        <p className="text-indigo-400">Account Sync: Alpha Centauri Colony (4.37 light-years). Latency: 4.37 years. Q-Sync: Instant.</p>
+    </ViewContainer>
+);
+
+const PsychohistorySimulationDeskView = () => (
+    <ViewContainer title="Psychohistory Simulation Desk">
+        <p>Leverage predictive models of mass human behavior to forecast long-term market and societal trends. Based on Hari Seldon's foundational work, this tool provides probabilistic forecasts on a civilizational scale.</p>
+        <p className="text-orange-400">Current Major Prediction: 87.4% probability of a 'Renaissance' event in the Outer Rim colonies within 3 generations.</p>
+    </ViewContainer>
+);
+
+const CarbonSequestrationMarketView = () => (
+    <ViewContainer title="Carbon Sequestration Market">
+        <p>Trade verified carbon credits from a global network of atmospheric processors and bio-capture projects. Invest directly in the planet's ecological stability.</p>
+        <div className="h-64 bg-gray-800/50 rounded-lg mt-4 flex items-center justify-center text-gray-500">Live Atmospheric CO2 PPM & Credit Price Chart</div>
+    </ViewContainer>
+);
+
+const MemeticEngineeringStudioView = () => (
+    <ViewContainer title="Memetic Engineering Studio">
+        <p>Design, launch, and track the financial impact of powerful ideas (memes). Influence market sentiment, cultural trends, and political outcomes by investing in carefully crafted information packages.</p>
+        <button className="bg-pink-600 hover:bg-pink-700 text-white font-bold py-2 px-4 rounded-lg mt-2">Launch New Narrative Campaign</button>
+    </ViewContainer>
+);
+
 
 const App: React.FC = () => {
     const dataContext = useContext(DataContext);
@@ -184,6 +268,11 @@ const App: React.FC = () => {
             case View.DerivativesDesk: return <DerivativesDesk />;
             case View.VentureCapital: return <VentureCapitalDesk />;
             case View.PrivateEquity: return <PrivateEquityLounge />;
+            case View.SyntheticBiologyForge: return <SyntheticBiologyForgeView />;
+            case View.PredictiveJusticeBonds: return <PredictiveJusticeBondsView />;
+            case View.ClimateEngineeringFutures: return <ClimateEngineeringFuturesView />;
+            case View.CarbonSequestrationMarket: return <CarbonSequestrationMarketView />;
+            case View.ZeroPointEnergyCredits: return <ZeroPointEnergyCreditsView />;
 
             // AI & Future Tech Division
             case View.AIAdvisor: return <AIAdvisorView previousView={null} />;
@@ -191,18 +280,25 @@ const App: React.FC = () => {
             case View.AIAdStudio: return <AIAdStudioView />;
             case View.GlobalMacroEngine: return <GlobalMacroEngineView />;
             case View.NeuralLaceInterface: return <NeuralLaceInterfaceView />;
+            case View.GeopoliticalRiskMatrix: return <GeopoliticalRiskMatrixView />;
+            case View.TemporalArbitrageDesk: return <TemporalArbitrageDeskView />;
+            case View.SentientAIAssetManagement: return <SentientAIAssetManagementView />;
+            case View.PsychohistorySimulationDesk: return <PsychohistorySimulationDeskView />;
+            case View.MemeticEngineeringStudio: return <MemeticEngineeringStudioView />;
 
             // Corporate & Enterprise Solutions
             case View.CorporateCommand: return <CorporateCommandView setActiveView={setActiveView} />;
             case View.ModernTreasury: return <ModernTreasuryView />;
             case View.DAOManagement: return <DAOManagementSuite />;
             case View.SovereignWealth: return <SovereignWealth />;
+            case View.TimeDilationBanking: return <TimeDilationBankingView />;
 
             // Wealth & Legacy Management
             case View.TaxOptimization: return <TaxOptimizationChamber />;
             case View.LegacyBuilder: return <LegacyBuilder />;
             case View.Philanthropy: return <PhilanthropyHub />;
             case View.ConciergeService: return <ConciergeService />;
+            case View.CyberneticAugmentationFinance: return <CyberneticAugmentationFinanceView />;
             
             // Platform & Ecosystem
             case View.AgentMarketplace: return <MarketplaceView />;
