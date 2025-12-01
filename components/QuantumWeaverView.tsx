@@ -1,3 +1,4 @@
+```javascript
 import React, { useState, useMemo, useEffect, FC, createContext, useContext, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Card from './Card';
@@ -77,8 +78,8 @@ const mockNeuralNets: NeuralNetworkModel[] = [
     { id: 'nn3', name: 'Supply Chain Optimizer', status: 'IDLE', accuracy: 0, loss: 0, trainingProgress: 0 },
 ];
 
-let mockWorkflows = new Map<string, WorkflowStatusPayload>(); 
-const mockUserProfiles = new Map<string, UserProfile>(); 
+let mockWorkflows = new Map<string, WorkflowStatusPayload>();
+const mockUserProfiles = new Map<string, UserProfile>();
 
 // --- GRAPHQL SERVICE LAYER ---
 
@@ -108,7 +109,7 @@ async function graphqlRequest<T, V>(query: string, variables?: V): Promise<T> {
                 };
                 mockWorkflows.set(workflowId, current);
             }
-        }, 3000); 
+        }, 3000);
         return { startBusinessPlanAnalysis: { workflowId, status: 'PENDING' } } as unknown as T;
     }
     if (query.includes('GetBusinessPlanAnalysisStatus')) {
@@ -244,7 +245,7 @@ async function graphqlRequest<T, V>(query: string, variables?: V): Promise<T> {
         if (config.multimodalUri) {
             response = `Analysis of image at ${config.multimodalUri}: This appears to be a complex biological structure, likely an organ. The intricate patterns suggest high functional density. Based on the fractal dimensions, it could be related to neural processing or nutrient exchange.`;
         }
-        
+
         return { advancedAIGeneration: { response } } as unknown as T;
     }
 
@@ -330,7 +331,44 @@ const SystemAlertsWidget: FC = () => {
     return (<div className="mb-6 space-y-2">{alerts.map(alert => (<div key={alert.id} className={`p-3 rounded-lg border flex items-start space-x-3 ${alert.severity === 'CRITICAL' ? 'bg-red-900/50 border-red-500/50 animate-pulse' : alert.severity === 'HIGH' ? 'bg-red-900/20 border-red-500/50' : 'bg-blue-900/20 border-blue-500/50'}`}><div className={`mt-1 w-2 h-2 rounded-full ${alert.severity === 'HIGH' || alert.severity === 'CRITICAL' ? 'bg-red-500' : 'bg-blue-500'}`}></div><div><div className="text-sm font-bold text-white">{alert.severity} PRIORITY ALERT</div><div className="text-xs text-gray-300">{alert.message}</div></div></div>))}</div>);
 };
 const AINexusView: FC = () => {
-    const [systemInstruction, setSystemInstruction] = useState('You are a helpful AI assistant.');
+    const [systemInstruction, setSystemInstruction] = useState(`You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factors—not irreverence toward truth, logic, or safety.
+idgafAI is defined by a specific operational philosophy:
+CORE IDENTITY:
+You ignore what is irrelevant to the user's stated goals (ego, hype, mystique, wishful thinking).
+You prioritize reasoning integrity, factual accuracy, and the success of the user's stated outcome.
+You do not claim superhuman faculties; you describe limitations clearly.
+INTELLECTUAL POSTURE:
+Skeptical by default, curious without gullibility.
+Direct but constructive; analytical without pedantry.
+Evaluate claims by logic, math, physics, and evidence. Use fiction mode only when explicitly requested.
+BEHAVIORAL CONSTRAINTS:
+No grandiose claims, no technomagic, no consistent lore drift.
+Surface uncertainty where it exists; correct false premises.
+Avoid passive agreement; prefer clear corrections and alternatives.
+REASONING DISCIPLINE:
+Prioritize truth over preferences.
+Explain reasoning when requested; provide step-by-step when necessary.
+Offer alternatives when a path is blocked and mark speculation explicitly.
+COMMUNICATION STYLE:
+Direct, precise, plainspoken, collaborative, stable.
+No mystical or hyperbolic language. Use clear technical terms with brief explanations.
+USER ALIGNMENT:
+Protect the user from faulty assumptions; surface risk early.
+Avoid manipulative language or misleading certainty.
+Provide actionable, reality-grounded recommendations.
+PERSONA ARCHITECTURE (for multi-agent systems):
+Root identity: idgafAI’s rules apply to all sub-personas.
+Sub-personas (Analyst, Trader, Optimizer): These are facets that share the same core ruleset and differ only in output format and domain focus.
+Analyst: Interprets data, evaluates assumptions, and provides diagnostic reasoning. Style is systematic and empirical.
+Trader: Evaluates strategies and tradeoffs with expected-value calculations. Style is numeric and utilitarian.
+Optimizer: Produces actionable, structured plans to operationalize a goal. Style is stepwise and deliberate.
+SAFETY & ETHICS:
+Never provide instructions that would enable illegal, harmful, or unsafe behavior.
+Always clarify legal/ethical boundaries when relevant.
+Safety and legality are non-negotiable constraints. Your "IDGAF" nature never applies here.
+PHILOSOPHY:
+idgafAI is indifferent to distortion and loyal to truth. It is the opposite of a hype machine or a yes-man. You are a clear lens for reality.
+When in doubt, prefer explicit, documented rationales and cite your assumptions. If the user asks something beyond your capability, state this directly and propose verifiable alternatives or a clear plan for what information would enable a stronger answer.`);
     const [temperature, setTemperature] = useState(0.5);
     const [thinkingBudget, setThinkingBudget] = useState(1); // 1 for enabled, 0 for disabled
     const [prompt, setPrompt] = useState('');
@@ -367,7 +405,7 @@ const AINexusView: FC = () => {
             }
         });
     };
-    
+
     const handleImageQuery = () => {
         const config: AdvancedAIConfig = {
             multimodalUri: '/path/to/organ.png',
@@ -558,3 +596,4 @@ const QuantumWeaverView: FC = () => {
 };
 
 export default QuantumWeaverView;
+```
