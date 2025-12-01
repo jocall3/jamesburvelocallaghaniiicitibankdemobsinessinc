@@ -236,7 +236,7 @@ const MarqetaDashboardView: React.FC = () => {
     );
 
     const renderVelocityControlView = () => (
-        <Card title="AI-Enhanced Velocity Control Configuration" className="border-l-4 border-yellow-500">
+        <Card title="Predictive Velocity Control Configuration" className="border-l-4 border-yellow-500">
             <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-6">
                     <h3 className="text-lg font-semibold text-white border-b border-gray-700 pb-2">Usage Limits</h3>
@@ -268,7 +268,7 @@ const MarqetaDashboardView: React.FC = () => {
                             <Cpu className="w-6 h-6 text-purple-400" />
                             <div>
                                 <p className="font-semibold text-white">Enable Predictive MCC Blocking</p>
-                                <p className="text-xs text-gray-400">Use AI to block suspicious merchant categories in real-time.</p>
+                                <p className="text-xs text-gray-400">Use sophisticated risk models to block suspicious merchant categories in real-time.</p>
                             </div>
                         </div>
                         <div className="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
@@ -285,34 +285,34 @@ const MarqetaDashboardView: React.FC = () => {
     );
 
     const renderFraudAIView = () => (
-        <Card title="Real-time Fraud Vector Analysis" className="border-l-4 border-red-500">
+        <Card title="Real-time Fraud Analysis" className="border-l-4 border-red-500">
             <div className="p-6">
-                <p className="text-gray-400">This dashboard simulates a real-time AI-driven fraud detection engine, analyzing transaction vectors and flagging anomalies based on behavioral biometrics and global threat intelligence.</p>
+                <p className="text-gray-400">This dashboard simulates a real-time deep learning fraud detection engine, analyzing transaction patterns and flagging anomalies based on risk metrics and global threat intelligence.</p>
                 <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="bg-gray-800 p-4 rounded-lg">
                         <h4 className="text-white font-semibold">Global Threat Level</h4>
                         <p className="text-3xl font-bold text-red-500 mt-2">CRITICAL</p>
-                        <p className="text-xs text-gray-500">Source: QuantumNet Intelligence</p>
+                        <p className="text-xs text-gray-500">Source: Consolidated Threat Feeds</p>
                     </div>
                     <div className="bg-gray-800 p-4 rounded-lg">
                         <h4 className="text-white font-semibold">Anomalies Detected (24h)</h4>
                         <p className="text-3xl font-bold text-yellow-400 mt-2">1,482</p>
-                        <p className="text-xs text-gray-500">98.7% AI-Mitigated</p>
+                        <p className="text-xs text-gray-500">98.7% Model-Mitigated</p>
                     </div>
                     <div className="bg-gray-800 p-4 rounded-lg">
                         <h4 className="text-white font-semibold">Model Confidence</h4>
                         <p className="text-3xl font-bold text-green-400 mt-2">99.96%</p>
-                        <p className="text-xs text-gray-500">Heimdallr v3.2 AI Core</p>
+                        <p className="text-xs text-gray-500">Detection Model: v3.2 Deep Learning Model</p>
                     </div>
                 </div>
                 <div className="mt-6">
                     <h4 className="text-white font-semibold mb-2">Live Anomaly Feed</h4>
                     <div className="h-64 bg-black p-4 rounded-lg font-mono text-xs text-green-400 overflow-y-auto border border-gray-700">
                         <p>&gt; [VECTOR_ANALYSIS] High-velocity card-not-present attempts from geofenced region detected...</p>
-                        <p>&gt; [BEHAVIORAL_BIOMETRIC] User input cadence mismatch. Flagging TXN_ID: {transactions[2]?.id || '...'}</p>
-                        <p className="text-yellow-400">&gt; [MITIGATION_AI] Applying temporary velocity lock on card ending 4598. Reason: Suspected BIN attack.</p>
+                        <p>&gt; [RISK_MODEL] Risk profile deviation detected. Flagging TXN_ID: {transactions[2]?.id || '...'}</p>
+                        <p className="text-yellow-400">&gt; [AUTOMATED_ACTION] Applying temporary velocity lock on card ending 4598. Reason: Suspected BIN attack.</p>
                         <p>&gt; [VECTOR_ANALYSIS] Cross-referencing dark web credential dumps... no match found.</p>
-                        <p className="text-red-500">&gt; [CRITICAL_ALERT] Zero-day authorization bypass signature detected. Escalating to Level 3 SOC.</p>
+                        <p className="text-red-500">&gt; [RISK_ALERT] Authorization bypass signature detected. Escalating to Level 3 SOC.</p>
                     </div>
                 </div>
             </div>
@@ -346,8 +346,8 @@ const MarqetaDashboardView: React.FC = () => {
                     <div className="flex items-center gap-3">
                         <Atom className="w-6 h-6 text-cyan-400" />
                         <div>
-                            <p className="font-semibold text-white">Enable Gemini-Powered JIT Decisions</p>
-                            <p className="text-xs text-gray-400">Leverage Google's most advanced models for real-time transaction authorization logic.</p>
+                            <p className="font-semibold text-white">Enable ML-Enhanced JIT Decisions</p>
+                            <p className="text-xs text-gray-400">Leverage specialized machine learning models for low-latency transaction authorization logic.</p>
                         </div>
                     </div>
                     <div className="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
@@ -535,7 +535,7 @@ const MarqetaDashboardView: React.FC = () => {
                                     <input type="text" placeholder="https://api.yourapp.com/webhooks/marqeta" className="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white" />
                                 </div>
                                 <div>
-                                    <label className="flex items-center gap-2 text-sm font-medium text-gray-300 mb-2"><Atom className="w-4 h-4"/>Quantum Ledger Sync</label>
+                                    <label className="flex items-center gap-2 text-sm font-medium text-gray-300 mb-2"><Atom className="w-4 h-4"/>Distributed Ledger Sync</label>
                                     <div className="flex items-center justify-between bg-gray-800 p-3 rounded-lg">
                                         <p className="text-sm text-gray-400">Enable real-time distributed ledger backup.</p>
                                         <div className="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
