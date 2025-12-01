@@ -1,4 +1,3 @@
-```typescript
 import React, { useContext, useState, useMemo } from 'react';
 import Card from './Card';
 import type { AIInsight } from '../types';
@@ -327,4 +326,3 @@ const AIInsights: React.FC = () => {
 };
 
 export default AIInsights;
-```
