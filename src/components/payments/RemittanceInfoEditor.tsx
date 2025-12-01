@@ -1,4 +1,3 @@
-```tsx
 import React, { useState, useEffect } from 'react';
 import TextField from '@mui/material/TextField';
 import Grid from '@mui/material/Grid';
@@ -76,4 +75,3 @@ const RemittanceInfoEditor: React.FC<RemittanceInfoEditorProps> = ({
 };
 
 export default RemittanceInfoEditor;
-```
