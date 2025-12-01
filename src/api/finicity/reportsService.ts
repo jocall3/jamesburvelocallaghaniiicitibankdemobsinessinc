@@ -1,3 +1,4 @@
+```typescript
 import { finicityClient } from "./finicityClient";
 import { RequestOptions } from "./utils/interfaces";
 import { normalizeErrors } from "./utils/errorHandling";
@@ -19,7 +20,7 @@ export class ReportsService {
    * If no account of type checking, savings, money market, or investment is
    * found, the service will return HTTP 400 Bad Request.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} reportCallbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    * @param {object} body Optional request body
@@ -68,7 +69,7 @@ export class ReportsService {
    * If no account of type checking, savings, money market, or investment is
    * found, the service will return HTTP 400 Bad Request.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} reportCallbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    * @param {object} body Optional request body
@@ -104,7 +105,7 @@ export class ReportsService {
    * If no account of type checking, savings, money market, or investment is
    * found, the service will return HTTP 400 Bad Request.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} reportCallbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    * @param {object} body Optional request body
@@ -140,7 +141,7 @@ export class ReportsService {
    * If no account type of checking, savings, money market, or investment is
    * found, the service will return HTTP 400 Bad Request.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} reportCallbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    * @param {object} body Optional request body
@@ -181,7 +182,7 @@ export class ReportsService {
    * If no account of type checking, savings, or money market is found, the
    * service will return HTTP 400 Bad Request.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} reportCallbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    * @param {object} body Optional request body
@@ -219,7 +220,7 @@ export class ReportsService {
    * This is a premium service. The billable event is the successful
    * generation of a VOE - Payroll report.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} reportCallbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    * @param {object} body Optional request body
@@ -263,7 +264,7 @@ export class ReportsService {
    * without any dollar amounts so that income re-verification isn't
    * necessary.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} reportCallbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    * @param {object} body Optional request body
@@ -301,7 +302,7 @@ export class ReportsService {
    * billable event is the successful generation of a Pay Statement
    * Extraction Report.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} reportCallbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    * @param {object} body Optional request body
@@ -348,7 +349,7 @@ export class ReportsService {
    * VOIE TXVerify under the current subscription plan. The billable event is
    * the successful generation of a VOIE TXVerify Report.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} reportCallbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    * @param {object} body Optional request body
@@ -386,7 +387,7 @@ export class ReportsService {
    * VOIE - Paystub under the current subscription plan. The billable event is
    * the successful generation of a VOIE - Paystub Report.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} reportCallbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    * @param {object} body Optional request body
@@ -424,7 +425,7 @@ export class ReportsService {
    * This is a premium service. The billable event is the successful
    * generation of a VOIE - Payroll report.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} reportCallbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    * @param {object} body Optional request body
@@ -475,7 +476,7 @@ export class ReportsService {
    * Note: setting the timeout to 180 seconds is recommended to allow enough
    * time for a response.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} accountId A customer account ID
    * @param {object} params Query parameters
@@ -512,7 +513,7 @@ export class ReportsService {
    * Before calling this API, a consumer must be created for the given
    * customer ID (see Consumers APIs).
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} reportCallbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    * @param {object} body Optional request body
@@ -555,7 +556,7 @@ export class ReportsService {
    * `toDate`, however, the maximum number of transactions returned on one
    * page is 1000.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {number} fromDate A start date (Unix epoch time in seconds)
    * @param {number} toDate An end date (Unix epoch time in seconds)
@@ -598,7 +599,7 @@ export class ReportsService {
   /**
    * @description Get details for the given transaction.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} transactionId A transaction ID
    * @param {object} options Optional request options
@@ -633,7 +634,7 @@ export class ReportsService {
    * `toDate`, however, the maximum number of transactions returned on one
    * page is 1000.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} accountId A customer account ID
    * @param {number} fromDate A start date (Unix epoch time in seconds)
@@ -689,7 +690,7 @@ export class ReportsService {
    *
    * There cannot be more than 24 months between `fromDate` and `toDate`.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {number} toDate An end date (Unix epoch time in seconds)
    * @param {object} body Optional request body
@@ -732,7 +733,7 @@ export class ReportsService {
    * "success". If the status shows "inProgress", the client app should wait
    * 20 seconds and then call this API again.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {string} reportId A report ID
    * @param {object} params Query parameters
@@ -767,7 +768,7 @@ export class ReportsService {
    * "success". If the status shows "inProgress", the client app should wait
    * 20 seconds and then call this API again.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} consumerId A consumer ID
    * @param {string} reportId A report ID
    * @param {object} params Query parameters
@@ -802,7 +803,7 @@ export class ReportsService {
    * "failure", or "success". If the status shows "inProgress", the client
    * app should wait 20 seconds and then call this API again.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} customerId A customer ID
    * @param {object} params Query parameters
    * @param {string} params.purpose 2-digit code from [Permissible Purpose Codes](https://developer.mastercard.com/open-banking-us/documentation/products/lend/report-handling/permissible-purpose-codes/), specifying the reason for retrieving this report. Required for retrieving some reports.
@@ -834,457 +835,7 @@ export class ReportsService {
    * "failure", or "success". If the status shows "inProgress", the client
    * app should wait 20 seconds and then call this API again.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðºð¸](https://flagcdn.com/20x15/us.png)
    * @param {string} consumerId A consumer ID
    * @param {object} params Query parameters
-   * @param {string} params.purpose 2-digit code from [Permissible Purpose Codes](https://developer.mastercard.com/open-banking-us/documentation/products/lend/report-handling/permissible-purpose-codes/), specifying the reason for retrieving this report. Required for retrieving some reports.
-   * @param {object} options Optional request options
-   */
-  async getReportsByConsumerId(
-    consumerId: string,
-    params?: { purpose?: string },
-    options?: RequestOptions
-  ) {
-    try {
-      return await finicityClient.get(
-        `/decisioning/v1/consumers/${consumerId}/reports`,
-        {
-          ...options,
-          params,
-        }
-      );
-    } catch (error) {
-      throw normalizeErrors(error);
-    }
-  }
-
-  /**
-   * @description Retrieve a binary file for the given asset ID.
-   *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
-   * @param {string} customerId A customer ID
-   * @param {string} assetId An asset ID
-   * @param {object} options Optional request options
-   */
-  async getAssetByCustomerID(
-    customerId: string,
-    assetId: string,
-    options?: RequestOptions
-  ) {
-    try {
-      return await finicityClient.get(
-        `/aggregation/v1/customers/${customerId}/assets/${assetId}`,
-        options
-      );
-    } catch (error) {
-      throw normalizeErrors(error);
-    }
-  }
-
-  /**
-   * @description Generate Balance Analytics
-   *
-   * Balance Analytics for Business analyzes bank balances over time to
-   * report metrics and identify behavior that may indicate risk.
-   *
-   * Calculated metrics include:
-   *
-   * * Current/available account balances
-   * * Minimum/maximum/average account balances over the requested time
-   *   period and broken down by month
-   * * Daily ending balance of accounts for each day in the requested time
-   *   period
-   * * Propensity of the customer's account balances to increase week over
-   *   week
-   * * Number of days in the requested time period ending with a negative
-   *   balance
-   *
-   * This version of the API is intended for piloting and integration testing
-   * your application with the Balance Analytics product. It does not adhere
-   * to FCRA requirements, and should not be used for production/lending
-   * purposes. See _Generate Balance Analytics - FCRA_ for the FCRA compliant
-   * version of this API.
-   *
-   * A successful call to this API will generate analytics and store a report
-   * within Finicity. The report can be retrieved via _Get Balance Analytics
-   * Report_ (operation: _GetObbAnalyticsReport_).
-   *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
-   * @param {string} customerId A customer ID
-   * @param {object} body Optional request body
-   * @param {string} body.referenceNumber Partner-provided reference number to correlate reports.
-   * @param {object} options Optional request options
-   */
-  async generateBalanceAnalytics(
-    customerId: string,
-    body?: { referenceNumber?: string },
-    options?: RequestOptions
-  ) {
-    try {
-      return await finicityClient.post(
-        `/analytics/balance/v1/customer/${customerId}`,
-        body,
-        {
-          ...options,
-          params: {
-            "reference-number": body?.referenceNumber,
-          },
-        }
-      );
-    } catch (error) {
-      throw normalizeErrors(error);
-    }
-  }
-
-  /**
-   * @description Generate Balance Analytics - FCRA
-   *
-   * Balance Analytics for Business analyzes bank balances over time to
-   * report metrics and identify behavior that may indicate risk.
-   *
-   * Calculated metrics include:
-   *
-   * * Current/available account balances
-   * * Minimum/maximum/average account balances over the requested time
-   *   period and broken down by month
-   * * Daily ending balance of accounts for each day in the requested time
-   *   period
-   * * Propensity of the customer's account balances to increase week over
-   *   week
-   * * Number of days in the requested time period ending with a negative
-   *   balance
-   *
-   * This version of the API is intended for production use. It maintains and
-   * enforces all compliance with FCRA rules and requirements.
-   *
-   * *Note:* this is a premium service, billable per every successful API
-   * call for non-testing customers.
-   *
-   * A successful call to this API will generate analytics and store a report
-   * within Finicity. The report can be retrieved via _Get Balance Analytics
-   * Report - FCRA_ (operation: _GetObbAnalyticsReportFCRA_).
-   *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
-   * @param {string} customerId A customer ID
-   * @param {object} body Optional request body
-   * @param {string} body.referenceNumber Partner-provided reference number to correlate reports.
-   * @param {object} options Optional request options
-   */
-  async generateBalanceAnalyticsFcra(
-    customerId: string,
-    body?: { referenceNumber?: string },
-    options?: RequestOptions
-  ) {
-    try {
-      return await finicityClient.post(
-        `/analytics/balance/v1/customer/${customerId}/fcra`,
-        body,
-        {
-          ...options,
-          params: {
-            "reference-number": body?.referenceNumber,
-          },
-        }
-      );
-    } catch (error) {
-      throw normalizeErrors(error);
-    }
-  }
-
-  /**
-   * @description Generate Cash Flow Analytics
-   *
-   * Cash Flow Analytics for Business analyzes cash flow over time to report
-   * metrics and identify behavior that may indicate risk.
-   *
-   * Calculated metrics include:
-   *
-   * * Average transaction value by month over the requested time period
-   * * Net cash flow over the requested time period and broken down by month
-   * * Count and report of weeks in the requested time period where there
-   *   were zero transactions posted to the customer's accounts
-   * * Minimum/maximum/average/sum/count of deposits by month
-   * * Minimum/maximum/average/sum/count of withdrawals by month
-   * * Estimated amount of deposits that can be classified as business
-   *   revenue
-   * * Number of transactions posted incurring a non-sufficient funds (NSF)
-   *   fee, and net amount charged in NSF fees
-   *
-   * This version of the API is intended for piloting and integration testing
-   * your application with the Cash Flow Analytics product. It does not
-   * adhere to FCRA requirements, and should not be used for
-   * production/lending purposes. See _Generate Cash Flow Analytics - FCRA_
-   * for the FCRA compliant version of this API.
-   *
-   * A successful call to this API will generate analytics and store a report
-   * within Finicity. The report can be retrieved via _Get Cash Flow
-   * Analytics Report_ (operation: _GetCashFlowAnalyticsReport_).
-   *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
-   * @param {string} customerId A customer ID
-   * @param {object} body Optional request body
-   * @param {string} body.referenceNumber Partner-provided reference number to correlate reports.
-   * @param {object} options Optional request options
-   */
-  async generateCashFlowAnalytics(
-    customerId: string,
-    body?: { referenceNumber?: string },
-    options?: RequestOptions
-  ) {
-    try {
-      return await finicityClient.post(
-        `/analytics/cashflow/v1/customer/${customerId}`,
-        body,
-        {
-          ...options,
-          params: {
-            "reference-number": body?.referenceNumber,
-          },
-        }
-      );
-    } catch (error) {
-      throw normalizeErrors(error);
-    }
-  }
-
-  /**
-   * @description Generate Cash Flow Analytics - FCRA
-   *
-   * Cash Flow Analytics for Business analyzes cash flow over time to report
-   * metrics and identify behavior that may indicate risk.
-   *
-   * Calculated metrics include:
-   *
-   * * Average transaction value by month over the requested time period
-   * * Net cash flow over the requested time period and broken down by month
-   * * Count and report of weeks in the requested time period where there
-   *   were zero transactions posted to the customer's accounts
-   * * Minimum/maximum/average/sum/count of deposits by month
-   * * Minimum/maximum/average/sum/count of withdrawals by month
-   * * Estimated amount of deposits that can be classified as business
-   *   revenue
-   * * Number of transactions posted incurring a non-sufficient funds (NSF)
-   *   fee, and net amount charged in NSF fees
-   *
-   * This version of the API is intended for production use. It maintains and
-   * enforces all compliance with FCRA rules and requirements.
-   *
-   * *Note:* this is a premium service, billable per every successful API
-   * call for non-testing customers.
-   *
-   * A successful call to this API will generate analytics and store a report
-   * within Finicity. The report can be retrieved via _Get Cash Flow
-   * Analytics Report - FCRA_ (operation: _GetCashFlowAnalyticsReportFCRA_).
-   *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
-   * @param {string} customerId A customer ID
-   * @param {object} body Optional request body
-   * @param {string} body.referenceNumber Partner-provided reference number to correlate reports.
-   * @param {object} options Optional request options
-   */
-  async generateCashFlowAnalyticsFcra(
-    customerId: string,
-    body?: { referenceNumber?: string },
-    options?: RequestOptions
-  ) {
-    try {
-      return await finicityClient.post(
-        `/analytics/cashflow/v1/customer/${customerId}/fcra`,
-        body,
-        {
-          ...options,
-          params: {
-            "reference-number": body?.referenceNumber,
-          },
-        }
-      );
-    } catch (error) {
-      throw normalizeErrors(error);
-    }
-  }
-
-  /**
-   * @description Generate Payment History
-   *
-   * Payment history report analyzes up to 12-months of transactions and
-   * predicts the probability that a SMB will experience a payment risk
-   * event, such as NSF/Overdraft or missed recurring payments, in the near
-   * future when making a payment. The Risk Score provided in the report is a
-   * 2-digit ranking with four levels of risk going from low to high.
-   *
-   * Some of the highlights of calculated risk present in the report include:
-   *
-   * * Risk Score representing the likelihood of a missed payment
-   *   based on analysis of permissioned open-banking data
-   * * Monthly average balance for all accounts by month in the requested
-   *   time period
-   * * Total deposit amount by month for all accounts in the requested time
-   *   period
-   * * Total withdrawal amounts by month for all accounts in the requested
-   *   time period
-   * * Number of NSF counts and aggregate amount per month in the requested
-   *   time period
-   * * Recurring loan payment amounts per month in the requested time period
-   * * Insurance payment amount per month in the requested time period
-   * * Tax payment amounts per month in the requested time period
-   *
-   * This version of the API is intended for piloting and integration testing
-   * your application with the Payment History product. It does not adhere to
-   * FCRA requirements, and should not be used for production/lending
-   * purposes. See _Generate Payment History - FCRA_ for the FCRA compliant
-   * version of this API.
-   *
-   * *Note:* this is a premium service, billable per every successful API
-   * call for non-testing customers.
-   *
-   * A successful call to this API will generate analytics and store a report
-   * within Finicity. The report can be retrieved via _Get OBB Analytics
-   * Report_ (operation: _GetObbAnalyticsReport_).
-   *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
-   * @param {string} customerId A customer ID
-   * @param {object} body Optional request body
-   * @param {string} body.referenceNumber Partner-provided reference number to correlate reports.
-   * @param {object} options Optional request options
-   */
-  async generatePaymentHistory(
-    customerId: string,
-    body?: { referenceNumber?: string },
-    options?: RequestOptions
-  ) {
-    try {
-      return await finicityClient.post(
-        `/analytics/payment-history/v1/customer/${customerId}`,
-        body,
-        {
-          ...options,
-          params: {
-            "reference-number": body?.referenceNumber,
-          },
-        }
-      );
-    } catch (error) {
-      throw normalizeErrors(error);
-    }
-  }
-
-  /**
-   * @description Generate Payment History - FCRA
-   *
-   * Payment history report analyzes up to 12-months of transactions and
-   * predicts the probability that a SMB will experience a payment risk
-   * event, such as NSF/Overdraft or missed recurring payments, in the near
-   * future when making a payment. The Risk Score provided in the report is a
-   * 2-digit ranking with four levels of risk going from low to high.
-   *
-   * Some of the highlights of calculated risk present in the report include:
-   *
-   * * Risk Score representing the likelihood of a missed payment
-   *   based on analysis of permissioned open-banking data
-   * * Monthly average balance for all accounts by month in the requested
-   *   time period
-   * * Total deposit amount by month for all accounts in the requested time
-   *   period
-   * * Total withdrawal amounts by month for all accounts in the requested
-   *   time period
-   * * Number of NSF counts and aggregate amount per month in the requested
-   *   time period
-   * * Recurring loan payment amounts per month in the requested time period
-   * * Insurance payment amount per month in the requested time period
-   * * Tax payment amounts per month in the requested time period
-   *
-   * This version of the API is intended for production use. It maintains and
-   *  enforces all compliance with FCRA rules and requirements.
-   *
-   * *Note:* this is a premium service, billable per every successful API
-   * call for non-testing customers.
-   *
-   * A successful call to this API will generate analytics and store a report
-   * within Finicity. The report can be retrieved via _Get OBB Analytics
-   * Report - FCRA_  (operation: _GetObbAnalyticsReportFcra_).
-   *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
-   * @param {string} customerId A customer ID
-   * @param {object} body Optional request body
-   * @param {string} body.referenceNumber Partner-provided reference number to correlate reports.
-   * @param {object} options Optional request options
-   */
-  async generatePaymentHistoryFcra(
-    customerId: string,
-    body?: { referenceNumber?: string },
-    options?: RequestOptions
-  ) {
-    try {
-      return await finicityClient.post(
-        `/analytics/payment-history/v1/customer/${customerId}/fcra`,
-        body,
-        {
-          ...options,
-          params: {
-            "reference-number": body?.referenceNumber,
-          },
-        }
-      );
-    } catch (error) {
-      throw normalizeErrors(error);
-    }
-  }
-
-  /**
-   * @description Retrieve the report saved by _Generate Balance Analytics_, _Generate
-   * Cash Flow Analytics_, or _Generate Payment History_. Requires the report
-   * ID generated by the previous call.
-   *
-   * Report data can either be retrieved as a JSON document or PDF file.
-   *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
-   * @param {string} obbReportId Report ID generated and returned by OBB products
-   * @param {object} options Optional request options
-   */
-  async getObbAnalyticsReport(obbReportId: string, options?: RequestOptions) {
-    try {
-      return await finicityClient.get(
-        `/analytics/data/v1/${obbReportId}`,
-        options
-      );
-    } catch (error) {
-      throw normalizeErrors(error);
-    }
-  }
-
-  /**
-   * @description Get OBB Analytics Report - FCRA
-   *
-   * Retrieve the report saved by _Generate Balance Analytics - FCRA_,
-   * _Generate Cash Flow Analytics - FCRA_, or _Generate Payment History -
-   * FCRA_. Requires the report ID generated by the previous call.
-   *
-   * Report data can either be retrieved as a JSON document or PDF file.
-   *
-   * *Note:* this is a premium service, billable per every successful API
-   * call for non-testing customers.
-   *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
-   * @param {string} obbReportId Report ID generated and returned by OBB products
-   * @param {object} params Query parameters
-   * @param {string} params.purpose 2-digit code from [Permissible Purpose Codes](https://developer.mastercard.com/open-banking-us/documentation/products/lend/report-handling/permissible-purpose-codes/), specifying the reason for retrieving this report. Required for retrieving some reports.
-   * @param {object} options Optional request options
-   */
-  async getObbAnalyticsReportFcra(
-    obbReportId: string,
-    params: { purpose: string },
-    options?: RequestOptions
-  ) {
-    try {
-      return await finicityClient.get(
-        `/analytics/data/v1/${obbReportId}/fcra`,
-        {
-          ...options,
-          params,
-        }
-      );
-    } catch (error) {
-      throw normalizeErrors(error);
-    }
-  }
-}
+   * @param {string} params.purpose 2-digit code from [Permissible Purpose Codes](https://developer.mastercard.com/open-banking-us/documentation/products/lend/report-handling/permissible-purpose-codes/), specifying the reason for retrieving this report. Required for retrieving some reports
