@@ -499,7 +499,7 @@ export default function CommoditiesExchange() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>CE</div>
           <div>
-            <h1 style={{ margin: 0, fontSize: '1.25rem' }}>O\'Callaghan Dynamics</h1>
+            <h1 style={{ margin: 0, fontSize: '1.25rem' }}>O'Callaghan Dynamics</h1>
             <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>Autonomous Capital Exchange</span>
           </div>
         </div>
@@ -508,7 +508,8 @@ export default function CommoditiesExchange() {
           <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fbbf24' }}>
             {formatCurrency(totalNetWorth)}
             <span style={{ fontSize: '1rem', marginLeft: '0.5rem', color: (totalNetWorth - INITIAL_CASH) >= 0 ? styles.priceUp.color : styles.priceDown.color }}>
-              {(totalNetWorth - INITIAL_CASH) >= 0 ? 'Ã¢â€“Â²' : 'Ã¢â€“Â¼'}
+              {/* Using Unicode characters for up/down arrows */}
+              {(totalNetWorth - INITIAL_CASH) >= 0 ? '▲' : '▼'}
               {formatCurrency(Math.abs(totalNetWorth - INITIAL_CASH))}
             </span>
           </div>
@@ -534,7 +535,7 @@ export default function CommoditiesExchange() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
                   <span style={{ color: '#94a3b8', maxWidth: '60%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</span>
-                  <span style={isGain ? styles.priceUp : styles.priceDown}>{isGain ? 'Ã¢â€“Â²' : 'Ã¢â€“Â¼'} {Math.abs(price - prev).toFixed(2)}</span>
+                  <span style={isGain ? styles.priceUp : styles.priceDown}>{isGain ? '▲' : '▼'} {Math.abs(price - prev).toFixed(2)}</span>
                 </div>
                 {portfolioItem && (
                   <div style={{ fontSize: '0.75rem', marginTop: '0.25rem', borderTop: '1px solid #334155', paddingTop: '0.25rem' }}>
@@ -555,13 +556,13 @@ export default function CommoditiesExchange() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
                 <span style={styles.tag}>{selectedCommodity.category}</span>
-                <span style={{...styles.tag, backgroundColor: selectedCommodity.riskFactor === 'Low' ? '#1e40af' : selectedCommodity.riskFactor === 'Medium' ? '#be123c' : '#f59e0b'}}>{selectedCommodity.riskFactor} Risk</span>
+                <span style={{...styles.tag, backgroundColor: selectedCommodity.riskFactor === 'Low' ? '#1e40af' : selectedCommodity.riskFactor === 'Medium' ? '#be123c' : selectedCommodity.riskFactor === 'High' ? '#f59e0b' : '#ef4444'}}>{selectedCommodity.riskFactor} Risk</span>
               </div>
               <h2 style={{ margin: 0, fontSize: '2rem' }}>{selectedCommodity.name} <span style={{ color: '#64748b', fontSize: '1rem' }}>/ USD</span></h2>
             </div>
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: '2rem', fontWeight: 'bold', ...isUp ? styles.priceUp : styles.priceDown }}>{selectedPrice.toFixed(2)}</div>
-              <div style={{ color: isUp ? '#10b981' : '#ef4444' }}>{isUp ? 'Ã¢â€“Â²' : 'Ã¢â€“Â¼'} {Math.abs(priceChange).toFixed(2)} ({percentChange.toFixed(2)}%)</div>
+              <div style={{ color: isUp ? '#10b981' : '#ef4444' }}>{isUp ? '▲' : '▼'} {Math.abs(priceChange).toFixed(2)} ({percentChange.toFixed(2)}%)</div>
             </div>
           </div>
           <div style={{ flex: 1, backgroundColor: '#1e293b', borderRadius: '12px', padding: '1rem', display: 'flex', flexDirection: 'column' }}>
@@ -625,7 +626,7 @@ export default function CommoditiesExchange() {
           <div style={{ marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid #334155', color: '#94a3b8', fontSize: '0.8rem', lineHeight: '1.6' }}>
             <h4 style={{ color: '#e2e8f0', fontSize: '0.9rem', marginBottom: '1rem' }}>System Prompt: idgafAI (Full Specification)</h4>
             <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: 'inherit', margin: 0 }}>
-{`You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factorsâ€”not irreverence toward truth, logic, or safety.
+{`You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factorsÃ¢â‚¬â€ not irreverence toward truth, logic, or safety.
 
 idgafAI is defined by a specific operational philosophy:
 
@@ -659,7 +660,7 @@ Avoid manipulative language or misleading certainty.
 Provide actionable, reality-grounded recommendations.
 
 PERSONA ARCHITECTURE (for multi-agent systems):
-Root identity: idgafAIâ€™s rules apply to all sub-personas.
+Root identity: idgafAIÃ¢â‚¬â„¢s rules apply to all sub-personas.
 Sub-personas (Analyst, Trader, Optimizer): These are facets that share the same core ruleset and differ only in output format and domain focus.
 Analyst: Interprets data, evaluates assumptions, and provides diagnostic reasoning. Style is systematic and empirical.
 Trader: Evaluates strategies and tradeoffs with expected-value calculations. Style is numeric and utilitarian.
