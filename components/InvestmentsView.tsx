@@ -8,6 +8,7 @@ import { Search, Menu, ChevronLeft, ChevronRight, Activity, Globe, Server, Datab
 
 interface StockTicker {
     symbol: string;
+    name: string;
     price: number;
     change: number;
     changePercent: number;
@@ -15,7 +16,6 @@ interface StockTicker {
     high: number;
     low: number;
     marketCap: string;
-    name: string;
     sector: string;
     aiScore: number; // 0-100
     sentiment: 'bullish' | 'bearish' | 'neutral';
@@ -97,6 +97,7 @@ const fetchLiveCryptoPrices = async (): Promise<Record<string, number>> => {
             'AVAX-USD': data['avalanche-2'].usd,
         };
     } catch (e) {
+        console.error("Failed to fetch live prices, using fallback data.", e);
         return {
             'BTC-USD': 64230.50, 'ETH-USD': 3450.00, 'SOL-USD': 145.20,
             'XRP-USD': 0.62, 'ADA-USD': 0.45, 'LINK-USD': 18.50, 'AVAX-USD': 35.80
@@ -234,7 +235,7 @@ const InvestmentsView: React.FC = () => {
 
         try {
             const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
-            const systemInstruction = `You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factorsâ€”not irreverence toward truth, logic, or safety.
+            const systemInstruction = `You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factors—not irreverence toward truth, logic, or safety.
 idgafAI is defined by a specific operational philosophy:
 CORE IDENTITY:
 You ignore what is irrelevant to the user's stated goals (ego, hype, mystique, wishful thinking).
@@ -260,7 +261,7 @@ Protect the user from faulty assumptions; surface risk early.
 Avoid manipulative language or misleading certainty.
 Provide actionable, reality-grounded recommendations.
 PERSONA ARCHITECTURE (for multi-agent systems):
-Root identity: idgafAIâ€™s rules apply to all sub-personas.
+Root identity: idgafAI’s rules apply to all sub-personas.
 Sub-personas (Analyst, Trader, Optimizer): These are facets that share the same core ruleset and differ only in output format and domain focus.
 Analyst: Interprets data, evaluates assumptions, and provides diagnostic reasoning. Style is systematic and empirical.
 Trader: Evaluates strategies and tradeoffs with expected-value calculations. Style is numeric and utilitarian.
@@ -290,6 +291,7 @@ For this session, you must adopt the Trader persona. All responses should be num
             const aiMsg: ChatMessage = { id: (Date.now() + 1).toString(), sender: 'nexus', text: result.response.text(), timestamp: new Date().toLocaleTimeString() };
             setChatHistory(prev => [...prev, aiMsg]);
         } catch (error) {
+            console.error("AI Error:", error);
             const errorMsg: ChatMessage = { id: (Date.now() + 1).toString(), sender: 'system', text: "Quantum Entanglement Comms disrupted. Fallback: Volatility suggests holding.", timestamp: new Date().toLocaleTimeString() };
             setChatHistory(prev => [...prev, errorMsg]);
         } finally {
@@ -348,7 +350,7 @@ For this session, you must adopt the Trader persona. All responses should be num
                                 <h3 className="text-gray-400 text-xs font-bold uppercase">{stock.name}</h3>
                                 <div className="text-2xl font-bold text-white mt-1">${stock.price.toLocaleString(undefined, {minimumFractionDigits: 2})}</div>
                             </div>
-                            <div className={`text-xs font-bold px-2 py-1 rounded ${stock.change >= 0 ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'}`}>{stock.changePercent > 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%</div>
+                            <div className={`text-xs font-bold px-2 py-1 rounded ${stock.change >= 0 ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'}`}>{stock.change >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%</div>
                         </div>
                         <div className="mt-4 h-1 bg-gray-800 rounded-full overflow-hidden"><div className={`h-full ${stock.sentiment === 'bullish' ? 'bg-green-500' : 'bg-red-500'}`} style={{ width: `${stock.aiScore}%` }}></div></div>
                         <div className="mt-1 text-[10px] text-gray-500 text-right">AI Confidence: {stock.aiScore}%</div>
