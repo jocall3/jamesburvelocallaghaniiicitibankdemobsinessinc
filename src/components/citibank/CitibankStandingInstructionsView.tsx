@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useMoneyMovement } from '../../hooks/useMoneyMovement'; // Adjust path as needed
 import {
@@ -485,3 +486,4 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
 };
 
 export default CitibankStandingInstructionsView;
+```
