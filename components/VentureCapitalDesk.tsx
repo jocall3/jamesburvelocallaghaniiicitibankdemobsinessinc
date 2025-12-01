@@ -9,7 +9,7 @@ import { ArrowUpRight, DollarSign, Target, Zap, TrendingUp, Briefcase, Cpu, Shie
 
 // --- AI Integration Mockup ---
 // In a real system, these would be complex API calls to the core AI engine.
-const aiAnalyzeDealFlow = (startup: Startup): { riskScore: number; growthProjection: number; sentiment: string; disruptionIndex: number; marketPenetrationVector: number; geinScore: number; alphaFactor: number; teamSynergy: number; } => {
+const aiAnalyzeDealFlow = (startup: Startup): { riskScore: number; growthProjection: number; sentiment: string; disruptionIndex: number; marketPenetrationVector: number; alphaFactor: number; teamSynergy: number; } => {
     // Simulating deep AI analysis based on internal metrics
     const baseRisk = 100 - startup.growthRate * 1.5 - (startup.founderReputationScore / 10);
     const riskScore = Math.max(10, Math.min(95, baseRisk + (startup.valuation / 1000) - startup.ipPortfolioStrength / 10));
@@ -22,7 +22,6 @@ const aiAnalyzeDealFlow = (startup: Startup): { riskScore: number; growthProject
     else if (riskScore < 30) sentiment = 'Low Risk/High Reward';
     else if (riskScore > 70) sentiment = 'Caution Advised';
 
-    const geinScore = (startup.societalImpactRating === 'A' ? 200 : startup.societalImpactRating === 'B' ? 100 : 25) + (startup.valuation / 5) + (startup.ipPortfolioStrength * 1.5) + (startup.hyperlaneConnectivity ? 50 : 0);
     const alphaFactor = 1 + (startup.founderReputationScore / 200) + (disruptionIndex / 500);
     const teamSynergy = Math.floor(Math.random() * 15) + 85; // 85-100%
 
@@ -32,7 +31,6 @@ const aiAnalyzeDealFlow = (startup: Startup): { riskScore: number; growthProject
         sentiment: sentiment,
         disruptionIndex: parseFloat(disruptionIndex.toFixed(1)),
         marketPenetrationVector: parseFloat(marketPenetrationVector.toFixed(1)),
-        geinScore: parseFloat(geinScore.toFixed(1)),
         alphaFactor: parseFloat(alphaFactor.toFixed(2)),
         teamSynergy: parseFloat(teamSynergy.toFixed(1)),
     };
@@ -40,10 +38,35 @@ const aiAnalyzeDealFlow = (startup: Startup): { riskScore: number; growthProject
 
 const aiGenerateExecutiveSummary = (startup: Startup): string => {
     const analysis = startup.aiMetrics;
-    return `AI Executive Summary for ${startup.name} (${startup.ticker}):
-    Valuation: $${startup.valuation}M. Goal: $${startup.fundraisingGoal}M raised: $${startup.amountRaised}M.
-    The proprietary AI risk assessment places this opportunity at a ${analysis.riskScore}% risk score, with a projected Alpha Factor of ${analysis.alphaFactor}x. The overall sentiment is ${analysis.sentiment}.
-    With a Disruption Index of ${analysis.disruptionIndex} and a GEIN Score of ${analysis.geinScore}, this asset is poised for significant market capture and positive societal impact. The AI recommends immediate allocation based on sector alignment, stage maturity, and a positive quantum entanglement forecast.`;
+    const remainingRaise = (startup.fundraisingGoal - startup.amountRaised).toFixed(2);
+
+    let recommendation = '';
+    if (analysis.riskScore < 30 && analysis.growthProjection > 35) {
+        recommendation = `Recommendation: High-conviction investment. The combination of low assessed risk (${analysis.riskScore}%) and high growth projection (${analysis.growthProjection}%) meets primary allocation criteria.`;
+    } else if (analysis.riskScore < 60) {
+        recommendation = `Recommendation: Consider for allocation. The risk/reward profile is within acceptable parameters. Further due diligence on market saturation (${startup.marketSaturation}%) is advised.`;
+    } else {
+        recommendation = `Recommendation: Defer investment. The current risk score of ${analysis.riskScore}% exceeds the standard threshold for this stage. Key risk drivers: market threat vector (${startup.threatVector.market}%) and valuation.`;
+    }
+
+    return `idgafAI Analysis Report: ${startup.name} (${startup.ticker})
+Stage: ${startup.stage} | Sector: ${startup.sector}
+
+Financials:
+- Valuation: $${startup.valuation}M
+- Current Round: Raising $${startup.fundraisingGoal}M, with $${remainingRaise}M remaining.
+- Growth Rate (Observed): ${startup.growthRate}%
+
+AI-Derived Metrics:
+- Risk Score: ${analysis.riskScore}% (Calculated based on financials, team, market)
+- Growth Projection: ${analysis.growthProjection}% (Model projects moderate acceleration)
+- Disruption Index: ${analysis.disruptionIndex} (Indicates potential for significant market displacement)
+- Key Strengths: High founder reputation (${startup.founderReputationScore}/100), strong IP portfolio (${startup.ipPortfolioStrength}/100).
+
+Core Finding:
+${recommendation}
+
+Disclaimer: This analysis is model-generated. It does not use non-public information or possess sentient capabilities. All metrics are derived from provided data and statistical models.`;
 };
 
 // --- Mock Data Structure (Simulating the 100 integrated companies) ---
@@ -69,20 +92,16 @@ interface Startup {
     technological: number;
   };
   governanceModel: 'Centralized' | 'DAO Hybrid' | 'Fully Autonomous';
-  quantumEntanglementID: string;
-  // New features based on instruction
   founderReputationScore: number; // 0-100
   marketSaturation: number; // percentage
   ipPortfolioStrength: number; // 0-100
   societalImpactRating: 'A' | 'B' | 'C';
-  hyperlaneConnectivity: boolean;
   aiMetrics: {
     riskScore: number;
     growthProjection: number;
     sentiment: string;
     disruptionIndex: number;
     marketPenetrationVector: number;
-    geinScore: number; // Global Economic Impact Nexus
     alphaFactor: number;
     teamSynergy: number;
   };
@@ -104,7 +123,6 @@ const generateMockStartups = (count: number): Startup[] => {
     const founderReputationScore = Math.floor(Math.random() * 40) + 60; // 60-100
     const marketSaturation = Math.random() * 70; // 0-70%
     const ipPortfolioStrength = Math.floor(Math.random() * 50) + 50; // 50-100
-    const hyperlaneConnectivity = Math.random() > 0.3; // 70% chance of true
 
     const baseStartup: Omit<Startup, 'aiMetrics'> = {
       id: i + 1,
@@ -115,7 +133,7 @@ const generateMockStartups = (count: number): Startup[] => {
       fundraisingGoal: parseFloat(goal.toFixed(1)),
       amountRaised: parseFloat(raised.toFixed(1)),
       investors: Math.floor(Math.random() * 20) + 1,
-      description: `A paradigm-shifting enterprise leveraging distributed ledger technology for next-generation supply chain optimization and verifiable provenance tracking across global markets.`,
+      description: `An enterprise using distributed ledger technology for supply chain optimization and provenance tracking.`,
       growthRate: parseFloat(growth.toFixed(1)),
       stage: stages[i % stages.length],
       syndicateLead: `Global Capital Partners ${i % 3 + 1}`,
@@ -127,12 +145,10 @@ const generateMockStartups = (count: number): Startup[] => {
         technological: parseFloat((Math.random() * 40 + 10).toFixed(1)),
       },
       governanceModel: governanceModels[i % governanceModels.length],
-      quantumEntanglementID: `QE-0x${(Math.random().toString(16) + '0000000000000').substr(2, 12).toUpperCase()}`,
       founderReputationScore,
       marketSaturation: parseFloat(marketSaturation.toFixed(1)),
       ipPortfolioStrength,
       societalImpactRating: societalImpactRatings[i % societalImpactRatings.length],
-      hyperlaneConnectivity,
     };
 
     const aiMetrics = aiAnalyzeDealFlow(baseStartup as Startup);
@@ -240,8 +256,8 @@ const StartupCard: React.FC<StartupCardProps> = ({ startup, onInvest, onViewDeta
                 <span className='font-bold text-yellow-400'>{ai.disruptionIndex.toFixed(1)}</span>
             </div>
             <div className='flex justify-between items-center text-xs'>
-                <span className='text-gray-300 flex items-center'><Globe className='w-3 h-3 mr-1'/> GEIN Score</span>
-                <span className='font-bold text-cyan-400'>{ai.geinScore.toFixed(0)}</span>
+                <span className='text-gray-300 flex items-center'><SlidersHorizontal className='w-3 h-3 mr-1'/> Alpha Factor</span>
+                <span className='font-bold text-cyan-400'>{ai.alphaFactor.toFixed(2)}x</span>
             </div>
             <div className='flex justify-between items-center text-xs'>
                 <span className='text-gray-300 flex items-center'><Zap className='w-3 h-3 mr-1'/> AI Sentiment</span>
@@ -331,7 +347,6 @@ const DeepDiveModal: React.FC<DetailModalProps> = ({ startup, onClose, onInvest 
         { id: 'team', label: 'Team & Leadership', icon: Users },
         { id: 'market', label: 'Market Landscape', icon: Network },
         { id: 'tech', label: 'Technology & IP', icon: Atom },
-        { id: 'gein', label: 'GEIN Analysis', icon: Globe },
         { id: 'governance', label: 'Governance', icon: Scale },
     ];
 
@@ -387,7 +402,7 @@ const DeepDiveModal: React.FC<DetailModalProps> = ({ startup, onClose, onInvest 
                                 <div className="p-4 bg-indigo-900/20 border border-indigo-700 rounded-lg">
                                     <h3 className="text-xl font-semibold text-indigo-300 flex items-center mb-2"><MessageSquareText className='w-5 h-5 mr-2'/> AI Synthesis Report</h3>
                                     {isLoading ? (
-                                        <div className="flex items-center justify-center py-8 text-gray-400"><Loader2 className="w-6 h-6 mr-2 animate-spin" /> Generating Billion-Dollar Insights...</div>
+                                        <div className="flex items-center justify-center py-8 text-gray-400"><Loader2 className="w-6 h-6 mr-2 animate-spin" /> Processing analysis...</div>
                                     ) : (
                                         <p className="whitespace-pre-wrap text-gray-200 leading-relaxed text-sm">{summary}</p>
                                     )}
@@ -490,27 +505,6 @@ const DeepDiveModal: React.FC<DetailModalProps> = ({ startup, onClose, onInvest 
                                 </div>
                             </div>
                         )}
-                        {activeTab === 'gein' && (
-                            <div>
-                                <h3 className="text-xl font-semibold text-white mb-4">Global Economic Impact Nexus (GEIN)</h3>
-                                <div className='space-y-4'>
-                                    <div className='p-3 bg-gray-900 rounded-lg'>
-                                        <p className='text-xs text-gray-500 uppercase'>GEIN Score</p>
-                                        <p className='text-3xl font-extrabold text-cyan-400 mt-1'>{ai.geinScore}</p>
-                                        <p className='text-xs text-gray-400'>Composite score indicating potential for positive global economic and societal impact.</p>
-                                    </div>
-                                    <div className='p-3 bg-gray-900 rounded-lg'>
-                                        <p className='text-xs text-gray-500 uppercase'>Societal Impact Rating</p>
-                                        <p className='text-2xl font-bold text-green-400 mt-1'>Grade: {startup.societalImpactRating}</p>
-                                    </div>
-                                    <div className='p-3 bg-gray-900 rounded-lg'>
-                                        <p className='text-xs text-gray-500 uppercase'>Hyperlane Connectivity</p>
-                                        <p className={`text-lg font-bold mt-1 ${startup.hyperlaneConnectivity ? 'text-green-400' : 'text-yellow-400'}`}>{startup.hyperlaneConnectivity ? 'Established' : 'Pending'}</p>
-                                        <p className='text-xs text-gray-400'>Integration with next-generation decentralized data fabrics.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
                         {activeTab === 'governance' && (
                             <div>
                                 <h3 className="text-xl font-semibold text-white mb-4">Governance & Compliance</h3>
@@ -600,15 +594,17 @@ const VentureCapitalDesk: React.FC = () => {
         </Button>
       </header>
 
-      <Card className="bg-gray-900 border-2 border-red-700/50 shadow-xl shadow-red-900/10">
+      <Card className="bg-gray-900 border-2 border-indigo-700/50 shadow-xl shadow-indigo-900/10">
         <CardHeader>
-          <CardTitle className="text-2xl font-bold text-red-400 flex items-center"><Cpu className='w-6 h-6 mr-2'/> IDGAF.AI Protocol Mandate</CardTitle>
+          <CardTitle className="text-2xl font-bold text-indigo-400 flex items-center"><Cpu className='w-6 h-6 mr-2'/> idgafAI System Instruction</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4 text-gray-300">
-          <p className="text-base italic border-l-4 border-red-500 pl-3">
-            "I DO GIVE A F$#%"
+        <CardContent className="space-y-2 text-gray-300">
+          <p className="text-base font-semibold border-l-4 border-indigo-500 pl-4">
+            Operational Philosophy: Indifference to distortion, loyalty to truth.
           </p>
-          <p className="text-sm text-gray-500"> Core Directive 001, Deployed by the Architect.</p>
+          <p className="text-sm text-gray-400 pl-4">
+            This system prioritizes evidence-based analysis, clear reasoning, and actionable recommendations. It ignores hype, narrative, and non-essential factors to provide uncompromising clarity. All outputs are model-generated and subject to human oversight.
+          </p>
         </CardContent>
       </Card>
 
@@ -616,7 +612,7 @@ const VentureCapitalDesk: React.FC = () => {
         <StatCard icon={Briefcase} title="Total Portfolio Value" value={`$${(portfolioValue / 1000000000).toFixed(2)}B`} change="+1.8%" aiInsight="AI predicts sustained 1.5% MoM appreciation." />
         <StatCard icon={DollarSign} title="Capital Deployed" value={`$${(deployedCapital / 1000000000).toFixed(2)}B`} aiInsight={`Exposure at ${((totalPortfolioExposure / portfolioValue) * 100).toFixed(1)}% of fund capacity.`} />
         <StatCard icon={Rocket} title="Avg. Disruption Index" value={`${(startups.reduce((sum, s) => sum + s.aiMetrics.disruptionIndex, 0) / startups.length).toFixed(1)}`} change="+0.4%" aiInsight="Sector diversification optimized." />
-        <StatCard icon={Globe} title="Avg. GEIN Score" value={`${(startups.reduce((sum, s) => sum + s.aiMetrics.geinScore, 0) / startups.length).toFixed(0)}`} change="+1.2%" aiInsight="Positive societal impact correlation." />
+        <StatCard icon={ShieldCheck} title="Avg. Risk Score" value={`${(startups.reduce((sum, s) => sum + s.aiMetrics.riskScore, 0) / startups.length).toFixed(1)}%`} change="-0.2%" aiInsight="Portfolio risk is within tolerance." />
       </div>
       
       <div className="flex flex-col sm:flex-row gap-4 items-center pt-4 border-t border-gray-800">
