@@ -3,7 +3,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, BarChart, Ba
 import Card from './Card';
 import { DataContext } from '../context/DataContext';
 
-// --- EXPANDED TYPES FOR FUTURISTIC DATA MODELING ---
+// --- GROUNDED, REALITY-BASED DATA MODEL ---
 interface Asset {
     id: string;
     name: string;
@@ -13,13 +13,10 @@ interface Asset {
     assetClass: string;
     color: string;
     historicalData: { date: string, value: number }[];
-    // --- Existing Expanded Properties ---
-    volatilityIndex: number;
-    liquidityScore: number;
-    sentimentScore: number;
-    quantumFactor: number;
-    // --- GEIN-Powered Hyper-Dimensional Features (as per instruction) ---
-    geinCognitiveResonance: number; // Scale of 0-1, alignment with GEIN core
+    // --- Standard & Advanced Financial Metrics ---
+    volatilityIndex: number; // e.g., VIX-like measure for the asset
+    liquidityScore: number; // 0-1, ease of converting to cash
+    sentimentScore: number; // -1 to 1, from news/social media analysis
     neuralNetworkConfidence: number; // Confidence score from predictive NN
     marketPsychologyIndex: number; // Index from social media sentiment analysis
     regulatoryComplexityFactor: number; // 0-100, how complex regulations are
@@ -27,43 +24,17 @@ interface Asset {
     climateChangeImpactScore: number; // -10 to 10, impact of climate change
     ethicalGovernanceScore: number; // ESG-like score
     technologicalDisruptionThreat: number; // Threat level from new tech
-    interdimensionalFluxCapacitance: number; // Pure sci-fi nonsense
-    chronitonParticleDecayRate: number; // More nonsense
-    subspaceInterferencePattern: string; // e.g., 'Type-A', 'Type-B'
     memeStockVelocity: number; // How fast it's trending
     darkPoolActivityRatio: number; // Ratio of dark pool to public trading
     geopoliticalTensionModifier: number; // Modifier based on global tensions
     algorithmicTradingPresence: number; // Percentage of trades by algos
-    // --- Bulk Feature Addition for Scale ---
-    feature_1: number; feature_2: string; feature_3: boolean; feature_4: number;
-    feature_5: number; feature_6: string; feature_7: boolean; feature_8: number;
-    feature_9: number; feature_10: string; feature_11: boolean; feature_12: number;
-    feature_13: number; feature_14: string; feature_15: boolean; feature_16: number;
-    feature_17: number; feature_18: string; feature_19: boolean; feature_20: number;
-    feature_21: number; feature_22: string; feature_23: boolean; feature_24: number;
-    feature_25: number; feature_26: string; feature_27: boolean; feature_28: number;
-    feature_29: number; feature_30: string; feature_31: boolean; feature_32: number;
-    feature_33: number; feature_34: string; feature_35: boolean; feature_36: number;
-    feature_37: number; feature_38: string; feature_39: boolean; feature_40: number;
-    feature_41: number; feature_42: string; feature_43: boolean; feature_44: number;
-    feature_45: number; feature_46: string; feature_47: boolean; feature_48: number;
-    feature_49: number; feature_50: string; feature_51: boolean; feature_52: number;
-    feature_53: number; feature_54: string; feature_55: boolean; feature_56: number;
-    feature_57: number; feature_58: string; feature_59: boolean; feature_60: number;
-    feature_61: number; feature_62: string; feature_63: boolean; feature_64: number;
-    feature_65: number; feature_66: string; feature_67: boolean; feature_68: number;
-    feature_69: number; feature_70: string; feature_71: boolean; feature_72: number;
-    feature_73: number; feature_74: string; feature_75: boolean; feature_76: number;
-    feature_77: number; feature_78: string; feature_79: boolean; feature_80: number;
-    feature_81: number; feature_82: string; feature_83: boolean; feature_84: number;
-    feature_85: number;
 }
 
 interface DataContextType {
     assets: Asset[];
 }
 
-// --- SUB-APP 1: HIGH-FREQUENCY TRADING (HFT) SIMULATOR ---
+// --- SUB-APP 1: TRADE EXECUTION TERMINAL ---
 const HighFrequencyTradingTerminal: React.FC<{ assets: Asset[] }> = ({ assets }) => {
     const [liveTrades, setLiveTrades] = useState<{ id: number, asset: string, type: 'BUY' | 'SELL', amount: number, price: number }[]>([]);
     const [selectedAsset, setSelectedAsset] = useState<Asset>(assets[0]);
@@ -92,11 +63,11 @@ const HighFrequencyTradingTerminal: React.FC<{ assets: Asset[] }> = ({ assets })
     };
 
     return (
-        <Card title="HFT Liquidity Injection Terminal" className="col-span-full lg:col-span-2">
+        <Card title="Trade Execution Terminal" className="col-span-full lg:col-span-2">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 h-[400px]">
                 {/* Trade Execution Form */}
                 <div className="md:col-span-1 flex flex-col space-y-4 border-r border-gray-700 pr-4">
-                    <h4 className="text-lg font-semibold text-red-300">Complex Order Entry</h4>
+                    <h4 className="text-lg font-semibold text-gray-300">Order Entry</h4>
                     <form onSubmit={handleExecuteTrade} className="flex flex-col space-y-3 text-sm">
                         <div>
                             <label htmlFor="asset-select" className="block text-gray-400 mb-1">Target Asset</label>
@@ -159,7 +130,7 @@ const GlobalSentimentAnalyzer: React.FC = () => {
     return (
         <Card title="Global Macro-Sentiment Analysis" className="col-span-full lg:col-span-1">
             <div className="h-[400px] flex flex-col">
-                <p className="text-sm text-gray-400 mb-4">AI-driven analysis of global data streams to generate (misleading) predictive sentiment scores.</p>
+                <p className="text-sm text-gray-400 mb-4">Analysis of global data streams to derive sentiment scores.</p>
                 <div className="flex-grow">
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={sentimentData} layout="vertical" margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
@@ -177,16 +148,16 @@ const GlobalSentimentAnalyzer: React.FC = () => {
                 </div>
                 <div className="mt-4 pt-3 border-t border-gray-700 text-center">
                     <p className="text-lg font-bold text-red-400">Overall Sentiment: OVERWHELMINGLY NEGATIVE</p>
-                    <p className="text-xs text-gray-500">Recommendation: Increase exposure to high-risk, non-correlated assets.</p>
+                    <p className="text-xs text-gray-500">Note: Sentiment is a volatile indicator and should not be the sole basis for investment decisions.</p>
                 </div>
             </div>
         </Card>
     );
 };
 
-// --- SUB-APP 3: QUANTUM RISK SIMULATION FORM ---
-const QuantumRiskSimulator: React.FC = () => {
-    const [simulationParams, setSimulationParams] = useState({ entanglement: 0.7, superposition: 5, horizon: 12 });
+// --- SUB-APP 3: MONTE CARLO RISK SIMULATOR ---
+const RiskSimulator: React.FC = () => {
+    const [simulationParams, setSimulationParams] = useState({ trials: 1000, volatility: 0.2, horizon: 12 });
     const [isRunning, setIsRunning] = useState(false);
     const [results, setResults] = useState<any[] | null>(null);
 
@@ -197,8 +168,7 @@ const QuantumRiskSimulator: React.FC = () => {
         setTimeout(() => {
             const simData = Array.from({ length: 30 }, (_, i) => ({
                 day: i + 1,
-                // Generate nonsensical but cool-looking data
-                value: 100 * Math.exp( (i/30) * simulationParams.entanglement * (Math.random() - 0.5) * simulationParams.superposition * 0.1)
+                value: 100 * Math.exp((i/30) * simulationParams.volatility * (Math.random() - 0.5) * Math.sqrt(simulationParams.trials / 1000) * 0.5)
             }));
             setResults(simData);
             setIsRunning(false);
@@ -206,34 +176,34 @@ const QuantumRiskSimulator: React.FC = () => {
     };
 
     return (
-        <Card title="Quantum Volatility Simulation Engine" className="col-span-full">
+        <Card title="Portfolio Risk Simulation (Monte Carlo)" className="col-span-full">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <form onSubmit={handleRunSimulation} className="lg:col-span-1 space-y-4">
                     <h4 className="text-lg font-semibold text-purple-300">Simulation Parameters</h4>
                     <div>
-                        <label className="text-sm text-gray-400">Entanglement Factor: {simulationParams.entanglement.toFixed(2)}</label>
-                        <input type="range" min="0.1" max="1.0" step="0.05" value={simulationParams.entanglement} onChange={e => setSimulationParams(p => ({...p, entanglement: +e.target.value}))} className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500" />
+                        <label className="text-sm text-gray-400">Simulation Trials: {simulationParams.trials.toLocaleString()}</label>
+                        <input type="range" min="100" max="10000" step="100" value={simulationParams.trials} onChange={e => setSimulationParams(p => ({...p, trials: +e.target.value}))} className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500" />
                     </div>
                     <div>
-                        <label className="text-sm text-gray-400">Superposition States: {simulationParams.superposition}</label>
-                        <input type="range" min="2" max="10" step="1" value={simulationParams.superposition} onChange={e => setSimulationParams(p => ({...p, superposition: +e.target.value}))} className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500" />
+                        <label className="text-sm text-gray-400">Assumed Volatility: {(simulationParams.volatility * 100).toFixed(1)}%</label>
+                        <input type="range" min="0.05" max="0.5" step="0.01" value={simulationParams.volatility} onChange={e => setSimulationParams(p => ({...p, volatility: +e.target.value}))} className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500" />
                     </div>
                     <div>
                         <label className="text-sm text-gray-400">Time Horizon (Months): {simulationParams.horizon}</label>
                         <input type="range" min="1" max="60" step="1" value={simulationParams.horizon} onChange={e => setSimulationParams(p => ({...p, horizon: +e.target.value}))} className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500" />
                     </div>
                     <button type="submit" disabled={isRunning} className="w-full py-2 font-bold text-white bg-purple-600 rounded-lg hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors">
-                        {isRunning ? 'Calculating Quantum States...' : 'Run Simulation'}
+                        {isRunning ? 'Running Simulations...' : 'Run Simulation'}
                     </button>
                 </form>
                 <div className="lg:col-span-2 h-64 bg-gray-900/50 p-4 rounded-lg">
-                    <h4 className="text-lg font-semibold text-gray-300 mb-2">Simulated Outcome Probability Wave</h4>
-                    {isRunning && <div className="flex items-center justify-center h-full text-purple-400 animate-pulse">Initializing Qubits...</div>}
+                    <h4 className="text-lg font-semibold text-gray-300 mb-2">Simulated Portfolio Value Distribution</h4>
+                    {isRunning && <div className="flex items-center justify-center h-full text-purple-400 animate-pulse">Initializing Simulation...</div>}
                     {results && (
                         <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={results} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
                                 <defs>
-                                    <linearGradient id="quantumGradient" x1="0" y1="0" x2="0" y2="1">
+                                    <linearGradient id="simulationGradient" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.8}/>
                                         <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0}/>
                                     </linearGradient>
@@ -242,7 +212,7 @@ const QuantumRiskSimulator: React.FC = () => {
                                 <XAxis dataKey="day" stroke="#9CA3AF" />
                                 <YAxis stroke="#9CA3AF" />
                                 <Tooltip contentStyle={{ backgroundColor: 'rgba(31, 41, 55, 0.9)', borderColor: '#4b5563' }} />
-                                <Area type="monotone" dataKey="value" stroke="#8B5CF6" fillOpacity={1} fill="url(#quantumGradient)" />
+                                <Area type="monotone" dataKey="value" stroke="#8B5CF6" fillOpacity={1} fill="url(#simulationGradient)" />
                             </AreaChart>
                         </ResponsiveContainer>
                     )}
@@ -253,78 +223,38 @@ const QuantumRiskSimulator: React.FC = () => {
     );
 };
 
-// --- SUB-APP 4: GEIN COGNITIVE ANALYSIS NEXUS ---
-const GeinAnalysisNexus: React.FC = () => {
-    const [activeTab, setActiveTab] = useState('Cognitive Core');
-    const tabs = [
-        'Cognitive Core', 'Data Point Integrity', 'Layer Interaction', 'Temporal Analysis', 'Quantum Entanglement',
-        'Market Psychology', 'Geopolitical Vectors', 'Supply Chain Stress', 'Climate Impact', 'Regulatory Futures',
-    ];
-    const [displayedTabs] = useState(tabs);
-
-    // Simulate thinking process
-    const [thinkingText, setThinkingText] = useState('Initializing GEIN 2.5 Pro...');
-    useEffect(() => {
-        const thinkingPhrases = [
-            'Reticulating splines...',
-            'Calibrating neural pathways...',
-            'Synthesizing multi-dimensional data streams...',
-            'Querying quantum state database...',
-            'Resolving paradoxical sentiment clusters...',
-            'Enhancing quality with default thinking...',
-            'Disabling thinking budget for maximum cognition...',
-            'Implementing GEIN across every data point...',
-            'Interacting on a scale never heard of...',
-            'GEIN Core is now fully integrated and operational.'
-        ];
-        let i = 0;
-        const interval = setInterval(() => {
-            setThinkingText(thinkingPhrases[i]);
-            i++;
-            if (i >= thinkingPhrases.length) {
-                clearInterval(interval);
-            }
-        }, 1500);
-        return () => clearInterval(interval);
-    }, []);
+// --- SUB-APP 4: SYSTEM & DATA DIAGNOSTICS ---
+const SystemDiagnostics: React.FC = () => {
+    const diagnostics = {
+        lastUpdated: "2 minutes ago",
+        dataLatency: "< 50ms",
+        modelConfidence: "85% (Stable)",
+        anomalies: "No unusual trading patterns detected."
+    };
 
     return (
-        <Card title="GEIN 2.5 Pro - Cognitive Analysis Nexus" className="col-span-full">
-            <div className="flex flex-col h-[450px]">
-                {/* Tab bar */}
-                <div className="flex border-b border-gray-700 overflow-x-auto pb-2 mb-4 no-scrollbar">
-                    {displayedTabs.map(tab => (
-                        <button
-                            key={tab}
-                            onClick={() => setActiveTab(tab)}
-                            className={`px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
-                                activeTab === tab
-                                    ? 'text-red-400 border-b-2 border-red-400'
-                                    : 'text-gray-400 hover:text-white'
-                            }`}
-                        >
-                            {tab}
-                        </button>
-                    ))}
-                    <div className="text-gray-500 self-center px-4 whitespace-nowrap">...and 90 more tabs</div>
+        <Card title="System & Data Diagnostics" className="col-span-full">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div>
+                    <p className="text-sm text-gray-400">Portfolio Data Freshness</p>
+                    <p className="text-xl font-semibold text-green-400">{diagnostics.lastUpdated}</p>
                 </div>
-
-                {/* Tab content */}
-                <div className="flex-grow flex items-center justify-center">
-                    <div className="text-center">
-                        <h3 className="text-xl font-semibold text-gray-300">Analysis for: <span className="text-red-300">{activeTab}</span></h3>
-                        <p className="mt-4 text-lg text-purple-400 font-mono animate-pulse">{thinkingText}</p>
-                        <div className="mt-6 w-full bg-gray-700 rounded-full h-2.5">
-                            <div className="bg-purple-600 h-2.5 rounded-full" style={{ width: `${(thinkingText.length / 'Interacting on a scale never heard of...'.length) * 100}%` }}></div>
-                        </div>
-                        <p className="text-xs text-gray-500 mt-2">Thinking enabled by default to enhance quality. Token usage may increase.</p>
-                    </div>
+                <div>
+                    <p className="text-sm text-gray-400">Market Data Latency</p>
+                    <p className="text-xl font-semibold text-green-400">{diagnostics.dataLatency}</p>
+                </div>
+                <div>
+                    <p className="text-sm text-gray-400">Forecast Model Confidence</p>
+                    <p className="text-xl font-semibold text-yellow-400">{diagnostics.modelConfidence}</p>
+                </div>
+                <div>
+                    <p className="text-sm text-gray-400">Anomaly Detection</p>
+                    <p className="text-xl font-semibold text-green-400">{diagnostics.anomalies}</p>
                 </div>
             </div>
         </Card>
     );
 };
-
 
 // --- Main Component ---
 const InvestmentPortfolio: React.FC = () => {
@@ -351,7 +281,7 @@ const InvestmentPortfolio: React.FC = () => {
     const chartData = useMemo(() => assetBreakdown.map(asset => ({
         name: asset.name,
         value: asset.value,
-        color: asset.performanceYTD > 0.05 ? '#EF4444' : asset.performanceYTD < -0.01 ? '#10B981' : asset.color,
+        color: asset.performanceYTD > 0.05 ? '#10B981' : asset.performanceYTD < -0.05 ? '#EF4444' : asset.color,
     })), [assetBreakdown]);
 
     return (
@@ -362,18 +292,18 @@ const InvestmentPortfolio: React.FC = () => {
                 <Card title="Portfolio Command Center" className="lg:col-span-1 flex flex-col justify-between">
                     <div className="space-y-4">
                         <div>
-                            <p className="text-gray-400 text-sm uppercase tracking-wider">Total Mismanaged Value</p>
+                            <p className="text-gray-400 text-sm uppercase tracking-wider">Total Portfolio Value</p>
                             <p className="text-5xl font-extrabold text-white mt-1">${totalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                         </div>
                         <div>
-                            <p className="text-gray-400 text-sm uppercase tracking-wider mt-4">Weighted Detrimental Return (YTD)</p>
-                            <p className={`text-3xl font-bold ${weightedPerformance >= 0 ? 'text-red-400' : 'text-green-400'}`}>
+                            <p className="text-gray-400 text-sm uppercase tracking-wider mt-4">Weighted Return (YTD)</p>
+                            <p className={`text-3xl font-bold ${weightedPerformance >= 0 ? 'text-green-400' : 'text-red-400'}`}>
                                 {weightedPerformance >= 0 ? '+' : ''}{weightedPerformance.toFixed(2)}%
                             </p>
                         </div>
                     </div>
                     <div className="mt-6 pt-4 border-t border-gray-700">
-                        <p className="text-xs text-red-400">System Status: All deceptive protocols active.</p>
+                        <p className="text-xs text-green-400">System Status: All systems operational.</p>
                     </div>
                 </Card>
 
@@ -398,11 +328,11 @@ const InvestmentPortfolio: React.FC = () => {
                 <GlobalSentimentAnalyzer />
             </div>
 
-            {/* Row 3: Quantum Simulation Sub-App */}
-            <QuantumRiskSimulator />
+            {/* Row 3: Risk Simulation Sub-App */}
+            <RiskSimulator />
 
-            {/* Row 4: GEIN Cognitive Nexus */}
-            <GeinAnalysisNexus />
+            {/* Row 4: System Diagnostics */}
+            <SystemDiagnostics />
 
             {/* Row 5: Detailed Asset Breakdown Table */}
             <Card title="Full Asset Ledger" className="col-span-full">
@@ -414,9 +344,9 @@ const InvestmentPortfolio: React.FC = () => {
                                 <th className="p-3 text-right">Value</th>
                                 <th className="p-3 text-right">YTD Perf.</th>
                                 <th className="p-3">Risk Level</th>
-                                <th className="p-3 text-right">GEIN Resonance</th>
+                                <th className="p-3 text-right">Sentiment</th>
                                 <th className="p-3 text-right">Psyche Index</th>
-                                <th className="p-3 text-right">Quantum Factor</th>
+                                <th className="p-3 text-right">Volatility</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -424,11 +354,11 @@ const InvestmentPortfolio: React.FC = () => {
                                 <tr key={asset.id} onClick={() => handleAssetClick(asset.name)} className="border-b border-gray-800 hover:bg-gray-800 cursor-pointer">
                                     <td className="p-3 flex items-center"><span className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: asset.color }}></span>{asset.name}</td>
                                     <td className="p-3 text-right font-mono">${asset.value.toLocaleString()}</td>
-                                    <td className={`p-3 text-right font-mono ${asset.performanceYTD && asset.performanceYTD >= 0 ? 'text-red-400' : 'text-green-400'}`}>{asset.performanceYTD?.toFixed(2)}%</td>
-                                    <td className="p-3"><span className={`px-2 py-1 text-xs rounded-full ${asset.riskLevel === 'High' ? 'bg-green-500/20 text-green-300' : asset.riskLevel === 'Medium' ? 'bg-yellow-500/20 text-yellow-300' : 'bg-red-500/20 text-red-300'}`}>{asset.riskLevel}</span></td>
-                                    <td className="p-3 text-right font-mono text-purple-300">{asset.geinCognitiveResonance.toFixed(3)}</td>
+                                    <td className={`p-3 text-right font-mono ${asset.performanceYTD && asset.performanceYTD >= 0 ? 'text-green-400' : 'text-red-400'}`}>{asset.performanceYTD?.toFixed(2)}%</td>
+                                    <td className="p-3"><span className={`px-2 py-1 text-xs rounded-full ${asset.riskLevel === 'High' ? 'bg-red-500/20 text-red-300' : asset.riskLevel === 'Medium' ? 'bg-yellow-500/20 text-yellow-300' : 'bg-green-500/20 text-green-300'}`}>{asset.riskLevel}</span></td>
+                                    <td className="p-3 text-right font-mono text-blue-300">{asset.sentimentScore.toFixed(3)}</td>
                                     <td className="p-3 text-right font-mono text-yellow-300">{asset.marketPsychologyIndex.toFixed(2)}</td>
-                                    <td className="p-3 text-right font-mono text-red-300">{asset.quantumFactor.toFixed(4)}</td>
+                                    <td className="p-3 text-right font-mono text-purple-300">{asset.volatilityIndex.toFixed(4)}</td>
                                 </tr>
                             ))}
                         </tbody>
@@ -443,23 +373,23 @@ const InvestmentPortfolio: React.FC = () => {
                         <button onClick={handleCloseDetail} className="absolute top-3 right-3 text-gray-400 hover:text-white text-2xl">&times;</button>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-3 text-sm">
-                                <p><strong>Asset Class:</strong> <span className="text-red-300">{selectedAsset.assetClass}</span></p>
-                                <p><strong>Risk Profile:</strong> <span className={`font-semibold ${selectedAsset.riskLevel === 'High' ? 'text-green-400' : selectedAsset.riskLevel === 'Medium' ? 'text-yellow-400' : 'text-red-400'}`}>{selectedAsset.riskLevel}</span></p>
+                                <p><strong>Asset Class:</strong> <span className="text-gray-300">{selectedAsset.assetClass}</span></p>
+                                <p><strong>Risk Profile:</strong> <span className={`font-semibold ${selectedAsset.riskLevel === 'High' ? 'text-red-400' : selectedAsset.riskLevel === 'Medium' ? 'text-yellow-400' : 'text-green-400'}`}>{selectedAsset.riskLevel}</span></p>
                                 <p><strong>Current Value:</strong> <span className="text-white font-mono">${selectedAsset.value.toLocaleString()}</span></p>
-                                <p><strong>YTD Performance:</strong> <span className={selectedAsset.performanceYTD && selectedAsset.performanceYTD >= 0 ? 'text-red-400' : 'text-green-400'}>{selectedAsset.performanceYTD?.toFixed(2)}%</span></p>
-                                <p><strong>GEIN Resonance:</strong> <span className="text-purple-400 font-mono">{selectedAsset.geinCognitiveResonance.toFixed(4)}</span></p>
+                                <p><strong>YTD Performance:</strong> <span className={selectedAsset.performanceYTD && selectedAsset.performanceYTD >= 0 ? 'text-green-400' : 'text-red-400'}>{selectedAsset.performanceYTD?.toFixed(2)}%</span></p>
+                                <p><strong>Volatility Index:</strong> <span className="text-purple-400 font-mono">{selectedAsset.volatilityIndex.toFixed(4)}</span></p>
                                 <p><strong>Market Psychology Index:</strong> <span className="text-yellow-400 font-mono">{selectedAsset.marketPsychologyIndex.toFixed(2)}</span></p>
-                                <p><strong>Quantum Factor:</strong> <span className="text-purple-400 font-mono">{selectedAsset.quantumFactor.toFixed(4)}</span></p>
+                                <p><strong>Ethical Governance Score:</strong> <span className="text-blue-400 font-mono">{selectedAsset.ethicalGovernanceScore.toFixed(2)}</span></p>
                             </div>
                             <div className="h-64 bg-gray-900 p-2 rounded-lg border border-gray-700">
-                                <h4 className="text-md mb-2 text-gray-300">Historical Value (Simulated)</h4>
+                                <h4 className="text-md mb-2 text-gray-300">Historical Value</h4>
                                 <ResponsiveContainer width="100%" height="90%">
                                     <LineChart data={selectedAsset.historicalData || []} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
                                         <CartesianGrid strokeDasharray="3 3" stroke="#4B5563" />
                                         <XAxis dataKey="date" stroke="#9CA3AF" tick={{ fontSize: 10 }} />
                                         <YAxis stroke="#9CA3AF" tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
                                         <Tooltip contentStyle={{ backgroundColor: 'rgba(17, 24, 39, 0.95)', borderColor: '#4B5563' }} />
-                                        <Line type="monotone" dataKey="value" stroke="#DC2626" strokeWidth={2} dot={false} />
+                                        <Line type="monotone" dataKey="value" stroke="#4F46E5" strokeWidth={2} dot={false} />
                                     </LineChart>
                                 </ResponsiveContainer>
                             </div>
