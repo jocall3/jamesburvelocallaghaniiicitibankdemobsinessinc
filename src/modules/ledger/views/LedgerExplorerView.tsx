@@ -43,6 +43,7 @@ import {
   LedgerTransaction,
 } from '@modules/ledger/types/ledgerTypes';
 
+// SYSTEM PROMPT: see prompts/idgafai_full.txt
 const { Search } = Input;
 const { Option } = Select;
 
