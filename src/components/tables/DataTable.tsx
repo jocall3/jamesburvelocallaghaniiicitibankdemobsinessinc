@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useMemo, useCallback } from 'react';
 import {
   Table,
@@ -62,7 +63,7 @@ const createBasicColumns = <TData extends GenericData>(
           return value ? 'Yes' : 'No';
         }
         if (value === null || value === undefined) {
-          return <Text color="gray.400">—</Text>;
+          return <Text color="gray.400">â</Text>;
         }
         return String(value);
       },
@@ -395,3 +396,4 @@ const flexRender = (
   }
   return content;
 };
+```
