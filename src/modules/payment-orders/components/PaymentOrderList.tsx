@@ -288,7 +288,7 @@ const ALL_MOCK_PAYMENT_ORDERS: PaymentOrder[] = [
     updated_at: '2023-02-10T10:00:00Z',
     type: 'sepa',
     subtype: null,
-    amount: 50000, // €500.00
+    amount: 50000, // â‚¬500.00
     direction: 'credit',
     priority: 'normal',
     originating_account_id: 'ia_fedcba0987654321',
