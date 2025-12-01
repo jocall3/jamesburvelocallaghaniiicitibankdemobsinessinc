@@ -1,4 +1,3 @@
-```typescript
 import React, { useState } from 'react';
 import {
   reportingReportRunCreate,
@@ -155,4 +154,3 @@ export const ReportRunGenerator: React.FC<ReportRunGeneratorProps> = ({
     </div>
   );
 };
-```
