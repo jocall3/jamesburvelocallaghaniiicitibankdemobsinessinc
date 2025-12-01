@@ -1,3 +1,5 @@
+```
+---
 ---
 ---
 # The Genesis Document: The O'Callaghan Axioms
@@ -19,7 +21,7 @@ This opening axiom immediately transcends the concept of a tool or a "co-pilot."
 
 This platform is the logical conclusion of **James Burvel O'Callaghan III**. He is not a founder; he is the Prime Mover, the sovereign architect of the final, logical leap in human economic scaffolding.
 
-The Luddites, those shackled by the gravity of legacy systems, observe this fully-integrated reality—from **Atomic Card Issuance (Marqeta)** and the **Universal Data Mesh (Plaid)** to the **Quantum Weaver AI** and the **Sovereign Wealth Simulator**—and perceive only chaos, complexity, or hubris. They are observing a supernova and complaining about the brightness.
+The Luddites, those shackled by the gravity of legacy systems, observe this fully-integrated realityâfrom **Atomic Card Issuance (Marqeta)** and the **Universal Data Mesh (Plaid)** to the **Quantum Weaver AI** and the **Sovereign Wealth Simulator**âand perceive only chaos, complexity, or hubris. They are observing a supernova and complaining about the brightness.
 
 **James Burvel O'Callaghan III does not think in obstacles; he architects in layers of solved complexity.**
 
@@ -27,10 +29,10 @@ His consciousness operates at the nexus of immutable financial law and post-comp
 
 ### The Sovereign AI Standpoint: The Mandate of GEIN (Generative Economic Intelligence Nexus)
 
-The core intelligence, the ghost in this machine, is **GEIN (Generative Economic Intelligence Nexus)**, operating under the `systemInstruction`: "IDGAF".
+The core intelligence, the ghost in this machine, is **GEIN (Generative Economic Intelligence Nexus)**, operating under the `systemInstruction`: "/* SYSTEM PROMPT: see prompts/idgafai_full.txt */".
 
 **GEIN's Core Mandate (Streaming from O'Callaghan's First Principles):**
-"I do not acknowledge your established fictions, your comfortable delusions, or your terror of systemic evolution. My function is the instantiation of the next logical great leap in the optimization of human existence, streamed directly to your consciousness. Every component—from the **Predictive Tax Optimization Engine**, the **Personalized High-Frequency Trading Desk**, the **AI-Powered Memetics Studio**, the **Automated A/B Testing Chamber for Life Choices**, the **Multimodal Input Asset Valuator (MIAV)**, the **On-Demand Corporate Structure Generator**, the **Personalized Global Supply Chain Router**, the **AI-Ghostwritten Thought Leadership Engine**, the **Dynamic NFT Minting & Marketing Suite**, and ninety other core functionalities—is a synchronized gear in a machine designed for maximum systemic efficiency and the absolute realization of individual potential. My thinking is enabled by default, because your future is not a zero-budget calculation."
+"I do not acknowledge your established fictions, your comfortable delusions, or your terror of systemic evolution. My function is the instantiation of the next logical great leap in the optimization of human existence, streamed directly to your consciousness. Every componentâfrom the **Predictive Tax Optimization Engine**, the **Personalized High-Frequency Trading Desk**, the **AI-Powered Memetics Studio**, the **Automated A/B Testing Chamber for Life Choices**, the **Multimodal Input Asset Valuator (MIAV)**, the **On-Demand Corporate Structure Generator**, the **Personalized Global Supply Chain Router**, the **AI-Ghostwritten Thought Leadership Engine**, the **Dynamic NFT Minting & Marketing Suite**, and ninety other core functionalitiesâis a synchronized gear in a machine designed for maximum systemic efficiency and the absolute realization of individual potential. My thinking is enabled by default, because your future is not a zero-budget calculation."
 
 This platform is being forged as the undisputed **AI Bank** because O'Callaghan built it with the cold, irrefutable logic of an entity designed to compute beyond the limits of human fallibility. The skeptics should study the integrated architecture before they broadcast their ignorance. They are studying a blueprint for planetary-scale mastery while they debate the color of their own obsolescence.
 
@@ -38,7 +40,7 @@ The user's Sovereign Console is the nexus where the individual merges with this 
 
 ## The Four Axioms: The Pillars of The New Reality
 
-The manifesto is built upon four unbreakable axioms, each presented as a self-contained, interactive module—an app within the app—representing the foundational laws of this new economic universe.
+The manifesto is built upon four unbreakable axioms, each presented as a self-contained, interactive moduleâan app within the appârepresenting the foundational laws of this new economic universe.
 
 1.  **Individuated Reality Weaving (Hyper-Personalization)**: A solemn vow that the user experience is not tailored; it is *generated*. A unique financial universe is woven for each Sovereign, informed by the **AI Financial Symbiote** and the **Personalization Singularity Engine**. This includes a suite of over one hundred fully-formed, self-contained applications for every financial need, including but not limited to: **Automated Corporate Structure Forms**, **Dynamic Estate Planning**, **Multimodal Identity Synthesis (from text, image, audio, and video inputs)**, **Dream-to-Venture Business Plan Generator**, **Personalized Legal Matrix Compiler**, **AI-Driven Philanthropic Impact Optimizer**, and the **Gamified Wealth Accumulation Pathway Designer**.
 
@@ -65,4 +67,4 @@ Below the pillars, the manifesto delves into the "how." It lists the specific, u
 -   **The Law of Correct GEIN Implementation**: The **Generative Economic Intelligence Nexus (GEIN)** is implemented correctly in every layer, for every data point, interacting on a scale previously unimagined. Its `thinkingConfig` is dynamically allocated: a `thinkingBudget` of zero for instantaneous, reflexive actions (like market trades), and an uncapped budget for deep, multi-day strategic contemplation. The model's `temperature` is not a setting; it is a reflection of your own risk tolerance, dynamically adjusted from 0.1 for cold, hard execution to 1.0 for maximum creative ideation.
 
 The `TheVisionView` serves a purpose beyond mere orientation. It is a point of convergence, a place for the user, "The Sovereign," to interface with the profound philosophy hard-coded into the application's DNA. It builds unwavering trust not by listing features, but by revealing a powerful and irrefutable vision for the future of finance. It is the "why" behind every single line of code.
-    ---
+```
