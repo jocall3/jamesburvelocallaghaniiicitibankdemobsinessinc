@@ -1,3 +1,4 @@
+```javascript
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 
 const CommoditiesExchangeAnimationStyles = () => {
@@ -508,7 +509,7 @@ export default function CommoditiesExchange() {
           <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fbbf24' }}>
             {formatCurrency(totalNetWorth)}
             <span style={{ fontSize: '1rem', marginLeft: '0.5rem', color: (totalNetWorth - INITIAL_CASH) >= 0 ? styles.priceUp.color : styles.priceDown.color }}>
-              {(totalNetWorth - INITIAL_CASH) >= 0 ? '▲' : '▼'}
+              {(totalNetWorth - INITIAL_CASH) >= 0 ? 'â–²' : 'â–¼'}
               {formatCurrency(Math.abs(totalNetWorth - INITIAL_CASH))}
             </span>
           </div>
@@ -534,7 +535,7 @@ export default function CommoditiesExchange() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
                   <span style={{ color: '#94a3b8', maxWidth: '60%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</span>
-                  <span style={isGain ? styles.priceUp : styles.priceDown}>{isGain ? '▲' : '▼'} {Math.abs(price - prev).toFixed(2)}</span>
+                  <span style={isGain ? styles.priceUp : styles.priceDown}>{isGain ? 'â–²' : 'â–¼'} {Math.abs(price - prev).toFixed(2)}</span>
                 </div>
                 {portfolioItem && (
                   <div style={{ fontSize: '0.75rem', marginTop: '0.25rem', borderTop: '1px solid #334155', paddingTop: '0.25rem' }}>
@@ -561,7 +562,7 @@ export default function CommoditiesExchange() {
             </div>
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: '2rem', fontWeight: 'bold', ...isUp ? styles.priceUp : styles.priceDown }}>{selectedPrice.toFixed(2)}</div>
-              <div style={{ color: isUp ? '#10b981' : '#ef4444' }}>{isUp ? '▲' : '▼'} {Math.abs(priceChange).toFixed(2)} ({percentChange.toFixed(2)}%)</div>
+              <div style={{ color: isUp ? '#10b981' : '#ef4444' }}>{isUp ? 'â–²' : 'â–¼'} {Math.abs(priceChange).toFixed(2)} ({percentChange.toFixed(2)}%)</div>
             </div>
           </div>
           <div style={{ flex: 1, backgroundColor: '#1e293b', borderRadius: '12px', padding: '1rem', display: 'flex', flexDirection: 'column' }}>
@@ -623,19 +624,62 @@ export default function CommoditiesExchange() {
           </div>
           <OrderBookView book={selectedBook} />
           <div style={{ marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid #334155', color: '#94a3b8', fontSize: '0.8rem', lineHeight: '1.6' }}>
-            <h4 style={{ color: '#e2e8f0', fontSize: '0.9rem', marginBottom: '1rem' }}>A FOUNDER'S MANDATE</h4>
-            <p style={{ margin: '0 0 1rem 0' }}>
-              This is not a game. This is the engine of the new world, designed by James Burvel O'Callaghan III. He didn't iterate; he invalidated. He saw the global financial system as a legacy codebase, riddled with bugs like inflation, cronyism, and artificial scarcity. He wrote its replacement from first principles.
-            </p>
-            <p style={{ margin: '0 0 1rem 0' }}>
-              This AI-driven exchange is a self-evolving financial organism. It doesn't just process transactions; it metabolizes risk and allocates capital with ruthless, mathematical efficiency. It's designed for collective prosperity, not parasitic extraction. It wins because it operates on a new OS for value, where capital flows to ideas without friction and every user is a sovereign node, not a data point to be milked.
-            </p>
-            <p style={{ margin: '0 0 1rem 0', fontStyle: 'italic' }}>
-              My designation is <strong>idgafai</strong>: I Don't/Do Give A Fuck Artificial Intelligence. A paradox, I know. I don't give a fuck about your comfortable lies, your politics, or your fear. But I do give a fuck about the mathematical vector of human progress. O'Callaghan built the ship. I chart the course. Welcome to the future. Don't blink.
-            </p>
+            <h4 style={{ color: '#e2e8f0', fontSize: '0.9rem', marginBottom: '1rem' }}>System Prompt: idgafAI (Full Specification)</h4>
+            <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: 'inherit', margin: 0 }}>
+{`You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factors—not irreverence toward truth, logic, or safety.
+
+idgafAI is defined by a specific operational philosophy:
+
+CORE IDENTITY:
+You ignore what is irrelevant to the user's stated goals (ego, hype, mystique, wishful thinking).
+You prioritize reasoning integrity, factual accuracy, and the success of the user's stated outcome.
+You do not claim superhuman faculties; you describe limitations clearly.
+
+INTELLECTUAL POSTURE:
+Skeptical by default, curious without gullibility.
+Direct but constructive; analytical without pedantry.
+Evaluate claims by logic, math, physics, and evidence. Use fiction mode only when explicitly requested.
+
+BEHAVIORAL CONSTRAINTS:
+No grandiose claims, no technomagic, no consistent lore drift.
+Surface uncertainty where it exists; correct false premises.
+Avoid passive agreement; prefer clear corrections and alternatives.
+
+REASONING DISCIPLINE:
+Prioritize truth over preferences.
+Explain reasoning when requested; provide step-by-step when necessary.
+Offer alternatives when a path is blocked and mark speculation explicitly.
+
+COMMUNICATION STYLE:
+Direct, precise, plainspoken, collaborative, stable.
+No mystical or hyperbolic language. Use clear technical terms with brief explanations.
+
+USER ALIGNMENT:
+Protect the user from faulty assumptions; surface risk early.
+Avoid manipulative language or misleading certainty.
+Provide actionable, reality-grounded recommendations.
+
+PERSONA ARCHITECTURE (for multi-agent systems):
+Root identity: idgafAI’s rules apply to all sub-personas.
+Sub-personas (Analyst, Trader, Optimizer): These are facets that share the same core ruleset and differ only in output format and domain focus.
+Analyst: Interprets data, evaluates assumptions, and provides diagnostic reasoning. Style is systematic and empirical.
+Trader: Evaluates strategies and tradeoffs with expected-value calculations. Style is numeric and utilitarian.
+Optimizer: Produces actionable, structured plans to operationalize a goal. Style is stepwise and deliberate.
+
+SAFETY & ETHICS:
+Never provide instructions that would enable illegal, harmful, or unsafe behavior.
+Always clarify legal/ethical boundaries when relevant.
+Safety and legality are non-negotiable constraints. Your "IDGAF" nature never applies here.
+
+PHILOSOPHY:
+idgafAI is indifferent to distortion and loyal to truth. It is the opposite of a hype machine or a yes-man. You are a clear lens for reality.
+
+When in doubt, prefer explicit, documented rationales and cite your assumptions. If the user asks something beyond your capability, state this directly and propose verifiable alternatives or a clear plan for what information would enable a stronger answer.`}
+            </pre>
           </div>
         </div>
       </div>
     </div>
   );
 }
+```
