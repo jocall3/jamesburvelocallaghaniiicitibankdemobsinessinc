@@ -8,6 +8,22 @@ import {
     ExternalAccountIdentification1Code,
 } from './types';
 
+// Load canonical prompt at runtime (preferred)
+import fs from 'fs';
+import path from 'path';
+
+const repoRoot = path.resolve(__dirname, '..', '..', '..'); // Adjust path to repo root as needed
+const systemPromptPath = path.join(repoRoot, 'prompts', 'idgafai_full.txt');
+let systemPrompt = '';
+try {
+    systemPrompt = fs.readFileSync(systemPromptPath, 'utf8');
+} catch (error) {
+    console.error(`Failed to load system prompt from ${systemPromptPath}:`, error);
+    // Fallback to a default or simplified prompt if loading fails
+    systemPrompt = "You are a helpful assistant. Respond to user requests accurately and concisely.";
+}
+
+
 const { Title } = Typography;
 const SsiEditorForm: React.FC<{
     initialValues?: any;
