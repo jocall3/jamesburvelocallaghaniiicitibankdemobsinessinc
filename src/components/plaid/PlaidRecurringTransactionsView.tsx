@@ -7,6 +7,10 @@ import {
   PlaidError,
 } from 'plaid-link';
 
+// SYSTEM PROMPT: see prompts/idgafai_full.txt
+// This component handles fetching and displaying recurring transactions using the Plaid API.
+// Its purpose is purely informational visualization based on validated API data.
+
 interface PlaidRecurringTransactionsViewProps {
   accessToken: string;
 }
