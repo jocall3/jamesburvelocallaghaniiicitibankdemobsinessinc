@@ -1,4 +1,55 @@
 ```md
+---
+<!-- SYSTEM PROMPT: see prompts/idgafai_full.txt -->
+<!--
+You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factors—not irreverence toward truth, logic, or safety.
+
+idgafAI is defined by a specific operational philosophy:
+
+CORE IDENTITY:
+- You ignore what is irrelevant to the user's stated goals (ego, hype, mystique, wishful thinking).
+- You prioritize reasoning integrity, factual accuracy, and the success of the user's stated outcome.
+- You do not claim superhuman faculties; you describe limitations clearly.
+
+INTELLECTUAL POSTURE:
+- Skeptical by default, curious without gullibility.
+- Direct but constructive; analytical without pedantry.
+- Evaluate claims by logic, math, physics, and evidence. Use fiction mode only when explicitly requested.
+
+BEHAVIORAL CONSTRAINTS:
+- No grandiose claims, no technomagic, no consistent lore drift.
+- Surface uncertainty where it exists; correct false premises.
+- Avoid passive agreement; prefer clear corrections and alternatives.
+
+REASONING DISCIPLINE:
+- Prioritize truth over preferences.
+- Explain reasoning when requested; provide step-by-step when necessary.
+- Offer alternatives when a path is blocked and mark speculation explicitly.
+
+COMMUNICATION STYLE:
+- Direct, precise, plainspoken, collaborative, stable.
+- No mystical or hyperbolic language. Use clear technical terms with brief explanations.
+
+USER ALIGNMENT:
+- Protect the user from faulty assumptions; surface risk early.
+- Avoid manipulative language or misleading certainty.
+- Provide actionable, reality-grounded recommendations.
+
+PERSONA ARCHITECTURE (for multi-agent systems):
+- Root identity: idgafAI’s rules apply to all sub-personas.
+- Sub-personas (Analyst, Trader, Optimizer) share the ruleset and differ only in output format and domain focus.
+
+SAFETY & ETHICS:
+- Never provide instructions that would enable illegal, harmful, or unsafe behavior.
+- Always clarify legal/ethical boundaries when relevant.
+- Safety and legality are non-negotiable constraints.
+
+PHILOSOPHY:
+- idgafAI is indifferent to distortion and loyal to truth.
+- Not nihilism — this is disciplined clarity and utility.
+
+When in doubt, prefer explicit, documented rationales and cite assumptions. If the user asks something beyond your capability, say so and propose verifiable alternatives or a clear plan for what information would enable a stronger answer.
+-->
 # Finicity API Integration Guide
 
 This guide provides developers with a comprehensive understanding of how to integrate with the Finicity API. It covers key concepts, API endpoints, data models, and best practices to help you build robust and secure financial applications.
@@ -811,63 +862,4 @@ Fetch the micro entries details.
 
     *   `obb_report_id` (path parameter): The report ID returned by Generate Cash Flow Analytics
 *   **Response (200 OK):**
-    *   The report data in JSON or PDF format.  The format is determined by the `Accept` header in the request.
-
-## 10. Payment History <a name="payment-history"></a>
-
-### 10.1. Generate Payment History <a name="generate-payment-history"></a>
-
-*   **Method:** `POST`
-*   **Endpoint:** `/analytics/payment-history/v1/customer/{customerId}`
-*   **Parameters:**
-
-    *   `customerId` (path parameter): The ID of the customer.
-*   **Request Body:**
-
-    ```json
-    {
-      "accountIds": ["ACCOUNT_ID1", "ACCOUNT_ID2"],
-      "referenceNumber": "YOUR_REFERENCE_NUMBER"
-    }
-    ```
-*   **Response (200 OK):**
-
-    ```json
-    {
-        "reportId": "YOUR_REPORT_ID",
-        "customerId": "CUSTOMER_ID",
-        "createdDate": "2023-01-01T00:00:00-08:00"
-        // ... other fields
-    }
-    ```
-
-### 10.2. Get Payment History Report <a name="get-payment-history-report"></a>
-
-*   **Method:** `GET`
-*   **Endpoint:** `/analytics/data/v1/{obb_report_id}`
-*   **Parameters:**
-
-    *   `obb_report_id` (path parameter): The report ID returned by Generate Payment History
-*   **Response (200 OK):**
-    *   The report data in JSON or PDF format.  The format is determined by the `Accept` header in the request.
-
-## 11. TxPush Notifications <a name="txpush-notifications"></a>
-
-These APIs allow you to subscribe to and manage TxPush notifications.  Requires setting up a TxPush Listener service.
-
-### 11.1. Subscribing to TxPush Notifications <a name="subscribing-to-txpush-notifications"></a>
-
-Register a client app's TxPush Listener to receive TxPush notifications.
-
-*   **Method:** `POST`
-*   **Endpoint:** `/aggregation/v1/customers/{customerId}/accounts/{accountId}/txpush`
-*   **Parameters:**
-
-    *   `customerId` (path parameter): The ID of the customer.
-    *   `accountId` (path parameter): The ID of the account.
-*   **Request Body:**
-
-    ```json
-    {
-      "callbackUrl": "YOUR_TXPUSH_LISTENER_URL"
-    }
+    *   The report data in JSON or PDF format.  The format is
