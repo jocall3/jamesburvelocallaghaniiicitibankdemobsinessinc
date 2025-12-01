@@ -136,7 +136,7 @@ const CryptoView: React.FC = () => {
     const [hftPrice, setHftPrice] = useState('2450.50');
     const [hftAmount, setHftAmount] = useState('0.5');
     const [isAiThinking, setIsAiThinking] = useState(false);
-    const [systemInstruction, setSystemInstruction] = useState('You are a world-class financial analyst AI, specializing in blockchain technology. Your name is Nexus. Provide concise, data-driven insights.');
+    const [systemInstruction, setSystemInstruction] = useState('You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factors—not irreverence toward truth, logic, or safety.');
     const [aiModel, setAiModel] = useState<'gemini-2.5-pro' | 'gemini-2.5-flash'>('gemini-2.5-pro');
     const [thinkingBudget, setThinkingBudget] = useState(true);
 
@@ -184,9 +184,9 @@ const CryptoView: React.FC = () => {
     ], []);
 
     const governanceProposals: GovernanceProposal[] = useMemo(() => [
-        { id: 'uni-1', protocol: 'Uniswap', protocolIcon: '🦄', title: 'Deploy Uniswap v4 on Arbitrum', status: 'active', userVote: 'for' },
-        { id: 'aave-2', protocol: 'Aave', protocolIcon: '👻', title: 'Integrate GHO stablecoin with new chains', status: 'active' },
-        { id: 'comp-3', protocol: 'Compound', protocolIcon: ' कंपाउंड', title: 'Adjust COMP rewards distribution', status: 'passed' },
+        { id: 'uni-1', protocol: 'Uniswap', protocolIcon: 'ðŸ¦„', title: 'Deploy Uniswap v4 on Arbitrum', status: 'active', userVote: 'for' },
+        { id: 'aave-2', protocol: 'Aave', protocolIcon: 'ðŸ‘»', title: 'Integrate GHO stablecoin with new chains', status: 'active' },
+        { id: 'comp-3', protocol: 'Compound', protocolIcon: ' à¤•à¤‚à¤ªà¤¾à¤‰à¤‚à¤¡', title: 'Adjust COMP rewards distribution', status: 'passed' },
     ], []);
 
     const priceChartData = useMemo(() => Array.from({ length: 50 }, (_, i) => ({
@@ -354,7 +354,7 @@ const CryptoView: React.FC = () => {
                             <div className="flex-1 space-y-2">
                                 <label className="text-xs text-gray-400 uppercase font-bold tracking-wider">CVC / CVV</label>
                                 <div className="bg-gray-800 p-4 rounded-lg border border-gray-600">
-                                    <span className="text-white font-mono">•••</span>
+                                    <span className="text-white font-mono">••••</span>
                                 </div>
                             </div>
                         </div>
@@ -385,7 +385,7 @@ const CryptoView: React.FC = () => {
                 <div className="flex flex-col lg:flex-row justify-between items-center gap-4">
                     <div className="flex items-center gap-4">
                         <div className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-cyan-500/20">
-                            <span className="text-white font-bold text-xl">Ξ</span>
+                            <span className="text-white font-bold text-xl">Îž</span>
                         </div>
                         <div>
                             <h1 className="text-xl font-bold text-white tracking-wide">NEXUS <span className="text-cyan-400">OS</span></h1>
@@ -454,7 +454,7 @@ const CryptoView: React.FC = () => {
                                     <div className="mt-2">
                                         <h3 className="text-3xl font-bold text-white">${portfolioAnalytics.totalValue.toLocaleString()}</h3>
                                         <div className="flex items-center mt-2 text-green-400 text-sm font-bold">
-                                            <span>▲ 4.2%</span>
+                                            <span>â–² 4.2%</span>
                                             <span className="text-gray-500 ml-2 font-normal">vs last 24h</span>
                                         </div>
                                     </div>
@@ -541,7 +541,7 @@ const CryptoView: React.FC = () => {
                                         </div>
                                     ) : (
                                         <div className="text-center py-8">
-                                            <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse"><span className="text-2xl">💳</span></div>
+                                            <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse"><span className="text-2xl">ðŸ’³</span></div>
                                             <p className="text-gray-400 mb-6 text-sm">Generate a cryptographically secure virtual card for global payments.</p>
                                             <button onClick={handleIssueCard} disabled={isIssuingCard} className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-4 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-indigo-500/20">
                                                 {isIssuingCard ? (<span className="flex items-center justify-center gap-2"><svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Encrypting...</span>) : 'Initialize Card Issuance'}
@@ -554,9 +554,9 @@ const CryptoView: React.FC = () => {
                             <Card title="Quick Actions">
                                 <div className="grid grid-cols-2 gap-3">
                                     <button onClick={() => setStripeModalOpen(true)} className="flex flex-col items-center justify-center p-4 bg-gray-800 hover:bg-gray-700 rounded-xl border border-gray-700 transition-all group"><div className="w-10 h-10 rounded-full bg-green-500/10 text-green-500 flex items-center justify-center mb-2 group-hover:bg-green-500 group-hover:text-white transition-colors"><span className="text-xl font-bold">$</span></div><span className="text-sm font-medium text-gray-300">Buy Crypto</span></button>
-                                    <button className="flex flex-col items-center justify-center p-4 bg-gray-800 hover:bg-gray-700 rounded-xl border border-gray-700 transition-all group"><div className="w-10 h-10 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center mb-2 group-hover:bg-blue-500 group-hover:text-white transition-colors"><span className="text-xl font-bold">⇄</span></div><span className="text-sm font-medium text-gray-300">Swap</span></button>
-                                    <button className="flex flex-col items-center justify-center p-4 bg-gray-800 hover:bg-gray-700 rounded-xl border border-gray-700 transition-all group"><div className="w-10 h-10 rounded-full bg-purple-500/10 text-purple-500 flex items-center justify-center mb-2 group-hover:bg-purple-500 group-hover:text-white transition-colors"><span className="text-xl font-bold">⚗</span></div><span className="text-sm font-medium text-gray-300">Stake</span></button>
-                                    <button className="flex flex-col items-center justify-center p-4 bg-gray-800 hover:bg-gray-700 rounded-xl border border-gray-700 transition-all group"><div className="w-10 h-10 rounded-full bg-orange-500/10 text-orange-500 flex items-center justify-center mb-2 group-hover:bg-orange-500 group-hover:text-white transition-colors"><span className="text-xl font-bold">⚡</span></div><span className="text-sm font-medium text-gray-300">Bridge</span></button>
+                                    <button className="flex flex-col items-center justify-center p-4 bg-gray-800 hover:bg-gray-700 rounded-xl border border-gray-700 transition-all group"><div className="w-10 h-10 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center mb-2 group-hover:bg-blue-500 group-hover:text-white transition-colors"><span className="text-xl font-bold">â‡„</span></div><span className="text-sm font-medium text-gray-300">Swap</span></button>
+                                    <button className="flex flex-col items-center justify-center p-4 bg-gray-800 hover:bg-gray-700 rounded-xl border border-gray-700 transition-all group"><div className="w-10 h-10 rounded-full bg-purple-500/10 text-purple-500 flex items-center justify-center mb-2 group-hover:bg-purple-500 group-hover:text-white transition-colors"><span className="text-xl font-bold">âš—</span></div><span className="text-sm font-medium text-gray-300">Stake</span></button>
+                                    <button className="flex flex-col items-center justify-center p-4 bg-gray-800 hover:bg-gray-700 rounded-xl border border-gray-700 transition-all group"><div className="w-10 h-10 rounded-full bg-orange-500/10 text-orange-500 flex items-center justify-center mb-2 group-hover:bg-orange-500 group-hover:text-white transition-colors"><span className="text-xl font-bold">âš¡</span></div><span className="text-sm font-medium text-gray-300">Bridge</span></button>
                                 </div>
                             </Card>
                         </div>
@@ -728,19 +728,19 @@ const CryptoView: React.FC = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                         <Card title="S&P 500">
                             <h3 className="text-3xl font-bold text-white mt-2">{globalMacroData.sp500.value.toFixed(2)}</h3>
-                            <p className={`text-sm font-bold ${globalMacroData.sp500.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>{globalMacroData.sp500.change >= 0 ? '▲' : '▼'} {globalMacroData.sp500.change.toFixed(2)}%</p>
+                            <p className={`text-sm font-bold ${globalMacroData.sp500.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>{globalMacroData.sp500.change >= 0 ? 'â–²' : 'â–¼'} {globalMacroData.sp500.change.toFixed(2)}%</p>
                         </Card>
                         <Card title="US Dollar Index (DXY)">
                             <h3 className="text-3xl font-bold text-white mt-2">{globalMacroData.dxy.value.toFixed(2)}</h3>
-                            <p className={`text-sm font-bold ${globalMacroData.dxy.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>{globalMacroData.dxy.change >= 0 ? '▲' : '▼'} {globalMacroData.dxy.change.toFixed(2)}%</p>
+                            <p className={`text-sm font-bold ${globalMacroData.dxy.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>{globalMacroData.dxy.change >= 0 ? 'â–²' : 'â–¼'} {globalMacroData.dxy.change.toFixed(2)}%</p>
                         </Card>
                         <Card title="Gold (XAU/USD)">
                             <h3 className="text-3xl font-bold text-white mt-2">${globalMacroData.gold.value.toFixed(2)}</h3>
-                            <p className={`text-sm font-bold ${globalMacroData.gold.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>{globalMacroData.gold.change >= 0 ? '▲' : '▼'} {globalMacroData.gold.change.toFixed(2)}%</p>
+                            <p className={`text-sm font-bold ${globalMacroData.gold.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>{globalMacroData.gold.change >= 0 ? 'â–²' : 'â–¼'} {globalMacroData.gold.change.toFixed(2)}%</p>
                         </Card>
                         <Card title="Crude Oil (WTI)">
                             <h3 className="text-3xl font-bold text-white mt-2">${globalMacroData.oil.value.toFixed(2)}</h3>
-                            <p className={`text-sm font-bold ${globalMacroData.oil.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>{globalMacroData.oil.change >= 0 ? '▲' : '▼'} {globalMacroData.oil.change.toFixed(2)}%</p>
+                            <p className={`text-sm font-bold ${globalMacroData.oil.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>{globalMacroData.oil.change >= 0 ? 'â–²' : 'â–¼'} {globalMacroData.oil.change.toFixed(2)}%</p>
                         </Card>
                         <div className="md:col-span-2 lg:col-span-4">
                             <Card title="Geopolitical Risk Index">
@@ -783,7 +783,7 @@ const CryptoView: React.FC = () => {
                                 ))}
                             </div>
                         ) : (
-                            <div className="flex flex-col items-center justify-center py-20 bg-gray-800/30 rounded-3xl border border-dashed border-gray-700"><div className="w-20 h-20 bg-gray-800 rounded-full flex items-center justify-center mb-4"><span className="text-3xl opacity-50">🖼️</span></div><h3 className="text-xl font-bold text-white">No Assets Detected</h3><p className="text-gray-500 mt-2">Connect a wallet containing NFTs to view AI valuations.</p></div>
+                            <div className="flex flex-col items-center justify-center py-20 bg-gray-800/30 rounded-3xl border border-dashed border-gray-700"><div className="w-20 h-20 bg-gray-800 rounded-full flex items-center justify-center mb-4"><span className="text-3xl opacity-50">ðŸ–¼ï¸ </span></div><h3 className="text-xl font-bold text-white">No Assets Detected</h3><p className="text-gray-500 mt-2">Connect a wallet containing NFTs to view AI valuations.</p></div>
                         )}
                     </div>
                 )}
@@ -791,7 +791,7 @@ const CryptoView: React.FC = () => {
                 {/* DeFi Bridge View */}
                 {activeTab === 'defi-bridge' && (
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                        <Card title="Cross-Chain Bridge"><div className="space-y-6 py-4"><div className="bg-gray-900 p-4 rounded-xl border border-gray-700"><label className="text-xs text-gray-500 uppercase font-bold">From Network</label><div className="flex items-center justify-between mt-2"><div className="flex items-center gap-2"><div className="w-6 h-6 rounded-full bg-gray-700"></div><span className="text-white font-bold">Ethereum Mainnet</span></div><span className="text-gray-400">▼</span></div></div><div className="flex justify-center -my-3 relative z-10"><div className="bg-gray-800 p-2 rounded-full border border-gray-600"><span className="text-white">↓</span></div></div><div className="bg-gray-900 p-4 rounded-xl border border-gray-700"><label className="text-xs text-gray-500 uppercase font-bold">To Network</label><div className="flex items-center justify-between mt-2"><div className="flex items-center gap-2"><div className="w-6 h-6 rounded-full bg-purple-600"></div><span className="text-white font-bold">Polygon PoS</span></div><span className="text-gray-400">▼</span></div></div><button className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-4 rounded-xl transition-colors">Initiate Bridge Transfer</button></div></Card>
+                        <Card title="Cross-Chain Bridge"><div className="space-y-6 py-4"><div className="bg-gray-900 p-4 rounded-xl border border-gray-700"><label className="text-xs text-gray-500 uppercase font-bold">From Network</label><div className="flex items-center justify-between mt-2"><div className="flex items-center gap-2"><div className="w-6 h-6 rounded-full bg-gray-700"></div><span className="text-white font-bold">Ethereum Mainnet</span></div><span className="text-gray-400">â–¼</span></div></div><div className="flex justify-center -my-3 relative z-10"><div className="bg-gray-800 p-2 rounded-full border border-gray-600"><span className="text-white">â†“</span></div></div><div className="bg-gray-900 p-4 rounded-xl border border-gray-700"><label className="text-xs text-gray-500 uppercase font-bold">To Network</label><div className="flex items-center justify-between mt-2"><div className="flex items-center gap-2"><div className="w-6 h-6 rounded-full bg-purple-600"></div><span className="text-white font-bold">Polygon PoS</span></div><span className="text-gray-400">â–¼</span></div></div><button className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-4 rounded-xl transition-colors">Initiate Bridge Transfer</button></div></Card>
                         <Card title="Yield Farming Opportunities"><div className="space-y-4">{[1, 2, 3].map(i => (<div key={i} className="flex items-center justify-between p-4 bg-gray-800/50 rounded-xl border border-gray-700 hover:border-green-500/50 transition-colors cursor-pointer"><div className="flex items-center gap-4"><div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-blue-500"></div><div><h4 className="text-white font-bold">USDC / ETH LP</h4><p className="text-xs text-gray-400">Uniswap V3</p></div></div><div className="text-right"><p className="text-green-400 font-bold text-lg">12.4% APY</p><p className="text-xs text-gray-500">TVL: $450M</p></div></div>))}</div></Card>
                     </div>
                 )}
@@ -880,7 +880,7 @@ const CryptoView: React.FC = () => {
                         <Card title="Configuration Impact Analysis">
                             <div className="text-center py-10">
                                 <div className="w-24 h-24 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-cyan-500/50 shadow-lg shadow-cyan-500/10">
-                                    <span className="text-4xl">🧠</span>
+                                    <span className="text-4xl">ðŸ§ </span>
                                 </div>
                                 <h3 className="text-xl font-bold text-white">Live AI Monitoring</h3>
                                 <p className="text-gray-400 mt-2">Your changes will be applied in real-time.</p>
