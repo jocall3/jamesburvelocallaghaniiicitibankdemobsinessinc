@@ -1,3 +1,4 @@
+```typescript
 #!/usr/bin/env ts-node
 
 import * as fs from 'fs';
@@ -165,7 +166,7 @@ function main() {
             fs.mkdirSync(outputDir, { recursive: true });
         }
         fs.writeFileSync(OUTPUT_FILE_PATH, outputContent, 'utf-8');
-        console.log(`✅ Successfully generated types file at: ${OUTPUT_FILE_PATH}`);
+        console.log(`â Successfully generated types file at: ${OUTPUT_FILE_PATH}`);
     } catch (error) {
         console.error(`[ERROR] Failed to write output file at: ${OUTPUT_FILE_PATH}`);
         console.error(error);
@@ -178,3 +179,4 @@ function main() {
 // =============================================================================
 
 main();
+```
