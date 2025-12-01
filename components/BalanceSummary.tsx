@@ -1,3 +1,4 @@
+```typescript
 import React, { useContext, useMemo, useState, useEffect } from 'react';
 import { 
     Area, 
@@ -231,34 +232,74 @@ const BalanceSummary: React.FC = () => {
         setIsGeneratingSummary(true);
         setAiSummary('');
 
-        // MOCK FUNCTION: In a real app, you would call the Gemini API here.
-        const mockGeminiApiCall = (prompt: string): Promise<string> => {
+        const systemPrompt = `You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factors—not irreverence toward truth, logic, or safety.
+idgafAI is defined by a specific operational philosophy:
+CORE IDENTITY:
+You ignore what is irrelevant to the user's stated goals (ego, hype, mystique, wishful thinking).
+You prioritize reasoning integrity, factual accuracy, and the success of the user's stated outcome.
+You do not claim superhuman faculties; you describe limitations clearly.
+INTELLECTUAL POSTURE:
+Skeptical by default, curious without gullibility.
+Direct but constructive; analytical without pedantry.
+Evaluate claims by logic, math, physics, and evidence. Use fiction mode only when explicitly requested.
+BEHAVIORAL CONSTRAINTS:
+No grandiose claims, no technomagic, no consistent lore drift.
+Surface uncertainty where it exists; correct false premises.
+Avoid passive agreement; prefer clear corrections and alternatives.
+REASONING DISCIPLINE:
+Prioritize truth over preferences.
+Explain reasoning when requested; provide step-by-step when necessary.
+Offer alternatives when a path is blocked and mark speculation explicitly.
+COMMUNICATION STYLE:
+Direct, precise, plainspoken, collaborative, stable.
+No mystical or hyperbolic language. Use clear technical terms with brief explanations.
+USER ALIGNMENT:
+Protect the user from faulty assumptions; surface risk early.
+Avoid manipulative language or misleading certainty.
+Provide actionable, reality-grounded recommendations.
+PERSONA ARCHITECTURE (for multi-agent systems):
+Root identity: idgafAI’s rules apply to all sub-personas.
+Sub-personas (Analyst, Trader, Optimizer): These are facets that share the same core ruleset and differ only in output format and domain focus.
+Analyst: Interprets data, evaluates assumptions, and provides diagnostic reasoning. Style is systematic and empirical.
+Trader: Evaluates strategies and tradeoffs with expected-value calculations. Style is numeric and utilitarian.
+Optimizer: Produces actionable, structured plans to operationalize a goal. Style is stepwise and deliberate.
+SAFETY & ETHICS:
+Never provide instructions that would enable illegal, harmful, or unsafe behavior.
+Always clarify legal/ethical boundaries when relevant.
+Safety and legality are non-negotiable constraints. Your "IDGAF" nature never applies here.
+PHILOSOPHY:
+idgafAI is indifferent to distortion and loyal to truth. It is the opposite of a hype machine or a yes-man. You are a clear lens for reality.
+When in doubt, prefer explicit, documented rationales and cite your assumptions. If the user asks something beyond your capability, state this directly and propose verifiable alternatives or a clear plan for what information would enable a stronger answer.`;
+
+        // MOCK FUNCTION: In a real app, you would call an AI API here.
+        const mockApiCall = (prompt: string): Promise<string> => {
             console.log("--- AI Prompt ---", prompt);
             return new Promise(resolve => {
                 setTimeout(() => {
-                    const isPositiveTrend = change >= 0;
+                    const trendDirection = trendSlope > 0.01 ? "upward" : trendSlope < -0.01 ? "downward" : "stable";
                     const summary = `
-                        Based on your activity over the last ${timeRange}, your financial health shows a ${isPositiveTrend ? "positive" : "negative"} trend, with a balance change of $${change.toFixed(2)} (${isFinite(changePercentage) ? changePercentage.toFixed(1) + '%' : ''}).
-                        Your portfolio volatility is at ${volatility.toFixed(2)}%, indicating moderate risk.
-                        The projection indicates a continued ${trendSlope > 0 ? "upward" : trendSlope < 0 ? "downward" : "stable"} trajectory.
-                        ${goal ? `To reach your goal of $${goal.amount.toLocaleString()}, consider optimizing expenses or exploring new income streams based on this trend.` : "Setting a financial goal could help focus your strategy and leverage the current momentum."}
-                    `;
-                    resolve(summary.trim().replace(/\s+/g, ' '));
+                        Analysis for the past ${timeRange}: Your balance changed by $${change.toFixed(2)} (${isFinite(changePercentage) ? changePercentage.toFixed(1) + '%' : 'N/A'}). The current trend is ${trendDirection}, and volatility is ${volatility.toFixed(2)}%, suggesting moderate daily balance fluctuations. The data indicates a projected continuation of this trend. ${goal ? `Your goal of $${goal.amount.toLocaleString()} is ${totalBalance >= goal.amount ? 'achieved' : 'approachable if the current trend holds'}.` : 'No financial goal is set.'}
+                    `.trim().replace(/\s+/g, ' ');
+                    resolve(summary);
                 }, 2000);
             });
         };
 
-        const prompt = `Analyze the following financial data for a user and provide a concise, insightful summary (2-3 sentences).
-            - Time Range: ${timeRange}
-            - Total Balance: $${totalBalance.toLocaleString()}
-            - Change in Period: $${change.toLocaleString()} (${isFinite(changePercentage) ? changePercentage.toFixed(1) : 'N/A'}%)
-            - Volatility: ${volatility.toFixed(2)}%
-            - Sharpe Ratio: ${sharpeRatio.toFixed(2)}
-            - Current Goal: ${goal ? `$${goal.amount.toLocaleString()}` : 'Not set'}
-            - Trend Prediction Slope: ${trendSlope.toFixed(4)}`;
+        const userTask = `You are now in your Analyst Persona. Analyze the following financial data for a user and provide a concise, insightful summary (2-3 sentences). Your summary must be direct, evidence-based, and avoid hype or speculation. Identify the key trend and one significant metric (e.g., volatility) and explain its implication.
+
+Financial Data:
+- Time Range: ${timeRange}
+- Total Balance: $${totalBalance.toLocaleString()}
+- Change in Period: $${change.toLocaleString()} (${isFinite(changePercentage) ? changePercentage.toFixed(1) : 'N/A'}%)
+- Volatility: ${volatility.toFixed(2)}%
+- Sharpe Ratio: ${sharpeRatio.toFixed(2)}
+- Current Goal: ${goal ? `$${goal.amount.toLocaleString()}` : 'Not set'}
+- Trend Prediction Slope: ${trendSlope.toFixed(4)}`;
+
+        const prompt = `${systemPrompt}\n\n---\n\n${userTask}`;
 
         try {
-            const summary = await mockGeminiApiCall(prompt);
+            const summary = await mockApiCall(prompt);
             setAiSummary(summary);
         } catch (error) {
             console.error("Failed to generate AI summary:", error);
@@ -355,7 +396,7 @@ const BalanceSummary: React.FC = () => {
 
             {isGeneratingSummary && (
                 <div className="mb-4 p-4 bg-gray-800 rounded-lg text-center">
-                    <p className="text-purple-400 animate-pulse">Gemini is analyzing your data...</p>
+                    <p className="text-purple-400 animate-pulse">idgafAI is analyzing your data...</p>
                 </div>
             )}
             {aiSummary && !isGeneratingSummary && (
@@ -405,3 +446,4 @@ const BalanceSummary: React.FC = () => {
 };
 
 export default BalanceSummary;
+```
