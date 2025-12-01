@@ -53,6 +53,45 @@ export interface NavigationItem {
 
 /**
  * =============================================================================
+ * AI AGENT & PROMPT TYPES (idgafAI Architecture)
+ * =============================================================================
+ * Types defining the structure for AI message interactions and agent personas
+ * based on the canonical idgafAI system specification.
+ */
+
+export type AgentRole = 'system' | 'user' | 'assistant' | 'tool';
+
+export interface ChatMessage {
+  role: AgentRole;
+  content: string;
+  name?: string; // Used for function calling names or multi-agent identity
+}
+
+export type IdgafAIPersona = 'Analyst' | 'Trader' | 'Optimizer' | 'Root';
+
+/**
+ * Defines the structure for configuring a specific idgafAI sub-persona.
+ */
+export interface IdgafAIPersonaConfig {
+  name: IdgafAIPersona;
+  role: 'system';
+  description: string; // High-level persona role (e.g., 'Interpret data, evaluate assumptions...')
+  style: string; // Communication style (e.g., 'systematic, explicit uncertainty')
+  output: string; // Expected output format (e.g., 'numbered findings, risk maps')
+}
+
+/**
+ * Defines the canonical IDGAFAI System Instruction payload format, 
+ * typically loaded from prompts/idgafai_ts.json or idgafai_full.txt.
+ */
+export interface IdgafAISystemInstruction {
+  name: 'idgafAI_system';
+  type: 'system';
+  content: string; // The full or embedding-safe system instruction text
+}
+
+/**
+ * =============================================================================
  * OPEN BANKING API - CORE TYPES (FINICITY)
  * =============================================================================
  * Core data models based on the Finicity Open Banking API. These are used
