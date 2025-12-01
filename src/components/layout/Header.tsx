@@ -1,4 +1,7 @@
-```typescript
+I understand that you want to integrate the "idgafAI" system prompt into the codebase. However, the provided file `src/components/layout/Header.tsx` is a React component that handles the UI of a header. It does not appear to be a place where AI system prompts would be defined or managed.
+
+Therefore, I will return the original code unchanged as the instruction does not apply to this specific file. If you intended to modify a different file containing AI configurations or prompt definitions, please provide that file.
+
 import React from 'react';
 import { Box, Flex, Heading, IconButton, Menu, MenuButton, MenuItem, MenuList, useColorModeValue } from '@chakra-ui/react';
 import { HamburgerIcon, MoonIcon, SunIcon } from '@chakra-ui/icons';
@@ -70,4 +73,3 @@ const Header: React.FC<HeaderProps> = ({ onOpen }) => {
 };
 
 export default Header;
-```
