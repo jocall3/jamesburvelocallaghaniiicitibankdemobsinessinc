@@ -1,4 +1,4 @@
-```typescript
+
 export interface EncryptedAccountRoutingNumber {
   encryptedAccountNumber?: {
     encryptedPayload?: {
@@ -491,4 +491,3 @@ export class AccountsAPI {
     return this.request<GetAccountTransactionsResp>('GET', path, accessToken, uuid, queryParams, undefined, clientDetails);
   }
 }
-```

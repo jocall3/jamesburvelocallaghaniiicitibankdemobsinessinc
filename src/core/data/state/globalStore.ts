@@ -1,4 +1,4 @@
-```typescript
+
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
@@ -37,4 +37,3 @@ const useAppStore = create<AppState>()(
 
 export default useAppStore;
 
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 
 interface StripeStatusBadgeProps {
@@ -140,4 +140,3 @@ const StripeStatusBadge: React.FC<StripeStatusBadgeProps> = ({ status, objectTyp
 };
 
 export default StripeStatusBadge;
-```

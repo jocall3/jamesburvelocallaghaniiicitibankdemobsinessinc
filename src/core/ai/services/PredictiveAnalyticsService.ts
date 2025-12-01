@@ -1,4 +1,4 @@
-```typescript
+
 // src/core/ai/services/PredictiveAnalyticsService.ts
 
 /**
@@ -268,4 +268,3 @@ export class PredictiveAnalyticsService {
     return Math.sqrt(sumOfSquaredErrors / (n - 2));
   }
 }
-```

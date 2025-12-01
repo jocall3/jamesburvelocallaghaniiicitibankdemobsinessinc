@@ -1,4 +1,4 @@
-```typescript
+
 #!/usr/bin/env ts-node
 
 import { execSync } from 'child_process';
@@ -95,4 +95,3 @@ generateApiClients()
     console.error(error);
     process.exit(1);
   });
-```

@@ -1,4 +1,4 @@
-```typescript
+
 // src/modules/concierge/AssetTracker.ts
 
 import { v4 as uuidv4 } from 'uuid';
@@ -228,4 +228,3 @@ console.log("All Assets:", allAssets);
 console.log("Total Assets:", assetTracker.countAssets());
 
 export { Asset, AssetType, AssetFilter, AssetTracker, AssetUpdate };
-```

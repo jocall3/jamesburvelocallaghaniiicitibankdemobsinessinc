@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect } from 'react';
 
 // Define interfaces for the mock data based on relevant Stripe resource structure
@@ -238,4 +238,3 @@ const BillingView: React.FC = () => {
 };
 
 export default BillingView;
-```

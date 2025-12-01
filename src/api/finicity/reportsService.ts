@@ -1,4 +1,4 @@
-```typescript
+
 import { finicityClient } from "./finicityClient";
 import { RequestOptions } from "./utils/interfaces";
 import { normalizeErrors } from "./utils/errorHandling";

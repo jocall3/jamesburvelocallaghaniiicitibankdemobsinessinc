@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 
 const ReconciliationDashboard: React.FC = () => {
@@ -18,4 +18,3 @@ const ReconciliationDashboard: React.FC = () => {
 };
 
 export default ReconciliationDashboard;
-```

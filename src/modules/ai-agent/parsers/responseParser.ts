@@ -1,4 +1,4 @@
-```typescript
+
 // src/modules/ai-agent/parsers/responseParser.ts
 
 /**
@@ -100,4 +100,3 @@ export function getValueByPath<T>(jsonObject: any, path: string): T | null {
     return null; // Error during processing
   }
 }
-```

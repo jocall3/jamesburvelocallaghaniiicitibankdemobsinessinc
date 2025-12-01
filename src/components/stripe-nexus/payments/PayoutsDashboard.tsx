@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useMemo } from 'react';
 import { MoreHorizontal, ArrowDownUp, Search, Download, ExternalLink, Calendar, Banknote, Landmark } from 'lucide-react';
 
@@ -406,4 +406,3 @@ export default function PayoutsDashboard() {
     </div>
   );
 }
-```

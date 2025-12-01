@@ -1,4 +1,4 @@
-```typescript
+
 import { apiClient } from "../apiClient";
 import {
   AccessToken,
@@ -58,4 +58,3 @@ export class AuthService {
     );
   }
 }
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 
 interface GEINVisualizationProps {
@@ -29,4 +29,3 @@ const GEINVisualization: React.FC<GEINVisualizationProps> = ({ data }) => {
 };
 
 export default GEINVisualization;
-```

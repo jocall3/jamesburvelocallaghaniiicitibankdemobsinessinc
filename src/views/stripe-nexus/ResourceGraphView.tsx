@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '@mui/material/styles';
 import {

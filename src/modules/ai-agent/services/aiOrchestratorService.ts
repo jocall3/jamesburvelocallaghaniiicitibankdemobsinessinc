@@ -1,4 +1,4 @@
-```typescript
+
 import {
   AccountDetail,
   AccountDetailCreateRequest,
@@ -521,4 +521,3 @@ export const aiOrchestratorService = async (command: string, context: AiAgentCon
     }
     return { error: `Could not execute command.` };
 };
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 import { UniversalObjectInspector } from './UniversalObjectInspector'; // Assuming this component exists
 
@@ -20,4 +20,3 @@ export const StripeIdLink: React.FC<StripeIdLinkProps> = ({ id, type, children }
     </a>
   );
 };
-```

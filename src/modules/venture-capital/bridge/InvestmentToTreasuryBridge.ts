@@ -1,4 +1,4 @@
-```typescript
+
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -138,4 +138,3 @@ export class InvestmentToTreasuryBridge {
     return await this.mtService.createPaymentOrder(paymentOrderCreateRequest);
   }
 }
-```

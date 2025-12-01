@@ -1,4 +1,4 @@
-```ts
+
 import { Injectable, Logger } from '@nestjs/common';
 import *as xml2js from 'xml2js';
 import { Parser } from 'xml2js';
@@ -179,4 +179,3 @@ export class CamtIngestionService {
     return payload;
   }
 }
-```

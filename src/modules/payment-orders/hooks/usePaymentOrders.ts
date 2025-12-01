@@ -1,4 +1,4 @@
-```ts
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiClient from '../../../lib/apiClient'; // Adjust path as necessary
 import { AxiosError } from 'axios';
@@ -392,4 +392,3 @@ export function useUpdatePaymentOrder() {
     },
   });
 }
-```

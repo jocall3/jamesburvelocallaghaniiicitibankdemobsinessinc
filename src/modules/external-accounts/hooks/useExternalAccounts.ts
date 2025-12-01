@@ -1,4 +1,4 @@
-```typescript
+
 import { useQuery, useMutation, useQueryClient } from 'react-query';
 import {
   listExternalAccounts,
@@ -160,4 +160,3 @@ export const useCompleteVerificationExternalAccount = () => {
     },
   });
 };
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 import { Box, Typography, Container, Link } from '@mui/material';
 

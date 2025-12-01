@@ -1,4 +1,4 @@
-```typescript
+
 import {
   IMonetary,
   IPaginatedList,
@@ -747,4 +747,3 @@ export class BillingService {
     return price;
   }
 }
-```

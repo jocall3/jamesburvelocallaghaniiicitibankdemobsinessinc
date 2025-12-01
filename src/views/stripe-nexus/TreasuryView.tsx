@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 import {
   Box,
@@ -191,4 +191,3 @@ const TreasuryView: React.FC = () => {
 };
 
 export default TreasuryView;
-```

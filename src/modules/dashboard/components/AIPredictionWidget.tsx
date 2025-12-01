@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 
 // --- Icon Components (Self-contained SVGs for demonstration) ---
@@ -289,4 +289,3 @@ const styles: { [key: string]: React.CSSProperties } = {
 };
 
 export default AIPredictionWidget;
-```

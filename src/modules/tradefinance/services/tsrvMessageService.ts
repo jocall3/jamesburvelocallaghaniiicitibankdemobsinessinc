@@ -1,4 +1,4 @@
-```typescript
+
 import { Injectable } from '@nestjs/common';
 import { Biso20022 } from '../interfaces/biso20022.interface';
 import * as biso20022Schema from '../schema/biso20022.schema.json';
@@ -64,4 +64,3 @@ export class TsrvMessageService {
     // - getTsrvMessageById
     // - deleteTsrvMessage
 }
-```

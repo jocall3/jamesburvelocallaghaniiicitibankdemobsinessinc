@@ -1,4 +1,4 @@
-```tsx
+
 import React from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 
@@ -30,4 +30,3 @@ const PerformanceChart: React.FC<PerformanceChartProps> = ({ data }) => {
 };
 
 export default PerformanceChart;
-```

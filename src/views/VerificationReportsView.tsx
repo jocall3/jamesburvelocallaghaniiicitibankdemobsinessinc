@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 import { useQuery } from 'react-query';
 import { Table, Button, Tag, Typography, Input, Modal } from 'antd';
@@ -182,4 +182,3 @@ const VerificationReportsView: React.FC<VerificationReportsViewProps> = ({
 };
 
 export default VerificationReportsView;
-```

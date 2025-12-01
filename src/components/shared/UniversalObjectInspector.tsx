@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState } from 'react';
 
 const inspectorStyles = {
@@ -222,4 +222,3 @@ const UniversalObjectInspector = ({ data }: UniversalObjectInspectorProps) => {
 };
 
 export default UniversalObjectInspector;
-```

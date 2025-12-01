@@ -1,4 +1,4 @@
-```typescript
+
 import {
   GenerateThirdPartyAccessKeyRequest,
   UpdateThirdPartyAccessKeyRequest,
@@ -86,4 +86,3 @@ export class ConsentLedgerService {
       return isoString.substring(0, isoString.length - 1) + 'Z';
   }
 }
-```

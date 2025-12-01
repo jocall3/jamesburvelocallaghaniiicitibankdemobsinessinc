@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 
 // Re-defining types based on the provided YAML structure,
@@ -379,4 +379,3 @@ const CustomerDetailView: React.FC<CustomerDetailViewProps> = ({ customer }) => 
 };
 
 export default CustomerDetailView;
-```

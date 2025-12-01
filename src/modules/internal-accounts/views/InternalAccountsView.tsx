@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useCallback } from 'react';
 import {
     Box,
@@ -230,4 +230,3 @@ const InternalAccountsView: React.FC = () => {
 };
 
 export default InternalAccountsView;
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import { ApiClient } from '../../../common/apiClient';
 import {
   PaginatedResponse,
@@ -130,4 +130,3 @@ export class ExternalAccountService {
     return response.data;
   }
 }
-```

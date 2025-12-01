@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, createContext, useContext, useReducer, useCallback } from 'react';
 import { ApolloClient, InMemoryCache, ApolloProvider, useQuery, useMutation, gql } from '@apollo/client';
 import WebSocket from 'ws'; // Node.js WebSocket, for browser use 'new WebSocket()'

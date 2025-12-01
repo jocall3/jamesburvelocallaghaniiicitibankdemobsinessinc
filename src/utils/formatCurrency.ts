@@ -1,4 +1,4 @@
-```typescript
+
 const formatCurrency = (
   amount: number,
   currencyCode: string,
@@ -18,4 +18,3 @@ const formatCurrency = (
 };
 
 export default formatCurrency;
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useEffect, useRef } from 'react';
 import { Chart, registerables } from 'chart.js';
 import 'chartjs-adapter-date-fns';
@@ -79,4 +79,3 @@ const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({ data, options }) => {
 };
 
 export default TimeSeriesChart;
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useRef, useEffect } from 'react';
 import { useDebounce } from 'use-debounce';
 import {
@@ -227,4 +227,3 @@ const NaturalLanguageConsole: React.FC<NaturalLanguageConsoleProps> = ({
 };
 
 export default NaturalLanguageConsole;
-```

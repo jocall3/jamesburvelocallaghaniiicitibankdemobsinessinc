@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   useMoneyMovement,
@@ -328,4 +328,3 @@ const CitibankDashboardWrapper: React.FC = () => {
 };
 
 export default CitibankDashboardView;
-```

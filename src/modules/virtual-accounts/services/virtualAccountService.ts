@@ -1,4 +1,4 @@
-```typescript
+
 import {
   CreateVirtualAccountRequest,
   VirtualAccount,
@@ -87,4 +87,3 @@ export const deleteVirtualAccount = async (id: string): Promise<void> => {
     throw error;
   }
 };
-```

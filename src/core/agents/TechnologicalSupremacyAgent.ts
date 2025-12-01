@@ -1,4 +1,4 @@
-```typescript
+
 import { Agent } from './Agent';
 
 export class TechnologicalSupremacyAgent extends Agent {
@@ -27,4 +27,3 @@ export class TechnologicalSupremacyAgent extends Agent {
     // Add any additional methods specific to this agent, such as methods
     // for fetching data, analyzing trends, etc.
 }
-```

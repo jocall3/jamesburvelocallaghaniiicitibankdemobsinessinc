@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
@@ -265,4 +265,3 @@ const VirtualAccountForm: React.FC<VirtualAccountFormProps> = ({
 };
 
 export default VirtualAccountForm;
-```

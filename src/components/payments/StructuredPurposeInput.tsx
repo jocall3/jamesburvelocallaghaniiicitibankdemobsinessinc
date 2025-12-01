@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState } from 'react';
 import Select from 'react-select';
 
@@ -85,4 +85,3 @@ const StructuredPurposeInput: React.FC<StructuredPurposeInputProps> = ({ onChang
 };
 
 export default StructuredPurposeInput;
-```

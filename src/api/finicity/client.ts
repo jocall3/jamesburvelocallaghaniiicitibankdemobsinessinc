@@ -1,4 +1,4 @@
-```typescript
+
 import axios from 'axios';
 
 if (!process.env.FINICITY_PARTNER_ID) {
@@ -102,4 +102,3 @@ finicityClient.interceptors.request.use(
 );
 
 export default finicityClient;
-```

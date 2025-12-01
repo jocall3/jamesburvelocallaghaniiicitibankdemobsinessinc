@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 
 // --- Mock Data based on Stripe Resources ---
@@ -304,4 +304,3 @@ const StripeNexusDashboard = () => {
 };
 
 export default StripeNexusDashboard;
-```

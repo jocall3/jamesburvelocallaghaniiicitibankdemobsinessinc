@@ -1,4 +1,4 @@
-```typescript
+
 import { ModernTreasuryClient } from '../../../core/ModernTreasuryClient';
 import {
   Currency,
@@ -438,4 +438,3 @@ export class PaymentOrderService {
     });
   }
 }
-```

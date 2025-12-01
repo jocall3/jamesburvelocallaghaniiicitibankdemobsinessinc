@@ -1,4 +1,4 @@
-```typescript
+
 import { Buffer } from 'buffer';
 
 /**
@@ -88,4 +88,3 @@ export function getAuthHeaders(
     Authorization: `Basic ${encodedCredentials}`,
   };
 }
-```

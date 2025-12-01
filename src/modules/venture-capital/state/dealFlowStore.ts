@@ -1,4 +1,4 @@
-```typescript
+
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { useQuery, useMutation } from '@vueuse/core';
@@ -483,4 +483,3 @@ export const useDealFlowStore = defineStore('dealFlow', () => {
         // ... expose other state, getters, and actions
     };
 });
-```

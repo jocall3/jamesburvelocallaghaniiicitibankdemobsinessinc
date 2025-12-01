@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect } from 'react';
 import { Select, MenuItem, TextField, Button, Typography, Box, Container } from '@mui/material';
 import { Event } from 'stripe';

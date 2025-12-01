@@ -1,4 +1,4 @@
-```typescript
+
 import Ajv, { ValidateFunction, ErrorObject } from 'ajv';
 import * as iso20022Schema from '../resources/iso20022.schema.json';
 
@@ -99,4 +99,3 @@ export class ValidationService {
         };
     }
 }
-```

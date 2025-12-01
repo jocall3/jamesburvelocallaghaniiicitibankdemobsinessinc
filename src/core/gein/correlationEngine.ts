@@ -1,4 +1,4 @@
-```ts
+
 import { injectable, inject } from "inversify";
 import { Logger } from "../logger";
 import { TYPES } from "../types";
@@ -275,4 +275,3 @@ interface FinancialDataService {
 interface StrategicDataService {
     fetchAndPreprocess(entityId: string): Promise<StrategicData>;
 }
-```

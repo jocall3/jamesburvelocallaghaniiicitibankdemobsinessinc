@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect } from 'react';
 import { Line } from 'react-chartjs-2';
 import {
@@ -113,4 +113,3 @@ const LedgerAccountBalanceChart: React.FC<LedgerAccountBalanceChartProps> = ({ l
 };
 
 export default LedgerAccountBalanceChart;
-```

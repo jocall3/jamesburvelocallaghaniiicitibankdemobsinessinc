@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 import { ACHDetails } from '../../api'; // Assuming 'api' module contains the generated schemas/types
 
@@ -106,4 +106,3 @@ const ACHDetailsDisplay: React.FC<ACHDetailsDisplayProps> = ({
 };
 
 export default ACHDetailsDisplay;
-```

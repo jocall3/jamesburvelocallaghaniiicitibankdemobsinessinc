@@ -1,4 +1,4 @@
-```tsx
+
 import React from 'react';
 
 const AlgoTradingLabView: React.FC = () => {
@@ -12,4 +12,3 @@ const AlgoTradingLabView: React.FC = () => {
 };
 
 export default AlgoTradingLabView;
-```

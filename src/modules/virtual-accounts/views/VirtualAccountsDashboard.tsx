@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getVirtualAccounts, deleteVirtualAccount } from '../api/virtualAccountsApi';
@@ -105,4 +105,3 @@ const VirtualAccountsDashboard: React.FC = () => {
 };
 
 export default VirtualAccountsDashboard;
-```

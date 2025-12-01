@@ -1,4 +1,4 @@
-```typescript
+
 import { useState, useEffect, useCallback } from 'react';
 
 /**
@@ -181,4 +181,3 @@ export const useCashFlowPrediction = (
 
   return { data, loading, error, refetch: fetchData };
 };
-```

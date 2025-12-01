@@ -1,4 +1,4 @@
-```tsx
+
 import {
   usePlaidContext,
   AssetReportCreateRequest,
@@ -393,4 +393,3 @@ export function PlaidAssetReportView() {
     </div>
   );
 }
-```

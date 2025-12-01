@@ -1,4 +1,4 @@
-```typescript
+
 import { Controller, Post, Body, Res, HttpStatus } from '@nestjs/common';
 import { Response } from 'express';
 
@@ -47,4 +47,3 @@ export class Iso20022Endpoint {
     }
   }
 }
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useCallback } from 'react';
 import { useMoneyMovement } from './MoneyMovementContext';
 import {
@@ -308,4 +308,3 @@ const CitibankSEPATransfersView: React.FC = () => {
 };
 
 export default CitibankSEPATransfersView;
-```

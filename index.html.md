@@ -1,4 +1,4 @@
-```html
+
 ---
 # The Story of `index.html`: The Vessel
 
@@ -23,4 +23,4 @@ The `<body>` is simple, yet profound.
 
 `index.html` is the unsung hero of the Demo Bank saga. It is the silent, perfectly prepared vessel that allows the powerful, dynamic soul of the application to have a home. It is the foundation upon which the entire universe is built.
 
-```
+

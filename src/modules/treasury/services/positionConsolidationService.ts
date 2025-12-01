@@ -1,4 +1,4 @@
-```typescript
+
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../../database/prisma.service';
 import {
@@ -530,4 +530,3 @@ export class PositionConsolidationService {
     return consolidatedPosition;
   }
 }
-```

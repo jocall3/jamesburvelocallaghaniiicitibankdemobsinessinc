@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useMemo, useCallback } from 'react';
 
 // Define the Transaction interface based on the OpenAPI schema
@@ -295,4 +295,3 @@ const TransactionTable: React.FC<TransactionTableProps> = ({ transactions, loadi
 };
 
 export default TransactionTable;
-```

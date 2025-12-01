@@ -1,4 +1,4 @@
-```typescript
+
 import { Request, Response, NextFunction } from 'express';
 import { validationService } from './validationService';
 
@@ -17,4 +17,3 @@ export const messageValidationMiddleware = async (req: Request, res: Response, n
     return res.status(500).json({ error: 'Internal server error during message validation' });
   }
 };
-```

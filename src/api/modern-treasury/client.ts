@@ -1,4 +1,4 @@
-```typescript
+
 import axios from 'axios';
 import { Buffer } from 'buffer';
 
@@ -52,4 +52,3 @@ modernTreasuryClient.interceptors.response.use(
 );
 
 export default modernTreasuryClient;
-```

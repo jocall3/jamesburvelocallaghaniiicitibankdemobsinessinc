@@ -1,4 +1,4 @@
-```typescript
+
 import { useState, useEffect, useCallback, useRef } from 'react';
 
 // NOTE: In a real-world application, these types would likely be auto-generated
@@ -170,4 +170,3 @@ export const usePaymentOrders = (initialFilters: PaymentOrderFilters = {}): UseP
     refetch,
   };
 };
-```

@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState, useEffect } from 'react';
 import {
   Table,
@@ -122,4 +122,3 @@ const VirtualAccountsTable: React.FC<VirtualAccountsTableProps> = ({ onEdit, onD
 };
 
 export default VirtualAccountsTable;
-```

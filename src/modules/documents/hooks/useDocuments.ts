@@ -1,4 +1,4 @@
-```typescript
+
 import { useQuery } from 'react-query';
 import { listDocuments } from '../api';
 import { Document } from '../types';
@@ -39,4 +39,3 @@ const useDocuments = ({ documentableType, documentableId, enabled = true }: UseD
 };
 
 export default useDocuments;
-```

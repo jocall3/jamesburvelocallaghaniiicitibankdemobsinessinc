@@ -1,4 +1,4 @@
-```typescript
+
 import { AuthenticationApi, PartnerCredentials, Configuration } from "..";
 
 const TOKEN_STORAGE_KEY = 'finicity_token_cache';
@@ -163,4 +163,3 @@ export class AuthManager {
     }
   }
 }
-```

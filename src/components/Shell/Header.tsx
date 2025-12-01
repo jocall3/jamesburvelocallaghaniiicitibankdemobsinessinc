@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState } from 'react';
 import {
   AppBar,
@@ -218,4 +218,3 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
 };
 
 export default Header;
-```

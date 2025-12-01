@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState, useEffect } from 'react';
 import { Table, Input, Space, Button } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
@@ -185,4 +185,3 @@ const ExpectedPaymentsTable: React.FC<Props> = ({ internalAccountId }) => {
 };
 
 export default ExpectedPaymentsTable;
-```

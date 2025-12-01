@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 
 // NOTE: These types would typically be in a shared types directory,
@@ -220,4 +220,3 @@ export const InternalAccountDetails: React.FC<InternalAccountDetailsProps> = ({ 
 };
 
 export default InternalAccountDetails;
-```

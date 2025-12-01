@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   useMoneyMovement,
@@ -154,4 +154,3 @@ const CitibankEligibilityView: React.FC = () => {
 };
 
 export default CitibankEligibilityView;
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
@@ -89,4 +89,3 @@ if (!parsedEnvironment.success) {
  * It should be imported by any module that needs to access environment variables.
  */
 export const environment: Environment = Object.freeze(parsedEnvironment.data);
-```

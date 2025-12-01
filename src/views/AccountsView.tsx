@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useCallback } from 'react';
 
 // Assuming these are custom components created for the project
@@ -209,4 +209,3 @@ const AccountsView: React.FC = () => {
 };
 
 export default AccountsView;
-```

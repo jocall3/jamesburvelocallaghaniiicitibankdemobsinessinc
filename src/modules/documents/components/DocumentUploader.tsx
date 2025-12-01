@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 
@@ -81,4 +81,3 @@ const DocumentUploader: React.FC<DocumentUploaderProps> = ({ documentableType, d
 };
 
 export default DocumentUploader;
-```

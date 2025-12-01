@@ -1,4 +1,4 @@
-```typescript
+
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 // Define the shape of your application state
@@ -82,4 +82,3 @@ export const useAppState = (): AppContextType => {
   }
   return context;
 };
-```

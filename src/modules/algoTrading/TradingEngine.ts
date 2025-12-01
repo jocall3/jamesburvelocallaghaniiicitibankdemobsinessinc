@@ -1,4 +1,4 @@
-```typescript
+
 import { EventEmitter } from 'events';
 
 interface TradingStrategy {
@@ -160,4 +160,3 @@ class TradingEngine extends EventEmitter {
 }
 
 export { TradingEngine, TradingStrategy, MarketData, Order };
-```

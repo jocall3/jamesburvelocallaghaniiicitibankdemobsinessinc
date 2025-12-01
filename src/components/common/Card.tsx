@@ -1,4 +1,4 @@
-```tsx
+
 import React, { ReactNode } from 'react';
 import styled from 'styled-components';
 
@@ -40,4 +40,3 @@ const Card: React.FC<CardProps> = ({ children, className, onClick, hoverable }) 
 };
 
 export default Card;
-```

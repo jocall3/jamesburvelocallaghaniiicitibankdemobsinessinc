@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 import type { Stripe } from 'stripe';
 
@@ -134,4 +134,3 @@ const BalanceTransactionTable: React.FC<BalanceTransactionTableProps> = ({ balan
 };
 
 export default BalanceTransactionTable;
-```

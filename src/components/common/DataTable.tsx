@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useMemo } from 'react';
 
 interface Column<T> {
@@ -161,4 +161,3 @@ const DataTable = <T,>({
 };
 
 export default DataTable;
-```

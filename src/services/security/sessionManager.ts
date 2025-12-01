@@ -1,4 +1,4 @@
-```typescript
+
 import { v4 as uuidv4 } from 'uuid';
 import { PartnerCredentials } from '../../types/api/authentication';
 import {
@@ -92,4 +92,3 @@ export class SessionManager {
     return 0; // Token is invalid if we can't determine the expiry
   }
 }
-```

@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState } from 'react';
 import {
   TextField,
@@ -132,4 +132,3 @@ const StrategyEditor: React.FC = () => {
 };
 
 export default StrategyEditor;
-```

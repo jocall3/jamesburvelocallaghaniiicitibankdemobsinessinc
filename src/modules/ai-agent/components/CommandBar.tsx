@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useRef, useEffect } from 'react';
 import { styled, alpha } from '@mui/material/styles';
 import { InputBase, IconButton, Paper, Popper, ClickAwayListener, Grow, MenuItem, MenuList } from '@mui/material';
@@ -167,4 +167,3 @@ const CommandBar: React.FC<CommandBarProps> = ({ onCommand, commands = [] }) => 
 };
 
 export default CommandBar;
-```

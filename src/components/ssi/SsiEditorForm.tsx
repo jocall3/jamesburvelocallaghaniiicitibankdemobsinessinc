@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState, useEffect } from 'react';
 import { Form, Input, Select, Button, Space, Row, Col, Typography } from 'antd';
 import { useForm } from 'antd/es/form/util';
@@ -161,4 +161,3 @@ const SsiEditorForm: React.FC<{
 };
 
 export default SsiEditorForm;
-```

@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState } from 'react';
 import { Container, Row, Col, Card, Button, Tabs, Tab } from 'react-bootstrap';
 import {
@@ -65,4 +65,3 @@ const VentureCapitalDeskView = () => {
 };
 
 export default VentureCapitalDeskView;
-```

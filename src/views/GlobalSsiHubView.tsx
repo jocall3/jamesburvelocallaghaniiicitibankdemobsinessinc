@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState, useEffect } from 'react';
 import {
   Table,
@@ -192,4 +192,3 @@ const GlobalSsiHubView: React.FC = () => {
 };
 
 export default GlobalSsiHubView;
-```

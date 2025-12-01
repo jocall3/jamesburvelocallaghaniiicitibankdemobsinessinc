@@ -1,4 +1,4 @@
-```typescript
+
 // src/modules/algoTrading/RiskManager.ts
 
 import { Order } from './types';
@@ -82,4 +82,3 @@ class RiskManager {
 }
 
 export default RiskManager;
-```

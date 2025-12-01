@@ -1,4 +1,4 @@
-```typescript
+
 import { FinicityAPI } from '../api/finicityApi';
 import { Customer } from '../models/customer';
 import { logger } from '../utils/logger';
@@ -156,4 +156,3 @@ export class AccountPoller {
         }
     }
 }
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import { AuthService } from '../../../src/services/finicity/authService';
 import { mockPartnerCredentials } from '../../mocks/finicity/authService.mock';
 
@@ -72,4 +72,3 @@ describe('AuthService', () => {
     (global.fetch as jest.Mock).mockRestore();
   });
 });
-```

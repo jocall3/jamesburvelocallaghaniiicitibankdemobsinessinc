@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useCallback } from 'react';
 import {
   TextField,
@@ -374,4 +374,3 @@ const LedgerTransactionForm: React.FC = () => {
 };
 
 export default LedgerTransactionForm;
-```

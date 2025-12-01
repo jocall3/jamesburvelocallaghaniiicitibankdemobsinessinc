@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState, useEffect, FC } from 'react';
 import axios from 'axios';
 
@@ -282,4 +282,3 @@ export const AccountVerificationModal: FC<AccountVerificationModalProps> = ({
     </Modal>
   );
 };
-```

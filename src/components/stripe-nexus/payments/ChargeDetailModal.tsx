@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 import type Stripe from 'stripe';
 
@@ -211,4 +211,3 @@ export const ChargeDetailModal: React.FC<ChargeDetailModalProps> = ({
     </Modal>
   );
 };
-```

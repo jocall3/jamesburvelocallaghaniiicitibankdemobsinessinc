@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 
 const DeTradeFinanceView: React.FC = () => {
@@ -20,4 +20,3 @@ const DeTradeFinanceView: React.FC = () => {
 };
 
 export default DeTradeFinanceView;
-```

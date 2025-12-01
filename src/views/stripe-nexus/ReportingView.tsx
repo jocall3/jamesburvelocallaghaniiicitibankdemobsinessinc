@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect } from 'react';
 import {
     useStripe,
@@ -308,4 +308,3 @@ const ReportingView = () => {
 };
 
 export default ReportingView;
-```

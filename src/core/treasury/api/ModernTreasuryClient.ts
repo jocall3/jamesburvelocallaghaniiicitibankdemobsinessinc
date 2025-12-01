@@ -1,4 +1,4 @@
-```typescript
+
 /* eslint-disable */
 // @ts-nocheck
 // Modern Treasury API

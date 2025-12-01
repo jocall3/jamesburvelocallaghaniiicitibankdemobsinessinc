@@ -1,4 +1,4 @@
-```typescript
+
 /**
  * MacroSimulator.ts
  *
@@ -177,4 +177,3 @@ class MacroSimulator {
 }
 
 export { MacroSimulator, EconomicState, MacroPolicy, CapitalDeployment };
-```

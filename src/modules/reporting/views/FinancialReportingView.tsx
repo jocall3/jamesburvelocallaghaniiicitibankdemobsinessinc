@@ -1,4 +1,4 @@
-```tsx
+
 import React from 'react';
 import { Box, Heading, Text } from '@chakra-ui/react';
 
@@ -65,4 +65,3 @@ const FinancialReportingView = () => {
 };
 
 export default FinancialReportingView;
-```

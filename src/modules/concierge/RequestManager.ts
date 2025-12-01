@@ -1,4 +1,4 @@
-```typescript
+
 import { OpenAPICall } from '@finicity/open-api';
 import {
   CreateTokenRequest,
@@ -708,4 +708,3 @@ export class RequestManager {
     return this.openAPICall.delete(`/aggregation/v1/partners/accessKey/${consentReceiptId}`);
   }
 }
-```

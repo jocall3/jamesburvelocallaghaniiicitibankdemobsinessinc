@@ -1,4 +1,4 @@
-```typescript
+
 import { BookingConfirmationPayload } from "../../../types/common";
 import { PaymentOrderAPI } from "../../treasury";
 
@@ -115,4 +115,3 @@ export class BookingToPaymentBridge {
     return { amount, currency, description, receivingAccount, originatingAccountId };
   }
 }
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState } from 'react';
 import {
   Box,
@@ -172,4 +172,3 @@ const NewRequestForm: React.FC<NewRequestFormProps> = ({ user, onSuccess }) => {
 };
 
 export default NewRequestForm;
-```

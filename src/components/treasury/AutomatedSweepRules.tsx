@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   Box,
@@ -300,4 +300,3 @@ const AutomatedSweepRules: React.FC = () => {
 };
 
 export default AutomatedSweepRules;
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import { Injectable, Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { AxiosError } from 'axios';
@@ -53,4 +53,3 @@ export class ReportStatusWatcherService {
     }
   }
 }
-```

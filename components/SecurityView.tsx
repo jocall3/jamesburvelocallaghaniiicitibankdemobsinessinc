@@ -1,4 +1,4 @@
-```javascript
+
 import React, { useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { DataContext } from '../context/DataContext';
 import Card from './Card';
@@ -822,4 +822,3 @@ When in doubt, prefer explicit, documented rationales and cite assumptions. If t
 };
 
 export default SecurityView;
-```

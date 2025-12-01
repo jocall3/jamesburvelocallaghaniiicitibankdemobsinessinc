@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { Box, Typography, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Accordion, AccordionSummary, AccordionDetails, IconButton } from '@mui/material';
@@ -133,4 +133,3 @@ const WebhookLog: React.FC = () => {
 };
 
 export default WebhookLog;
-```

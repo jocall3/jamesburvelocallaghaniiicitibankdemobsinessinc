@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect } from 'react';
 import { DataGrid, GridColDef, GridValueGetterParams } from '@mui/x-data-grid';
 import { listIncomingPaymentDetails } from '../../api/incomingPaymentDetails'; // Adjust path as needed
@@ -61,4 +61,3 @@ const IncomingPaymentDetailList = () => {
 };
 
 export default IncomingPaymentDetailList;
-```

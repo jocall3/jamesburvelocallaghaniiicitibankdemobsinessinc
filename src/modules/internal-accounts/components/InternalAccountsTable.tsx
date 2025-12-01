@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 import {
   Table,
@@ -175,4 +175,3 @@ const InternalAccountsTable: React.FC<InternalAccountsTableProps> = ({ accounts 
 };
 
 export default InternalAccountsTable;
-```

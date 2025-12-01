@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 
 // Define severity and status types for better type safety and autocompletion
@@ -240,4 +240,3 @@ const ComplianceAlertCard: React.FC<ComplianceAlertCardProps> = ({
 };
 
 export default ComplianceAlertCard;
-```

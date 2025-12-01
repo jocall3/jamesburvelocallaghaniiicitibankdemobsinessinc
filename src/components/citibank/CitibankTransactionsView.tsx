@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useMoneyMovement } from './MoneyMovementContext';
 import axios from 'axios';
@@ -380,4 +380,3 @@ const CitibankTransactionsView: React.FC = () => {
 };
 
 export default CitibankTransactionsView;
-```

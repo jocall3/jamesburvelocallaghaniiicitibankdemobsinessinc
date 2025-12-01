@@ -1,4 +1,4 @@
-```tsx
+
 import React from 'react';
 import { Grid } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
@@ -47,4 +47,3 @@ export const MainDashboard: React.FC = () => {
     </Grid>
   );
 };
-```

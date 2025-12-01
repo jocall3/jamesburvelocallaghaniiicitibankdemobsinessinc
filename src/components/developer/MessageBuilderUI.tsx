@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { TextField, Select, MenuItem, Button, Typography, Container, Box, Grid } from '@mui/material';
@@ -153,4 +153,3 @@ const MessageBuilderUI: React.FC = () => {
 };
 
 export default MessageBuilderUI;
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import {
     PaymentOrder,
     Counterparty,
@@ -266,4 +266,3 @@ export class RiskAnalysisService {
         }
     }
 }
-```

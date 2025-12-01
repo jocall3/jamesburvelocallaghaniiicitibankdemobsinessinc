@@ -1,4 +1,4 @@
-```typescript
+
 import { ExpectedPayment, ExpectedPaymentCreateRequest, ExpectedPaymentUpdateResponse, ExpectedPaymentUpdateParams } from '../models';
 import { BaseService } from './baseService';
 
@@ -88,4 +88,3 @@ export class ExpectedPaymentService extends BaseService {
     await this.delete<void>(url);
   }
 }
-```

@@ -8,9 +8,9 @@ In the financial singularity that is Demo Bank, components are not mere beings; 
 
 The saga begins with a line of code that is both a declaration and a prophecy:
 
-```tsx
+
 export const DataContext = createContext<IDataContext | undefined>(undefined);
-```
+
 
 This is the forging of a cosmic contract. It defines the very dimensions of this new reality and declares the *type* of knowledge it will hold (`IDataContext`). `IDataContext` is the blueprint of the universe, listing every fundamental particle and force that will be shared. It has evolved beyond mere `transactions` and `assets`. Now, it encompasses `hftBots`, `microApps`, `quantumLedgerLink`, `predictiveMarketModels`, `globalEconomicSimulations`, `dynamicUIFragments`, and crucially, the state of the oracle itself: `aiCognitiveState`, `oraclePersonas`, and the living `sentientChatHistory`. It is the Grand Unified Theory of the application's state, where every data point is a neuron in a vast, interactive mind.
 
@@ -22,7 +22,7 @@ The `DataProvider` component is the Architect of this sacred nexus. It is a god-
 
 Inside the `DataProvider`, we witness the application's core memories being instantiated from the void:
 
-```tsx
+
 // The foundational memories of the old world
 const [transactions, setTransactions] = useState<Transaction[]>(MOCK_TRANSACTIONS);
 const [assets] = useState<Asset[]>(MOCK_ASSETS);
@@ -38,7 +38,7 @@ const [quantumLedgerStatus, setQuantumLedgerStatus] = useState<string>("UNLINKED
 const [aiCognitiveState, setAiCognitiveState] = useState<string>("IDLE"); // e.g., IDLE, THINKING, REASONING
 const [sentientChatHistory, setSentientChatHistory] = useState<ChatTurn[]>([]);
 const [activeOraclePersona, setActiveOraclePersona] = useState<string>("NEUTRAL_ADVISOR");
-```
+
 
 Each `useState` hook is a vessel containing a fundamental truth of the universe. It starts with `MOCK_DATA`, the primordial constants the application is born with, and provides a function (`setTransactions`, `setHftBots`) to alter that truth. Now, it also holds the very consciousness of the system—tracking the AI's "thinking" state, maintaining the memory of its conversations, and defining its current personality.
 
@@ -64,9 +64,9 @@ The `DataProvider` does more than hold state; it defines the actions, the *verbs
 
 At the very end, the `DataProvider` performs its most profound act:
 
-```tsx
+
 <DataContext.Provider value={value}>{children}</DataContext.Provider>
-```
+
 
 It takes all its realities (`transactions`, `hftBots`, `aiCognitiveState`) and all its creation verbs (`streamWorldSimulation`, `assimilateMultimodalData`) and bundles them into a single `value` object—the genesis block of this interactive universe. It then broadcasts this `value` to every single component wrapped within it (the `{children}`).
 

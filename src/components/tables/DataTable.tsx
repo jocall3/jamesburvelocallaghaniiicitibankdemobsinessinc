@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useMemo, useCallback } from 'react';
 import {
   Table,
@@ -396,4 +396,3 @@ const flexRender = (
   }
   return content;
 };
-```

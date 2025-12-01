@@ -1,4 +1,4 @@
-```typescript
+
 // --- TYPE DEFINITIONS (based on OpenAPI spec) ---
 
 /**
@@ -335,4 +335,3 @@ const mockCounterparty: Counterparty = {
 
 // Export a singleton instance of the service
 export const counterpartyService = new CounterpartyService();
-```

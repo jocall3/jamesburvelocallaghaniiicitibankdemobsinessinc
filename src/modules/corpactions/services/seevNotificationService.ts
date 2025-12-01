@@ -1,4 +1,4 @@
-```typescript
+
 import { Injectable, Logger } from '@nestjs/common';
 import {
   CorporateActionNotificationV03,
@@ -39,4 +39,3 @@ export class SeevNotificationService {
     }
   }
 }
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useRef } from 'react';
 import { Send, Sparkles, LoaderCircle } from 'lucide-react';
 
@@ -127,4 +127,3 @@ const CommandBar: React.FC<CommandBarProps> = ({
 };
 
 export default CommandBar;
-```

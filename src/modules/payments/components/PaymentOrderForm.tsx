@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useCallback } from 'react';
 
 // NOTE: This component assumes a UI library like Material-UI is installed and configured.
@@ -341,4 +341,3 @@ const PaymentOrderForm: React.FC<PaymentOrderFormProps> = ({
 };
 
 export default PaymentOrderForm;
-```

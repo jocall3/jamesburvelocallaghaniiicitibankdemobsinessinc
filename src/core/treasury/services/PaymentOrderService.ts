@@ -1,4 +1,4 @@
-```typescript
+
 import {
   PaymentOrder,
   PaymentOrderCreateRequest,
@@ -147,4 +147,3 @@ export class PaymentOrderService {
       return this.update(id, { status: 'needs_approval' });
   }
 }
-```

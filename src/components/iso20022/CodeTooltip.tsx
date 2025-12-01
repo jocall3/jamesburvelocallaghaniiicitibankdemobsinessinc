@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useMemo, useState } from 'react';
 // The provided JSON schema should be saved and imported from a suitable location.
 import iso20022Data from '../../data/iso20022.json';
@@ -136,4 +136,3 @@ const CodeTooltip: React.FC<CodeTooltipProps> = ({ codeType, codeValue, children
 };
 
 export default CodeTooltip;
-```

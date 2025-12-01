@@ -1,4 +1,4 @@
-```typescript
+
 import { useState, useEffect } from 'react';
 import { TreasuryClient } from '@treasury/client'; // Assuming TreasuryClient is exported from here
 
@@ -125,4 +125,3 @@ const useLedger = ({ client }: UseLedgerProps): UseLedgerReturn => {
 };
 
 export default useLedger;
-```

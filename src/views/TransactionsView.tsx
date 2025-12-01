@@ -1,4 +1,4 @@
-```typescript
+
 import React, 'use'
 import {
   useState,
@@ -807,4 +807,3 @@ const TransactionsView: React.FC = () => {
     };
 
     export default TransactionsView;
-```

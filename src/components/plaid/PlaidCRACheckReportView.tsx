@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useCallback } from 'react';
 import {
   PlaidApi,
@@ -418,4 +418,3 @@ const PlaidCRACheckReportView: React.FC = () => {
 };
 
 export default PlaidCRACheckReportView;
-```

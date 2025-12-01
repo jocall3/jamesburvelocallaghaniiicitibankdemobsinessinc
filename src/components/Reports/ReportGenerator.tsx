@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useCallback } from 'react';
 import { useHistory } from 'react-router-dom';
 import {
@@ -615,4 +615,3 @@ const ReportGenerator: React.FC = () => {
 };
 
 export default ReportGenerator;
-```

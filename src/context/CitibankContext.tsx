@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, createContext, useContext, useCallback } from 'react';
 import { AccountsAPI, MoneyMovementAPI } from '../api/CitibankSDK'; // Assuming SDK files are in '../api/CitibankSDK'
 import { v4 as uuidv4 } from 'uuid';
@@ -192,4 +192,3 @@ export const useCitibank = () => {
   }
   return context;
 };
-```

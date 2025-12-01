@@ -1,4 +1,4 @@
-```tsx
+
 import React from 'react';
 
 // Type definitions based on the Modern Treasury OpenAPI spec
@@ -233,4 +233,3 @@ const ExternalAccountsTable: React.FC<ExternalAccountsTableProps> = ({
 };
 
 export default ExternalAccountsTable;
-```

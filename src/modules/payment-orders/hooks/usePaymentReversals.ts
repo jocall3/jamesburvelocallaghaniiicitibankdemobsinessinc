@@ -1,4 +1,4 @@
-```typescript
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   createReversal,
@@ -59,4 +59,3 @@ export const usePaymentReversals = (paymentOrderId: string) => {
     isCreatingReversal,
   };
 };
-```

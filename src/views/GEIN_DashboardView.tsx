@@ -1,4 +1,4 @@
-```tsx
+
 import React from 'react';
 
 const GEIN_DashboardView: React.FC = () => {
@@ -32,4 +32,3 @@ const GEIN_DashboardView: React.FC = () => {
 };
 
 export default GEIN_DashboardView;
-```

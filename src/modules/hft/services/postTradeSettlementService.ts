@@ -1,4 +1,4 @@
-```typescript
+
 import { Injectable } from '@nestjs/common';
 import { SESE02300109 } from '../interfaces/sese.023.001.09.interface';
 import { v4 as uuidv4 } from 'uuid';
@@ -72,4 +72,3 @@ export class PostTradeSettlementService {
     return message;
   }
 }
-```

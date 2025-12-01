@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect } from 'react';
 import {
   LineChart,
@@ -301,4 +301,3 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId, accountId }
 };
 
 export default AccountDetails;
-```

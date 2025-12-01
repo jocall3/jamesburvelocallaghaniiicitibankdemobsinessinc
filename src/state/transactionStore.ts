@@ -1,4 +1,4 @@
-```typescript
+
 import { create } from 'zustand';
 
 // --- Type Definitions based on OpenAPI Specification ---
@@ -294,4 +294,3 @@ export const useTransactionStore = create<TransactionState & TransactionActions>
     set(initialState);
   },
 }));
-```

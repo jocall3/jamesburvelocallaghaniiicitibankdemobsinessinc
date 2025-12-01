@@ -1,4 +1,4 @@
-```typescript
+
 import { createServer, Server, Response } from "miragejs";
 import { AnyFactories, AnyModels } from "miragejs/-types";
 

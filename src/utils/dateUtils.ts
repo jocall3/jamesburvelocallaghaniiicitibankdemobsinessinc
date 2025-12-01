@@ -1,4 +1,4 @@
-```typescript
+
 import { format, parse, isValid, isBefore, isAfter, formatISO } from 'date-fns';
 
 /**
@@ -63,4 +63,3 @@ export const formatISODate = (date: Date | null | undefined): string | null => {
     }
     return formatISO(date, { representation: 'date' });
 };
-```

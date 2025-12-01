@@ -1,4 +1,4 @@
-```typescript
+
 import { LedgerTransaction } from "../../../domain/entities/LedgerTransaction";
 import { LedgerTransaction as TreasuryLedgerTransaction } from "../../../infrastructure/treasury/types";
 import { LedgerEntryMapper } from "./LedgerEntryMapper";
@@ -62,4 +62,3 @@ export class LedgerTransactionMapper {
     };
   }
 }
-```

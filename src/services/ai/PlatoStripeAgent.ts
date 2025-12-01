@@ -1,4 +1,4 @@
-```typescript
+
 import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai";
 import { Stripe } from "stripe";
 
@@ -124,4 +124,3 @@ export class PlatoStripeAgent {
     // Consider adding methods to handle different types of Stripe objects (e.g., invoices, subscriptions).
     // Implement error handling and logging.
 }
-```

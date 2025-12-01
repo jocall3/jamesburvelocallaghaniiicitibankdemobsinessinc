@@ -1,4 +1,4 @@
-```typescript
+
 import { createHmac } from 'crypto';
 
 export class WebhookSignatureValidator {
@@ -64,4 +64,3 @@ export class WebhookSignatureValidator {
       return result === 0;
   }
 }
-```

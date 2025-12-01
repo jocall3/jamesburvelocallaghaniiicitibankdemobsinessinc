@@ -1,4 +1,4 @@
-```typescript
+
 import { apiClient } from '../apiClient'
 import {
   AccountStatus,
@@ -319,4 +319,3 @@ export const AccountsService = {
     )
   },
 }
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 
 interface CarrierText {
@@ -243,4 +243,3 @@ const CardDesignVisualizer: React.FC<CardDesignVisualizerProps> = ({ design, car
 };
 
 export default CardDesignVisualizer;
-```

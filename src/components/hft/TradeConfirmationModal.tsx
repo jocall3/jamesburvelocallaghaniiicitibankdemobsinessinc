@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useCallback } from 'react';
 import {
   Modal,
@@ -133,4 +133,3 @@ const TradeConfirmationModal: React.FC<TradeConfirmationModalProps> = ({
 };
 
 export default TradeConfirmationModal;
-```

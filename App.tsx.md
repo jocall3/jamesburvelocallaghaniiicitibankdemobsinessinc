@@ -8,11 +8,11 @@ If `DataContext` is the application's shared soul and memory, then `App.tsx` is 
 
 At the top of the component, we find its state. This is the core of its consciousness:
 
-```tsx
+
 const [activeView, _setActiveView] = useState<View>(View.Dashboard);
 const [previousView, setPreviousView] = useState<View | null>(null);
 const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-```
+
 
 -   **`activeView`**: This is its focus. It's what the application is currently thinking about, which realm it is presenting to the user. It defaults to the `Dashboard`, the heart of the home.
 -   **`previousView`**: This is its short-term memory. It remembers where the user just was, a crucial piece of context that allows components like the `AIAdvisorView` to feel more intelligent and aware.
@@ -22,7 +22,7 @@ const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
 The most powerful function within the Orchestrator is `renderActiveView`. It is a grand `switch` statement, a series of decisions that determine which reality is presented to the user.
 
-```tsx
+
 const renderActiveView = () => {
     switch (activeView) {
         case View.Dashboard:
@@ -32,7 +32,7 @@ const renderActiveView = () => {
         // ...and so on
     }
 };
-```
+
 
 Based on its current `activeView` focus, it summons the appropriate component, the master of that realm, and commands it to render. It is the director of the grand play, calling each actor to the stage at the precise moment they are needed.
 
@@ -40,7 +40,7 @@ Based on its current `activeView` focus, it summons the appropriate component, t
 
 Finally, the `return` statement is where the entire world is constructed.
 
-```tsx
+
 <div id="app-container" ...>
     <div className={`flex h-screen ...`}>
         <Sidebar ... />
@@ -54,7 +54,7 @@ Finally, the `return` statement is where the entire world is constructed.
     </div>
     {/* ...aurora effect style... */}
 </div>
-```
+
 
 Here, the Orchestrator assembles the primary actors:
 

@@ -1,4 +1,4 @@
-```react
+
 import React from 'react';
 
 // Type definition for a command log entry
@@ -94,4 +94,3 @@ const AICommandLog = () => {
 };
 
 export default AICommandLog;
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState } from 'react';
 import { JsonSchemaForm, ErrorSchema } from '@rjsf/core';
 import validator from '@rjsf/validator-ajv8';

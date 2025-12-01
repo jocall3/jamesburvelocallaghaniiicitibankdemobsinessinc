@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState, useMemo, useEffect } from 'react';
 
 // Based on the 'charge' object from the project description
@@ -235,4 +235,3 @@ const ChargeList: React.FC = () => {
 };
 
 export default ChargeList;
-```

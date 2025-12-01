@@ -1,4 +1,4 @@
-```typescript
+
 /**
  * A service to serialize structured ISO 20022 TypeScript objects into valid,
  * well-formed JSON or XML message strings for transmission.
@@ -131,4 +131,3 @@ export class GenerationService {
         });
     }
 }
-```

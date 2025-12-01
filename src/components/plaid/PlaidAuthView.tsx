@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useCallback } from 'react';
 import { PlaidLinkOnSuccessMetadata, PlaidLinkOnSuccessCallback } from 'react-plaid-link';
 import {
@@ -250,4 +250,3 @@ const PlaidAuthView: React.FC<PlaidAuthViewProps> = ({
 };
 
 export default PlaidAuthView;
-```

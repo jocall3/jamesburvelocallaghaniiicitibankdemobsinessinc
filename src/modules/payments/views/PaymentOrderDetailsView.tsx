@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link as RouterLink } from 'react-router-dom';
 import {
@@ -414,4 +414,3 @@ export function PaymentOrderDetailsView() {
 }
 
 export default PaymentOrderDetailsView;
-```

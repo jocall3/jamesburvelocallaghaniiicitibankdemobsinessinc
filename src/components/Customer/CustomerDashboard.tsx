@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 
 // --- Type Definitions (based on OpenAPI schema) ---
@@ -414,4 +414,3 @@ const CustomerDashboard: React.FC = () => {
 };
 
 export default CustomerDashboard;
-```

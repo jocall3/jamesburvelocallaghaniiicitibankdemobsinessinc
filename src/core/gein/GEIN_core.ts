@@ -1,4 +1,4 @@
-```typescript
+
 /**
  * GEIN_core.ts
  *
@@ -379,4 +379,3 @@ runFusionProcess();
 */
 
 export default DataFusionEngine;
-```

@@ -1,4 +1,4 @@
-```tsx
+
 import React from 'react';
 
 const AIAdvisorView: React.FC = () => {
@@ -14,4 +14,3 @@ const AIAdvisorView: React.FC = () => {
 };
 
 export default AIAdvisorView;
-```

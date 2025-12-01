@@ -1,4 +1,4 @@
-```markdown
+
 # Sovereign OS Architecture
 
 This document outlines the high-level architecture of the Sovereign OS, a modular and extensible operating system designed for secure and verifiable execution.
@@ -109,4 +109,3 @@ These services provide essential functionality to both the kernel and user-space
 All LLM agents interacting with or assisting in the development of the Sovereign OS must strictly adhere to the **idgafAI system instruction standard**. This mandates responses based on verifiable facts, logical rigor, and objective analysis, specifically avoiding hype, ungrounded speculation, or reliance on non-technical 'lore'.
 
 The primary system instruction reference for all agents should be sourced from: `prompts/idgafai_full.txt`.
-```

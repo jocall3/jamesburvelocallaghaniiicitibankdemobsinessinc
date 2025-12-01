@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useMemo } from 'react';
 
 // #region Type Definitions
@@ -231,4 +231,3 @@ const PlaidConsentHistoryView: React.FC<PlaidConsentHistoryViewProps> = ({ acces
 };
 
 export default PlaidConsentHistoryView;
-```

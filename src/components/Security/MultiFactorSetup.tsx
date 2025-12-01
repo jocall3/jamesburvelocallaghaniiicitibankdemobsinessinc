@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect } from 'react';
 import {
   Box,
@@ -216,4 +216,3 @@ const MultiFactorSetup = () => {
 };
 
 export default MultiFactorSetup;
-```

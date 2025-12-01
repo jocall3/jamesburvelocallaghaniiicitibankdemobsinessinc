@@ -1,4 +1,4 @@
-```tsx
+
 import React, { ReactNode, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext'; // Assuming AuthContext is in the same directory
@@ -48,4 +48,3 @@ const AuthGuard: React.FC<AuthGuardProps> = ({ children, allowedRoles }) => {
 };
 
 export default AuthGuard;
-```

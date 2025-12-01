@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Biso20022 } from '../../types/biso20022';
@@ -42,4 +42,3 @@ const ElectionChoiceForm: React.FC<ElectionChoiceFormProps> = ({ availableChoice
 };
 
 export default ElectionChoiceForm;
-```

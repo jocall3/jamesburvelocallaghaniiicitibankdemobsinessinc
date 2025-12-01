@@ -1,4 +1,4 @@
-```typescript
+
 import React, {
   createContext,
   useState,
@@ -212,4 +212,3 @@ export const useFinicityAuth = (): FinicityAuthContextType => {
   }
   return context;
 };
-```

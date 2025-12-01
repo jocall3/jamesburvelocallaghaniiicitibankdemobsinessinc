@@ -1,4 +1,4 @@
-```typescript
+
 import { useState, useCallback } from 'react';
 
 interface UseAiAgentProps {
@@ -104,4 +104,3 @@ const useAiAgent = (props: UseAiAgentProps = {}): UseAiAgentReturn => {
 };
 
 export default useAiAgent;
-```

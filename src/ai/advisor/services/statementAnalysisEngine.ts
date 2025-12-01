@@ -1,4 +1,4 @@
-```typescript
+
 import { Injectable } from '@nestjs/common';
 import { Camt053 } from '../../../models/iso20022/Camt053.model';
 import { Entry } from '../../../models/iso20022/structures/Entry.model';
@@ -53,4 +53,3 @@ export class StatementAnalysisEngine {
     return {}; // Return empty object for now
   }
 }
-```

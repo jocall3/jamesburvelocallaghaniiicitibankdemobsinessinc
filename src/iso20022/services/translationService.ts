@@ -1,4 +1,4 @@
-```typescript
+
 import { v4 as uuidv4 } from 'uuid';
 
 /**
@@ -341,4 +341,3 @@ export class TranslationService {
     return amount.toFixed(2).replace('.', ',');
   }
 }
-```

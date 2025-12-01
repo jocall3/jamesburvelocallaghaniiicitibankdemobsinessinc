@@ -1,4 +1,4 @@
-```typescript
+
 import React from 'react';
 
 const ConciergeServiceView = () => {
@@ -11,4 +11,3 @@ const ConciergeServiceView = () => {
 };
 
 export default ConciergeServiceView;
-```

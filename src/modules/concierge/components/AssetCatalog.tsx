@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, Grid, Card, CardContent, CardMedia, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, Button, CircularProgress } from '@mui/material';
 import { styled } from '@mui/system';
@@ -149,4 +149,3 @@ const AssetCatalog: React.FC<AssetCatalogProps> = ({ assets, onAssetSelected, ge
 };
 
 export default AssetCatalog;
-```

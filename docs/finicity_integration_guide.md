@@ -1,4 +1,4 @@
-```md
+
 ---
 <!-- SYSTEM PROMPT: see prompts/idgafai_full.txt -->
 <!--
@@ -120,19 +120,19 @@ To obtain an access token, send a `POST` request to the `/aggregation/v2/partner
 *   **Endpoint:** `/aggregation/v2/partners/authentication`
 *   **Request Body:**
 
-    ```json
+
     {
       "partnerId": "YOUR_PARTNER_ID",
       "partnerSecret": "YOUR_PARTNER_SECRET"
     }
-    ```
+
 *   **Response (200 OK):**
 
-    ```json
+
     {
       "token": "YOUR_ACCESS_TOKEN"
     }
-    ```
+
     *   **Note**: The access token is valid for two hours.  It's recommended to check the current timestamp before making calls and renew the token if it's greater than 90 minutes.
 
 ### 2.2. Modify Partner Secret
@@ -143,13 +143,13 @@ To change the Partner Secret, send a `PUT` request to the `/aggregation/v2/partn
 *   **Endpoint:** `/aggregation/v2/partners/authentication`
 *   **Request Body:**
 
-    ```json
+
     {
         "partnerId": "YOUR_PARTNER_ID",
         "partnerSecret": "YOUR_CURRENT_PARTNER_SECRET",
         "newPartnerSecret": "YOUR_NEW_PARTNER_SECRET"
     }
-    ```
+
 *   **Response (204 No Content):**
     *   Indicates that the Partner Secret was successfully updated.
 
@@ -157,10 +157,10 @@ To change the Partner Secret, send a `PUT` request to the `/aggregation/v2/partn
 
 Include the access token in the `Finicity-App-Token` header of all subsequent API requests. Also include the `Finicity-App-Key` in the header.
 
-```
+
 Finicity-App-Key: YOUR_FINICITY_APP_KEY
 Finicity-App-Token: YOUR_ACCESS_TOKEN
-```
+
 
 ## 3. Customer Management <a name="customer-management"></a>
 
@@ -174,26 +174,26 @@ Use this API to enroll a customer.
 *   **Endpoint:** `/aggregation/v2/customers/active` or `/aggregation/v2/customers/testing`
 *   **Request Body:**
 
-    ```json
+
     {
       "username": "customer123",
       "firstName": "John",
       "lastName": "Doe"
       // "applicationId": "your_application_id"  // Optional if you have multiple applications
     }
-    ```
+
 
     *   Use `/aggregation/v2/customers/active` for active (billable) customers.
     *   Use `/aggregation/v2/customers/testing` for testing customers (Test Drive accounts).
 *   **Response (201 Created):**
 
-    ```json
+
     {
       "id": "CUSTOMER_ID",
       "username": "customer123",
       "createdDate": 1678886400
     }
-    ```
+
 
 ### 3.2. Retrieving Customer Information <a name="retrieving-customer-information"></a>
 
@@ -206,7 +206,7 @@ Retrieve customer information by ID.
     *   `customerId` (path parameter): The ID of the customer.
 *   **Response (200 OK):**
 
-    ```json
+
     {
       "id": "CUSTOMER_ID",
       "username": "customer123",
@@ -215,7 +215,7 @@ Retrieve customer information by ID.
       "type": "active",
       "createdDate": "2023-03-15T10:00:00Z"
     }
-    ```
+
 
 ### 3.3. Modifying Customer Information <a name="modifying-customer-information"></a>
 
@@ -228,12 +228,12 @@ Modify an existing customer by ID.
     *   `customerId` (path parameter): The ID of the customer.
 *   **Request Body:**
 
-    ```json
+
     {
       "firstName": "UpdatedJohn",
       "lastName": "UpdatedDoe"
     }
-    ```
+
 *   **Response (204 No Content):**
     *   Indicates the customer was successfully modified.
 
@@ -264,7 +264,7 @@ Create a consumer record associated with a given customer.
     *   `customerId` (path parameter): The ID of the customer.
 *   **Request Body:**
 
-    ```json
+
     {
       "firstName": "John",
       "lastName": "Doe",
@@ -281,16 +281,16 @@ Create a consumer record associated with a given customer.
         "dayOfMonth": 15
       }
     }
-    ```
+
 *   **Response (201 Created):**
 
-    ```json
+
     {
       "id": "CONSUMER_ID",
       "createdDate": 1678886400,
       "customerId": "CUSTOMER_ID"
     }
-    ```
+
 
 ### 4.2. Retrieving Consumer Information <a name="retrieving-consumer-information"></a>
 
@@ -303,7 +303,7 @@ Get the details of a consumer record by customer ID.
     *   `customerId` (path parameter): The ID of the customer.
 *   **Response (200 OK):**
 
-    ```json
+
     {
       "id": "CONSUMER_ID",
       "firstName": "John",
@@ -324,7 +324,7 @@ Get the details of a consumer record by customer ID.
       "createdDate": "2023-03-15T10:00:00Z",
       "suffix": null
     }
-    ```
+
 
 ### 4.3. Modifying Consumer Information <a name="modifying-consumer-information"></a>
 
@@ -337,12 +337,12 @@ Modify an existing consumer by ID.
     *   `consumerId` (path parameter): The ID of the consumer.
 *   **Request Body:**
 
-    ```json
+
     {
       "firstName": "UpdatedJohn",
       "lastName": "UpdatedDoe"
     }
-    ```
+
 *   **Response (204 No Content):**
     *   Indicates the consumer was successfully modified.
 
@@ -358,7 +358,7 @@ Generate a Connect URL link for adding within your application.
 *   **Endpoint:** `/connect/v2/generate`
 *   **Request Body:**
 
-    ```json
+
     {
       "partnerId": "YOUR_PARTNER_ID",
       "customerId": "CUSTOMER_ID",
@@ -366,14 +366,14 @@ Generate a Connect URL link for adding within your application.
       //  "experience": "YOUR_EXPERIENCE_ID", // Optional - Customize the Connect experience
       //  "language": "es" // Optional -  Language setting
     }
-    ```
+
 *   **Response (200 OK):**
 
-    ```json
+
     {
       "link": "CONNECT_URL"
     }
-    ```
+
 
 ### 5.2. Refreshing Customer Accounts <a name="refreshing-customer-accounts"></a>
 
@@ -402,7 +402,7 @@ Get all accounts owned by the given customer.
     *   `customerId` (path parameter): The ID of the customer.
 *   **Response (200 OK):**
 
-    ```json
+
     {
       "accounts": [
         {
@@ -420,7 +420,7 @@ Get all accounts owned by the given customer.
         }
       ]
     }
-    ```
+
 
 ### 5.4. Retrieving Account Transactions <a name="retrieving-account-transactions"></a>
 
@@ -437,7 +437,7 @@ Get all transactions available for this customer account within the given date r
     *   `includePending` (query parameter):  If pending transactions must be included (true/false)
 *   **Response (200 OK):**
 
-    ```json
+
     {
       "transactions": [
         {
@@ -458,7 +458,7 @@ Get all transactions available for this customer account within the given date r
         }
       ]
     }
-    ```
+
 
 ## 6. Report Generation <a name="report-generation"></a>
 
@@ -475,7 +475,7 @@ Generate a VOA report.
     *   `customerId` (path parameter): The ID of the customer.
 *   **Request Body:**
 
-    ```json
+
     {
       "accountIds": ["ACCOUNT_ID1", "ACCOUNT_ID2"],
       "reportCustomFields": [
@@ -488,11 +488,11 @@ Generate a VOA report.
       "showNsf": false,
       "fromDate": 1672531200
     }
-    ```
+
     *   The `fromDate` is an optional parameter.  If omitted, transactions for the past 12 months are included.
 *   **Response (202 Accepted):**
 
-    ```json
+
     {
       "id": "REPORT_ID",
       "portfolioId": "PORTFOLIO_ID",
@@ -507,7 +507,7 @@ Generate a VOA report.
       "type": "voa",
       "status": "inProgress" // Initially, the status will be "inProgress"
     }
-    ```
+
 
     *   Use the returned `REPORT_ID` to retrieve the report.
 *   **Retrieving the Report:**
@@ -520,7 +520,7 @@ Generate a VOA report.
         *   `reportId` (path parameter): The ID of the report.
     *   **Response (200 OK):**  Once the report is generated, the response will include the report data.
 
-        ```json
+
         {
           "id": "REPORT_ID",
           "customerId": "CUSTOMER_ID",
@@ -537,7 +537,7 @@ Generate a VOA report.
           "institutions": [ ... ],
           "assets": [ ... ]
         }
-        ```
+
 
 ### 6.2. Verification of Income (VOI) <a name="verification-of-income-voi"></a>
 
@@ -550,7 +550,7 @@ Generate a VOI report.  This service retrieves up to two years of transaction hi
     *   `customerId` (path parameter): The ID of the customer.
 *   **Request Body:**
 
-    ```json
+
     {
       "accountIds": ["ACCOUNT_ID1", "ACCOUNT_ID2"],
       "fromDate": 1672531200, // Unix timestamp
@@ -563,10 +563,10 @@ Generate a VOI report.  This service retrieves up to two years of transaction hi
        ],
       "incomeStreamConfidenceMinimum": 50
     }
-    ```
+
 *   **Response (202 Accepted):**
 
-    ```json
+
     {
       "id": "REPORT_ID",
       "portfolioId": "PORTFOLIO_ID",
@@ -581,7 +581,7 @@ Generate a VOI report.  This service retrieves up to two years of transaction hi
       "type": "voi",
       "status": "inProgress" // Initially, the status will be "inProgress"
     }
-    ```
+
     *   Use the returned `REPORT_ID` to retrieve the report.
 *   **Retrieving the Report:**
 
@@ -593,7 +593,7 @@ Generate a VOI report.  This service retrieves up to two years of transaction hi
         *   `reportId` (path parameter): The ID of the report.
     *   **Response (200 OK):**  Once the report is generated, the response will include the report data.
 
-        ```json
+
         {
           "id": "REPORT_ID",
           "customerId": "CUSTOMER_ID",
@@ -609,7 +609,7 @@ Generate a VOI report.  This service retrieves up to two years of transaction hi
           "institutions": [ ... ],
           "income": [ ... ]
         }
-        ```
+
 
 ### 6.3. Verification of Income and Employment (VOIE) <a name="verification-of-income-and-employment-voie"></a>
 
@@ -622,7 +622,7 @@ Generate a VOIE report.
     *   `customerId` (path parameter): The ID of the customer.
 *   **Request Body:**
 
-    ```json
+
     {
         "accountIds": ["ACCOUNT_ID1", "ACCOUNT_ID2"],
         "voieWithInterviewData": {
@@ -640,11 +640,11 @@ Generate a VOIE report.
             }
         ]
     }
-    ```
+
     *   Requires pay stubs to be passed into the request body as asset IDs.
 *   **Response (202 Accepted):**
 
-    ```json
+
     {
       "id": "REPORT_ID",
       "portfolioId": "PORTFOLIO_ID",
@@ -659,7 +659,7 @@ Generate a VOIE report.
       "type": "voieTxVerify",
       "status": "inProgress" // Initially, the status will be "inProgress"
     }
-    ```
+
     *   Use the returned `REPORT_ID` to retrieve the report.
 *   **Retrieving the Report:**
 
@@ -671,7 +671,7 @@ Generate a VOIE report.
         *   `reportId` (path parameter): The ID of the report.
     *   **Response (200 OK):**  Once the report is generated, the response will include the report data.
 
-        ```json
+
         {
           "id": "REPORT_ID",
           "customerId": "CUSTOMER_ID",
@@ -687,7 +687,7 @@ Generate a VOIE report.
           "institutions": [ ... ],
           "payStatements":[ ... ]
         }
-        ```
+
 
 ### 6.4. Bank Statement Retrieval <a name="bank-statement-retrieval"></a>
 
@@ -717,7 +717,7 @@ Initiates micro deposits to a customer's account.
     *   `customerId` (path parameter): The ID of the customer.
 *   **Request Body:**
 
-    ```json
+
     {
       "receiver": {
         "routingNumber": "ROUTING_NUMBER",
@@ -726,17 +726,17 @@ Initiates micro deposits to a customer's account.
         "name": "Account Holder Name"
       }
     }
-    ```
+
 *   **Response (200 OK):**
 
-    ```json
+
     {
       "accountId": "ACCOUNT_ID",
       "status": "Pending",
       "depositCount": 2,
       "statusDescription": "Micro entries successfully initiated"
     }
-    ```
+
 
 ### 7.2. Verify Micro Entries <a name="verify-micro-entries"></a>
 
@@ -749,19 +749,19 @@ Verify micro entries.
     *   `accountId` (path parameter): The ID of the account.
 *   **Request Body:**
 
-    ```json
+
     {
       "amounts": [0.10, 0.25]
     }
-    ```
+
 *   **Response (200 OK):**
 
-    ```json
+
     {
       "status": "Verified",
       "statusDescription": "Micro entries are successfully verified"
     }
-    ```
+
 
 ### 7.3. Get Micro Entries Details <a name="get-micro-entries-details"></a>
 
@@ -774,7 +774,7 @@ Fetch the micro entries details.
     *   `accountId` (path parameter): The ID of the account.
 *   **Response (200 OK):**
 
-    ```json
+
     {
       "status": "Verified",
       "statusDescription": "Micro entries are successfully verified",
@@ -782,7 +782,7 @@ Fetch the micro entries details.
       "routingNumber": "123456789",
       "accountNumberLast4": "1234"
     }
-    ```
+
 
 ## 8. Balance Analytics <a name="balance-analytics"></a>
 
@@ -795,24 +795,24 @@ Fetch the micro entries details.
     *   `customerId` (path parameter): The ID of the customer.
 *   **Request Body:**
 
-    ```json
+
     {
       "accountIds": ["ACCOUNT_ID1", "ACCOUNT_ID2"],
       "fromDate": "2023-01-01",
       "toDate": "2023-12-31",
        "referenceNumber": "YOUR_REFERENCE_NUMBER"
     }
-    ```
+
 *   **Response (200 OK):**
 
-    ```json
+
     {
         "reportId": "YOUR_REPORT_ID",
         "customerId": "CUSTOMER_ID",
         "createdDate": "2023-01-01T00:00:00-08:00"
         // ... other fields
     }
-    ```
+
 
 ### 8.2. Get Balance Analytics Report <a name="get-balance-analytics-report"></a>
 
@@ -835,24 +835,24 @@ Fetch the micro entries details.
     *   `customerId` (path parameter): The ID of the customer.
 *   **Request Body:**
 
-    ```json
+
     {
       "accountIds": ["ACCOUNT_ID1", "ACCOUNT_ID2"],
       "fromDate": "2023-01-01",
       "toDate": "2023-12-31",
       "referenceNumber": "YOUR_REFERENCE_NUMBER"
     }
-    ```
+
 *   **Response (200 OK):**
 
-    ```json
+
     {
         "reportId": "YOUR_REPORT_ID",
         "customerId": "CUSTOMER_ID",
         "createdDate": "2023-01-01T00:00:00-08:00"
         // ... other fields
     }
-    ```
+
 
 ### 9.2. Get Cash Flow Analytics Report <a name="get-cash-flow-analytics-report"></a>
 

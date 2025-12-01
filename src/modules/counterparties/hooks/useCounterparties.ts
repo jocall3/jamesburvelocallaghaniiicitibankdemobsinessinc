@@ -1,4 +1,4 @@
-```typescript
+
 import {
   useQuery,
   useMutation,
@@ -191,4 +191,3 @@ export const useDeleteCounterparty = (): UseMutationResult<
     },
   });
 };
-```
