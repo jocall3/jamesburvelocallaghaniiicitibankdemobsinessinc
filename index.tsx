@@ -1,7 +1,7 @@
-```tsx
+
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App';
+import App from './src/App';
 import { DataProvider } from './context/DataContext';
 import { AuthProvider } from './context/AuthContext';
 
@@ -20,4 +20,3 @@ root.render(
     </AuthProvider>
   </React.StrictMode>
 );
-```
