@@ -1,3 +1,4 @@
+```typescript
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
@@ -77,7 +78,7 @@ const parsedEnvironment = environmentSchema.safeParse(process.env);
 // This prevents the application from running with an invalid configuration.
 if (!parsedEnvironment.success) {
   console.error(
-    '❌ Invalid environment variables:',
+    'â Invalid environment variables:',
     parsedEnvironment.error.flatten().fieldErrors,
   );
   process.exit(1);
@@ -88,3 +89,4 @@ if (!parsedEnvironment.success) {
  * It should be imported by any module that needs to access environment variables.
  */
 export const environment: Environment = Object.freeze(parsedEnvironment.data);
+```
