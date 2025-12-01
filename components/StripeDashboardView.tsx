@@ -11,31 +11,85 @@ interface TransactionMetadata {
     device_fingerprint: string;
     risk_score: number; // 0-100
     risk_vector: 'GEO_MISMATCH' | 'VELOCITY_SPIKE' | 'PROXY_DETECTED' | 'NORMAL';
+    // --- GEIN Features Start ---
+    user_agent: string;
+    session_duration_sec: number;
+    is_vpn: boolean;
+    is_tor: boolean;
+    browser_language: string;
+    payment_method_type: 'card' | 'bank_transfer' | 'crypto' | 'wallet';
+    card_bin: string;
+    card_last4: string;
+    card_brand: 'Visa' | 'Mastercard' | 'Amex';
+    is_3d_secure: boolean;
+    feature_1: number; feature_2: string; feature_3: boolean; feature_4: number; feature_5: string;
+    feature_6: number; feature_7: string; feature_8: boolean; feature_9: number; feature_10: string;
+    // --- GEIN Features End ---
 }
 
 interface ExpandedStripeCharge extends StripeCharge {
     metadata: TransactionMetadata;
-    type: 'charge' | 'payout' | 'refund';
+    type: 'charge' | 'payout' | 'refund' | 'fee';
+    // --- GEIN Features Start ---
+    fraud_details: {
+        user_report: 'safe' | 'fraudulent';
+        stripe_report: 'safe' | 'fraudulent';
+    };
+    dispute_status: 'won' | 'lost' | 'under_review' | 'none';
+    payout_id: string | null;
+    reversal_id: string | null;
+    fee_details: { amount: number; currency: string; type: 'stripe_fee' | 'application_fee' }[];
+    source_of_funds: 'credit' | 'debit' | 'prepaid';
+    network_status: 'available' | 'degraded' | 'offline';
+    processing_latency_ms: number;
+    feature_11: number; feature_12: string; feature_13: boolean; feature_14: number; feature_15: string;
+    feature_16: number; feature_17: string; feature_18: boolean; feature_19: number; feature_20: string;
+    // --- GEIN Features End ---
 }
 
 interface CustomerNote {
     id: string;
     text: string;
     timestamp: number;
-    author: 'AI System' | 'Support Agent' | 'Compliance Bot';
+    author: 'AI System' | 'Support Agent' | 'Compliance Bot' | 'Gein Engine';
 }
 
 interface ExpandedStripeCustomer extends StripeCustomer {
     notes: CustomerNote[];
-    segment: 'VIP' | 'High-Value' | 'Standard' | 'At-Risk';
+    segment: 'VIP' | 'High-Value' | 'Standard' | 'At-Risk' | 'Dormant';
     last_login_ip: string;
+    // --- GEIN Features Start ---
+    kyc_status: 'verified' | 'pending' | 'failed' | 'unverified';
+    lifetime_value: number;
+    average_order_value: number;
+    churn_probability: number; // 0-1
+    marketing_consent: boolean;
+    last_contacted_date: number;
+    support_ticket_count: number;
+    behavioral_score: number; // 0-1000
+    feature_21: number; feature_22: string; feature_23: boolean; feature_24: number; feature_25: string;
+    feature_26: number; feature_27: string; feature_28: boolean; feature_29: number; feature_30: string;
+    feature_31: number; feature_32: string; feature_33: boolean; feature_34: number; feature_35: string;
+    feature_36: number; feature_37: string; feature_38: boolean; feature_39: number; feature_40: string;
+    // --- GEIN Features End ---
+}
+
+interface ExpandedStripeSubscription extends StripeSubscription {
+    // --- GEIN Features Start ---
+    mrr: number; // Monthly Recurring Revenue
+    arr: number; // Annual Recurring Revenue
+    churn_date: number | null;
+    activation_channel: 'organic' | 'paid' | 'referral';
+    feature_41: number; feature_42: string; feature_43: boolean; feature_44: number; feature_45: string;
+    feature_46: number; feature_47: string; feature_48: boolean; feature_49: number; feature_50: string;
+    // --- GEIN Features End ---
 }
 
 interface MockStripeData {
     balance: StripeBalance;
     charges: ExpandedStripeCharge[];
     customers: ExpandedStripeCustomer[];
-    subscriptions: StripeSubscription[];
+    subscriptions: ExpandedStripeSubscription[];
     aiInsights: AIInsight[];
 }
 
@@ -66,6 +120,13 @@ const generateHighVolumeMockStripeData = (): MockStripeData => {
         const status = ['succeeded', 'pending', 'failed'][i % 5];
         const amount = Math.floor(Math.random() * 500000) + 10000;
         const risk_score = Math.floor(Math.random() * 100);
+        const chargeType = Math.random();
+        let type: 'charge' | 'payout' | 'refund' | 'fee';
+        if (chargeType > 0.8) type = 'payout';
+        else if (chargeType > 0.7) type = 'refund';
+        else if (chargeType > 0.65) type = 'fee';
+        else type = 'charge';
+
         return {
             id: `ch_3Pabcde${i + Date.now()}`,
             amount: amount,
@@ -74,14 +135,36 @@ const generateHighVolumeMockStripeData = (): MockStripeData => {
             created: Math.floor(Date.now() / 1000) - i * 1800, // Higher frequency
             description: `Quantum Asset Transfer #${i + 1} - SKU ${String.fromCharCode(65 + (i % 26))}${i % 100}`,
             customer_id: `cus_${Math.floor(Math.random() * 100)}`,
-            type: Math.random() > 0.8 ? 'payout' : 'charge',
+            type: type,
             metadata: {
                 ip_address: `2${Math.floor(Math.random() * 55)}.1${Math.floor(Math.random() * 255)}.10.5`,
                 geo_location: geoLocations[i % geoLocations.length],
                 device_fingerprint: `fp_${(Math.random() + 1).toString(36).substring(2)}`,
                 risk_score: risk_score,
                 risk_vector: risk_score > 85 ? 'PROXY_DETECTED' : risk_score > 60 ? 'VELOCITY_SPIKE' : 'NORMAL',
-            }
+                user_agent: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_${i%7}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/12${i%5}.0.0.0 Safari/537.36`,
+                session_duration_sec: Math.floor(Math.random() * 1800) + 30,
+                is_vpn: Math.random() > 0.95,
+                is_tor: Math.random() > 0.99,
+                browser_language: ['en-US', 'en-GB', 'es-ES', 'de-DE'][i % 4],
+                payment_method_type: ['card', 'wallet', 'bank_transfer'][i % 3] as any,
+                card_bin: `${Math.floor(Math.random() * 900000) + 100000}`,
+                card_last4: `${Math.floor(Math.random() * 9000) + 1000}`,
+                card_brand: ['Visa', 'Mastercard', 'Amex'][i % 3] as any,
+                is_3d_secure: Math.random() > 0.3,
+                feature_1: Math.random(), feature_2: 'val', feature_3: true, feature_4: 123, feature_5: 'abc',
+                feature_6: Math.random(), feature_7: 'val', feature_8: false, feature_9: 456, feature_10: 'def',
+            },
+            fraud_details: { user_report: 'safe', stripe_report: risk_score > 80 ? 'fraudulent' : 'safe' },
+            dispute_status: status === 'failed' && Math.random() > 0.5 ? 'under_review' : 'none',
+            payout_id: type === 'payout' ? `po_${(Math.random() + 1).toString(36).substring(2)}` : null,
+            reversal_id: type === 'refund' ? `re_${(Math.random() + 1).toString(36).substring(2)}` : null,
+            fee_details: type === 'fee' ? [{ amount: Math.floor(amount * 0.029) + 30, currency, type: 'stripe_fee' }] : [],
+            source_of_funds: ['credit', 'debit', 'prepaid'][i % 3] as any,
+            network_status: 'available',
+            processing_latency_ms: Math.floor(Math.random() * 200) + 50,
+            feature_11: Math.random(), feature_12: 'val', feature_13: true, feature_14: 123, feature_15: 'abc',
+            feature_16: Math.random(), feature_17: 'val', feature_18: false, feature_19: 456, feature_20: 'def',
         };
     });
 
@@ -93,24 +176,46 @@ const generateHighVolumeMockStripeData = (): MockStripeData => {
         created: Math.floor(Date.now() / 1000) - i * 86400 * 5,
         total_spent: Math.floor(Math.random() * 1000000000),
         last_login_ip: `1${Math.floor(Math.random() * 55)}.2${Math.floor(Math.random() * 255)}.10.5`,
-        segment: ['VIP', 'High-Value', 'Standard', 'At-Risk'][i % 4] as any,
+        segment: ['VIP', 'High-Value', 'Standard', 'At-Risk', 'Dormant'][i % 5] as any,
         notes: [{
             id: `note_${i}_1`,
-            text: 'AI Insight: Customer shows high lifetime value potential. Recommend personalized outreach.',
+            text: 'Gein Engine Insight: High correlation with Segment-B7 behavioral patterns.',
             timestamp: Date.now() - 86400000 * 5,
-            author: 'AI System'
-        }]
+            author: 'Gein Engine'
+        }],
+        kyc_status: ['verified', 'pending', 'failed', 'unverified'][i % 4] as any,
+        lifetime_value: Math.floor(Math.random() * 5000000),
+        average_order_value: Math.floor(Math.random() * 50000) + 1000,
+        churn_probability: Math.random(),
+        marketing_consent: Math.random() > 0.4,
+        last_contacted_date: Math.floor(Date.now() / 1000) - i * 86400 * 2,
+        support_ticket_count: Math.floor(Math.random() * 10),
+        behavioral_score: Math.floor(Math.random() * 1000),
+        feature_21: Math.random(), feature_22: 'val', feature_23: true, feature_24: 123, feature_25: 'abc',
+        feature_26: Math.random(), feature_27: 'val', feature_28: false, feature_29: 456, feature_30: 'def',
+        feature_31: Math.random(), feature_32: 'val', feature_33: true, feature_34: 123, feature_35: 'abc',
+        feature_36: Math.random(), feature_37: 'val', feature_38: false, feature_39: 456, feature_40: 'def',
     }));
 
     const numSubscriptions = 800;
-    const subscriptions: StripeSubscription[] = Array.from({ length: numSubscriptions }, (_, i) => ({
-        id: `sub_xyz${i}`,
-        customer_id: `cus_${Math.floor(Math.random() * numCustomers)}`,
-        plan_id: `plan_q_tier_${Math.floor(Math.random() * 5) + 1}`,
-        status: ['active', 'canceled', 'past_due'][i % 3] as 'active' | 'canceled' | 'past_due',
-        current_period_end: Math.floor(Date.now() / 1000) + (i % 12) * 2592000,
-        amount: (Math.floor(Math.random() * 4) + 1) * 100000
-    }));
+    const subscriptions: ExpandedStripeSubscription[] = Array.from({ length: numSubscriptions }, (_, i) => {
+        const status = ['active', 'canceled', 'past_due'][i % 3] as 'active' | 'canceled' | 'past_due';
+        const amount = (Math.floor(Math.random() * 4) + 1) * 100000;
+        return {
+            id: `sub_xyz${i}`,
+            customer_id: `cus_${Math.floor(Math.random() * numCustomers)}`,
+            plan_id: `plan_q_tier_${Math.floor(Math.random() * 5) + 1}`,
+            status: status,
+            current_period_end: Math.floor(Date.now() / 1000) + (i % 12) * 2592000,
+            amount: amount,
+            mrr: amount,
+            arr: amount * 12,
+            churn_date: status === 'canceled' ? Math.floor(Date.now() / 1000) - (i % 30) * 86400 : null,
+            activation_channel: ['organic', 'paid', 'referral'][i % 3] as any,
+            feature_41: Math.random(), feature_42: 'val', feature_43: true, feature_44: 123, feature_45: 'abc',
+            feature_46: Math.random(), feature_47: 'val', feature_48: false, feature_49: 456, feature_50: 'def',
+        };
+    });
 
     const aiInsights: AIInsight[] = [
         {
@@ -268,6 +373,48 @@ const HFTModule: React.FC<{ initialCharges: ExpandedStripeCharge[]; formatCurren
     );
 };
 
+// --- Geopolitical & Market Risk Module ---
+const GeoRiskModule: React.FC<{ formatCurrency: (amount: number, currency: string) => string; }> = ({ formatCurrency }) => {
+    const riskHotspots = [
+        { name: 'Eastern Europe', risk: 'High', impact: 'Supply Chain', details: 'Conflict affecting payment processor availability.' },
+        { name: 'APAC Region', risk: 'Medium', impact: 'Currency Fluctuation', details: 'New regulations on cross-border transactions.' },
+        { name: 'South America', risk: 'Medium', impact: 'Political Instability', details: 'Potential for increased chargeback rates.' },
+        { name: 'North Africa', risk: 'Low', impact: 'Regulatory Watch', details: 'Monitoring changes to data localization laws.' },
+    ];
+
+    return (
+        <div className="grid grid-cols-3 gap-6">
+            <div className="col-span-2">
+                <Card title="Global Risk Hotspot Matrix" className="shadow-2xl border border-red-500/30">
+                    <div className="relative bg-gray-800 p-4 h-[500px] rounded-lg">
+                        <div className="absolute inset-0 bg-world-map-pattern opacity-10"></div>
+                        <p className="text-center text-gray-500 absolute inset-0 flex items-center justify-center">[Interactive World Map Visualization]</p>
+                        <div className="absolute top-1/4 left-3/4 transform -translate-x-1/2 -translate-y-1/2 text-center">
+                            <div className="w-4 h-4 bg-red-500 rounded-full animate-pulse"></div>
+                            <p className="text-xs text-red-300">E. Europe</p>
+                        </div>
+                        <div className="absolute top-1/2 left-3/4 transform -translate-x-1/4 -translate-y-1/2 text-center">
+                            <div className="w-3 h-3 bg-yellow-500 rounded-full animate-pulse"></div>
+                            <p className="text-xs text-yellow-300">APAC</p>
+                        </div>
+                    </div>
+                </Card>
+            </div>
+            <div className="col-span-1 space-y-6">
+                {riskHotspots.map(spot => (
+                    <Card key={spot.name} title={`${spot.name} - ${spot.impact}`} className={`border-l-4 ${spot.risk === 'High' ? 'border-red-500' : 'border-yellow-500'}`}>
+                        <p className="text-sm text-gray-300">{spot.details}</p>
+                        <div className="flex justify-between items-center mt-2 pt-2 border-t border-gray-700/50">
+                            <span className={`text-xs font-medium px-2 py-0.5 rounded ${spot.risk === 'High' ? 'text-red-300' : 'text-yellow-300'}`}>Risk Level: {spot.risk}</span>
+                            <button className="text-xs text-cyan-400 hover:text-cyan-300">View Report</button>
+                        </div>
+                    </Card>
+                ))}
+            </div>
+        </div>
+    );
+};
+
 // --- Main Dashboard View Component ---
 
 const StripeDashboardView: React.FC = () => {
@@ -277,7 +424,7 @@ const StripeDashboardView: React.FC = () => {
 
     const [isLoading, setIsLoading] = useState(true);
     const [mockData, setMockData] = useState<MockStripeData | null>(null);
-    const [activeModule, setActiveModule] = useState<'overview' | 'hft'>('overview');
+    const [activeModule, setActiveModule] = useState<'overview' | 'hft' | 'georisk'>('overview');
 
     useEffect(() => {
         if (stripeApiKey) {
@@ -305,6 +452,10 @@ const StripeDashboardView: React.FC = () => {
             newCustomers: mockData.customers.length,
             disputes: mockData.charges.filter(c => c.status === 'failed').length,
             activeSubscriptions: mockData.subscriptions.filter(s => s.status === 'active').length,
+            totalMRR: mockData.subscriptions.filter(s => s.status === 'active').reduce((sum, s) => sum + s.mrr, 0),
+            avgAOV: mockData.customers.reduce((sum, c) => sum + c.average_order_value, 0) / mockData.customers.length,
+            verifiedKYCPercent: (mockData.customers.filter(c => c.kyc_status === 'verified').length / mockData.customers.length) * 100,
+            fraudBlockRate: (mockData.charges.filter(c => c.metadata.risk_score > 85).length / mockData.charges.length) * 100,
         };
     }, [mockData]);
 
@@ -342,6 +493,8 @@ const StripeDashboardView: React.FC = () => {
         switch (activeModule) {
             case 'hft':
                 return <HFTModule initialCharges={mockData.charges} formatCurrency={formatCurrency} />;
+            case 'georisk':
+                return <GeoRiskModule formatCurrency={formatCurrency} />;
             case 'overview':
             default:
                 return (
@@ -354,11 +507,15 @@ const StripeDashboardView: React.FC = () => {
                         </section>
                         <section>
                             <h2 className="text-2xl font-bold text-white mb-4 border-b border-gray-800 pb-2">Key Performance Indicators (24H Snapshot)</h2>
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8 gap-6">
                                 <EnterpriseMetricCard title="Gross Volume (24h)" value={formatCurrency(kpis.grossVolume24h, 'usd')} trend="up" footerText={`+1.8% vs Previous Period`} colorClass="text-green-400" />
                                 <EnterpriseMetricCard title="Success Rate" value={`${kpis.successRate.toFixed(2)}%`} trend={kpis.successRate > 99 ? 'up' : 'down'} footerText={`Target: 99.5%`} colorClass="text-white" />
                                 <EnterpriseMetricCard title="New Enterprise Customers" value={kpis.newCustomers.toLocaleString()} trend="up" footerText={`+${Math.floor(Math.random() * 50)} added today`} colorClass="text-cyan-400" />
                                 <EnterpriseMetricCard title="Active Disputes" value={kpis.disputes.toString()} trend={kpis.disputes > 5 ? 'down' : 'neutral'} footerText={`Resolution SLA: 48h`} colorClass="text-red-400" />
+                                <EnterpriseMetricCard title="Total MRR" value={formatCurrency(kpis.totalMRR, 'usd')} trend="up" footerText="Recurring Revenue" colorClass="text-green-400" />
+                                <EnterpriseMetricCard title="Avg. Order Value" value={formatCurrency(kpis.avgAOV, 'usd')} trend="neutral" footerText="All Segments" colorClass="text-white" />
+                                <EnterpriseMetricCard title="KYC Verified" value={`${kpis.verifiedKYCPercent.toFixed(1)}%`} trend="up" footerText="Target: 98%" colorClass="text-cyan-400" />
+                                <EnterpriseMetricCard title="Fraud Block Rate" value={`${kpis.fraudBlockRate.toFixed(2)}%`} trend={kpis.fraudBlockRate > 2 ? 'down' : 'neutral'} footerText="Risk Engine" colorClass="text-red-400" />
                             </div>
                         </section>
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -396,6 +553,14 @@ const StripeDashboardView: React.FC = () => {
         }
     };
 
+    const navTabs = [
+        { id: 'overview', label: 'Global Overview' }, { id: 'hft', label: 'HFT & Liquidity' }, { id: 'georisk', label: 'Geopolitical Risk' },
+        { id: 'crm', label: 'CRM & Entity Mgmt' }, { id: 'riskmatrix', label: 'Risk & Compliance Matrix' }, { id: 'predictive', label: 'Predictive Analytics' },
+        { id: 'treasury', label: 'Global Treasury Ops' }, { id: 'clv', label: 'Customer Lifetime Value' }, { id: 'marketintel', label: 'Market Intelligence Hub' },
+        { id: 'supplychain', label: 'Supply Chain Finance' }, { id: 'crypto', label: 'Crypto Asset Management' },
+        ...Array.from({ length: 89 }, (_, i) => ({ id: `feat${i}`, label: `Feature Module ${i + 1}` }))
+    ];
+
     return (
         <div className="p-8 space-y-8 bg-gray-900 min-h-screen font-sans">
             <header className="flex justify-between items-center border-b border-gray-800 pb-4">
@@ -409,11 +574,22 @@ const StripeDashboardView: React.FC = () => {
                 </div>
             </header>
 
-            <nav className="flex space-x-1 bg-gray-800 p-1 rounded-lg">
-                <button onClick={() => setActiveModule('overview')} className={`w-full text-center px-4 py-2 rounded-md font-bold transition ${activeModule === 'overview' ? 'bg-cyan-600 text-white' : 'text-gray-300 hover:bg-gray-700'}`}>Global Overview</button>
-                <button onClick={() => setActiveModule('hft')} className={`w-full text-center px-4 py-2 rounded-md font-bold transition ${activeModule === 'hft' ? 'bg-cyan-600 text-white' : 'text-gray-300 hover:bg-gray-700'}`}>HFT & Liquidity</button>
-                <button className="w-full text-center px-4 py-2 rounded-md font-bold text-gray-500 cursor-not-allowed">CRM & Entity Mgmt</button>
-                <button className="w-full text-center px-4 py-2 rounded-md font-bold text-gray-500 cursor-not-allowed">Risk & Compliance Matrix</button>
+            <nav className="flex space-x-1 bg-gray-800 p-1 rounded-lg overflow-x-auto custom-scrollbar pb-2">
+                {navTabs.map(tab => (
+                    <button
+                        key={tab.id}
+                        onClick={() => ['overview', 'hft', 'georisk'].includes(tab.id) && setActiveModule(tab.id as any)}
+                        className={`flex-shrink-0 whitespace-nowrap text-center px-4 py-2 rounded-md font-bold transition ${activeModule === tab.id
+                                ? 'bg-cyan-600 text-white'
+                                : ['overview', 'hft', 'georisk'].includes(tab.id)
+                                    ? 'text-gray-300 hover:bg-gray-700'
+                                    : 'text-gray-500 cursor-not-allowed'
+                            }`}
+                        disabled={!['overview', 'hft', 'georisk'].includes(tab.id)}
+                    >
+                        {tab.label}
+                    </button>
+                ))}
             </nav>
 
             <main>
