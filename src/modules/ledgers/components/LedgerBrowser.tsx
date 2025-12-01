@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useEffect, useCallback } from 'react';
 import { Box, Typography, List, ListItem, ListItemText, CircularProgress, Alert, Button, Pagination } from '@mui/material';
 import { Ledger, listLedgers } from '../../../api/moderntreasury';
@@ -126,3 +127,4 @@ const LedgerBrowser: React.FC<LedgerBrowserProps> = ({ onSelectLedger }) => {
 };
 
 export default LedgerBrowser;
+```
