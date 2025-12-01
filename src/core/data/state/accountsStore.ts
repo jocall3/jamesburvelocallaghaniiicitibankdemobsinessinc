@@ -1,4 +1,3 @@
-```typescript
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { AccountDetail, RoutingDetail, Counterparty, ExternalAccount, InternalAccount } from '../models';
 
@@ -103,4 +102,3 @@ export const {
 } = accountsSlice.actions;
 
 export default accountsSlice.reducer;
-```
