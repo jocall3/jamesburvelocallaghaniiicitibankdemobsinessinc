@@ -206,7 +206,7 @@ export const ComplianceOracleView = () => {
 
       if (Math.random() > 0.7) { // Occasionally add a new alert
         setRiskAlerts(prevAlerts => [
-            ...generateRiskAlerts(1), 
+            ...generateRiskAlerts(1),
             ...prevAlerts
         ].slice(0,15));
         setHighRiskAlertsToday(prev => prev + 1);
@@ -277,7 +277,7 @@ export const ComplianceOracleView = () => {
                 </ResponsiveContainer>
               </Paper>
             </Grid>
-            
+
             {/* Compliance Status */}
             <Grid item xs={12} lg={4}>
                 <Paper sx={{ p: 2, height: '400px' }}>
@@ -324,10 +324,10 @@ export const ComplianceOracleView = () => {
                           <TableCell>{alert.reason}</TableCell>
                           <TableCell>{alert.amount}</TableCell>
                           <TableCell align="center">
-                             <Chip 
-                                label={alert.riskScore} 
+                             <Chip
+                                label={alert.riskScore}
                                 size="small"
-                                sx={{ backgroundColor: getRiskScoreColor(alert.riskScore), color: '#000', fontWeight: 'bold' }} 
+                                sx={{ backgroundColor: getRiskScoreColor(alert.riskScore), color: '#000', fontWeight: 'bold' }}
                              />
                           </TableCell>
                           <TableCell>
@@ -398,5 +398,4 @@ export const ComplianceOracleView = () => {
     </ThemeProvider>
   );
 };
-
 ```
