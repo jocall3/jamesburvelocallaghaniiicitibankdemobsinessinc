@@ -180,12 +180,18 @@ interface ComplianceRule {
 
 class RulesEngineService {
   private rules: ComplianceRule[] = [];
+  private readonly MAX_RULES = 10000;
 
   /**
    * Adds a new compliance rule to the engine.
    * @param rule The compliance rule to add.
    */
   addRule(rule: ComplianceRule): void {
+    if (this.rules.length >= this.MAX_RULES) {
+      console.error(`Cannot add rule ${rule.id}: Maximum number of rules (${this.MAX_RULES}) reached.`);
+      return;
+    }
+
     if (this.rules.some(r => r.id === rule.id)) {
       console.warn(`Rule with ID "${rule.id}" already exists. Overwriting.`);
       this.rules = this.rules.filter(r => r.id !== rule.id);
