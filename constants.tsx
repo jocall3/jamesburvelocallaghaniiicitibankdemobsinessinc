@@ -5,7 +5,8 @@ import {
     Briefcase, Globe, DollarSign, Link, Cpu, Lock, Send, Wallet, Home,
     Receipt, Users, LineChart, Network, Bot, History, Monitor, Gauge,
     BrainCircuit, Atom, KeyRound, Newspaper, MessageSquare, Code, Webhook,
-    Book, UserCog, Bell, Palette, Landmark, ArrowRightLeft
+    Book, UserCog, Bell, Palette, Landmark, ArrowRightLeft, Layers, Database,
+    Share2, Zap, SlidersHorizontal, ImagePlus, FastForward, Braces
 } from 'lucide-react';
 
 export type NavItem = {
@@ -120,6 +121,51 @@ export const NAV_ITEMS: NavItem[] = [
         ]
     },
     
+    { type: 'divider', label: 'divider' },
+    { type: 'header', label: 'GEIN Core' },
+    { id: View.GeinDashboard, label: 'GEIN Dashboard', icon: <Cpu /> },
+    {
+        label: 'Data Layers',
+        icon: <Layers />,
+        items: [
+            { title: 'Raw Ingestion', view: View.GeinLayer1, icon: <Database /> },
+            { title: 'Semantic Analysis', view: View.GeinLayer2, icon: <BrainCircuit /> },
+            { title: 'Predictive Modeling', view: View.GeinLayer3, icon: <TrendingUp /> },
+        ]
+    },
+    {
+        label: 'Interaction Matrix',
+        icon: <Network />,
+        items: [
+            { title: 'Node Visualizer', view: View.GeinNodeVisualizer, icon: <Share2 /> },
+            { title: 'Flow Dynamics', view: View.GeinFlowDynamics, icon: <Zap /> },
+            { title: 'Cross-Sector Correlations', view: View.GeinCorrelations, icon: <Link /> },
+        ]
+    },
+
+    { type: 'divider', label: 'divider' },
+    { type: 'header', label: 'Gemini 2.5 Integration' },
+    { id: View.GeminiControlPanel, label: 'Gemini Control Panel', icon: <Bot /> },
+    {
+        label: 'Model Configuration',
+        icon: <Settings />,
+        items: [
+            { title: 'Thinking Budget', view: View.GeminiThinkingBudget, icon: <Gauge /> },
+            { title: 'System Instructions', view: View.GeminiSystemInstructions, icon: <Book /> },
+            { title: 'Generation Parameters', view: View.GeminiGenParams, icon: <SlidersHorizontal /> },
+        ]
+    },
+    {
+        label: 'API Features',
+        icon: <Code />,
+        items: [
+            { title: 'Multimodal Inputs', view: View.GeminiMultimodal, icon: <ImagePlus /> },
+            { title: 'Streaming Responses', view: View.GeminiStreaming, icon: <FastForward /> },
+            { title: 'Chat Conversations', view: View.GeminiChat, icon: <MessageSquare /> },
+            { title: 'Structured Output', view: View.GeminiStructuredOutput, icon: <Braces /> },
+        ]
+    },
+
     { type: 'divider', label: 'divider' },
     { type: 'header', label: 'System' },
     { id: View.SecurityCenter, label: 'Security Center', icon: <Lock /> },
