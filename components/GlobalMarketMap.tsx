@@ -1,4 +1,3 @@
-```typescript
 import React, { useState, useEffect, useReducer, useMemo, useCallback } from 'react';
 import {
   ComposedChart,
@@ -525,3 +524,4 @@ const GeopoliticalDashboardView: React.FC<{ regions: { [key in Region]: RegionDa
                         <XAxis dataKey="name" stroke="#9CA3AF" />
                         <YAxis yAxisId="left" orientation="left" stroke="#EC4899" label={{ value: 'Risk %', angle: -90, position: 'left', fill: '#EC4899' }} />
                         <YAxis yAxisId="right" orientation="right" stroke
+        ---
