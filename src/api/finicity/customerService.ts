@@ -139,7 +139,7 @@ export class CustomerService {
   /**
    * Completely remove a customer from the system. This will remove the customer and all associated accounts and transactions.
    *
-   * âš ï¸  Use this service carefully! It will not pause for confirmation before performing the operation!
+   * ⚠️ Use this service carefully! It will not pause for confirmation before performing the operation!
    *
    * @param customerId A customer ID.
    * @returns A promise that resolves when the operation is complete.
