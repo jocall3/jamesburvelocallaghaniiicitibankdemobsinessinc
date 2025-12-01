@@ -167,6 +167,53 @@ export const NAV_ITEMS: NavItem[] = [
     },
 
     { type: 'divider', label: 'divider' },
+    { type: 'header', label: 'Plaid Integration' },
+    {
+        label: 'Core Exchange',
+        icon: <ArrowRightLeft />,
+        items: [
+            { title: 'Auth', view: View.PlaidAuth, icon: <KeyRound /> },
+            { title: 'Transactions', view: View.PlaidTransactions, icon: <ArrowRightLeft /> },
+            { title: 'Balance', view: View.PlaidBalance, icon: <Gauge /> },
+            { title: 'Investments', view: View.PlaidInvestments, icon: <TrendingUp /> },
+            { title: 'Liabilities', view: View.PlaidLiabilities, icon: <Receipt /> },
+        ]
+    },
+    {
+        label: 'Payment Enablement',
+        icon: <Send />,
+        items: [
+            { title: 'Transfer', view: View.PlaidTransfer, icon: <Send /> },
+            { title: 'Signal', view: View.PlaidSignal, icon: <Zap /> },
+            { title: 'Wallet', view: View.PlaidWallet, icon: <Wallet /> },
+        ]
+    },
+    {
+        label: 'Asset Reports',
+        icon: <Newspaper />,
+        items: [
+            { title: 'Asset Reports', view: View.PlaidAssetReport, icon: <Newspaper /> },
+        ]
+    },
+    {
+        label: 'CRA / Check',
+        icon: <Shield />,
+        items: [
+            { title: 'Income & Verification', view: View.PlaidIncome, icon: <DollarSign /> },
+            { title: 'Bank Statements', view: View.PlaidStatements, icon: <Book /> },
+            { title: 'Identity Verification', view: View.PlaidIdentity, icon: <UserCog /> },
+        ]
+    },
+    {
+        label: 'Developer Tools',
+        icon: <Code />,
+        items: [
+            { title: 'Sandbox', view: View.PlaidSandbox, icon: <Braces /> },
+            { title: 'Institutions', view: View.PlaidInstitutions, icon: <Landmark /> },
+        ]
+    },
+
+    { type: 'divider', label: 'divider' },
     { type: 'header', label: 'System' },
     { id: View.SecurityCenter, label: 'Security Center', icon: <Lock /> },
     { 
