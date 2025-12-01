@@ -1,5 +1,6 @@
+```ts
 import { Injectable, Logger } from '@nestjs/common';
-import * as xml2js from 'xml2js';
+import *as xml2js from 'xml2js';
 import { Parser } from 'xml2js';
 
 // --- Placeholder/External Types for CAMT Messages ---
@@ -41,10 +42,10 @@ interface ValidationResult {
  * This service is responsible for validating the parsed XML against the ISO 20022 schema.
  */
 export interface ValidationService {
-    validatePayload(payload: unknown, messageType: string): ValidationResult;
+  validatePayload(payload: unknown, messageType: string): ValidationResult;
 }
 
-// NOTE: In a complete project structure, the concrete implementation of ValidationService 
+// NOTE: In a complete project structure, the concrete implementation of ValidationService
 // (e.g., using a schema library) would be defined elsewhere and injected.
 // We assume it is provided via dependency injection (DI) in this service file.
 
@@ -60,10 +61,10 @@ export class CamtIngestionService {
    */
   constructor(private readonly validationService: ValidationService) {
     // Configure xml2js to handle ISO 20022 XML structure
-    this.parser = new xml2js.Parser({ 
-        explicitArray: false, 
-        // Remove namespace prefixes (e.g., 'Document' instead of 'urn:iso:std:iso:20022:tech:xsd:camt.053.001.04:Document')
-        tagNameProcessors: [xml2js.processors.stripPrefix] 
+    this.parser = new xml2js.Parser({
+      explicitArray: false,
+      // Remove namespace prefixes (e.g., 'Document' instead of 'urn:iso:std:iso:20022:tech:xsd:camt.053.001.04:Document')
+      tagNameProcessors: [xml2js.processors.stripPrefix]
     });
   }
 
@@ -82,8 +83,8 @@ export class CamtIngestionService {
     this.logger.log('Starting CAMT message ingestion.');
 
     if (!xmlData || xmlData.trim() === '') {
-        this.logger.error('Input XML data is empty.');
-        throw new Error('Input data required.');
+      this.logger.error('Input XML data is empty.');
+      throw new Error('Input data required.');
     }
 
     // 1. Parse XML
@@ -108,7 +109,7 @@ export class CamtIngestionService {
   private async parseXml(xmlData: string): Promise<CamtMessageEnvelope> {
     try {
       const parsed = await this.parser.parseStringPromise(xmlData);
-      
+
       if (!parsed || typeof parsed !== 'object') {
         throw new Error('Parsed XML resulted in an invalid object structure.');
       }
@@ -127,12 +128,12 @@ export class CamtIngestionService {
    */
   private identifyMessageType(parsedXml: CamtMessageEnvelope): string {
     const doc = parsedXml.Document;
-    
+
     if (!doc) {
       throw new Error('XML structure is missing the Document element.');
     }
 
-    // Determine type based on the presence of the root payload element 
+    // Determine type based on the presence of the root payload element
     // (names are stripped of namespaces by xml2js configuration)
     if (doc.BkToCstmrStmt) {
       return 'camt.053.001.04';
@@ -153,7 +154,7 @@ export class CamtIngestionService {
   private extractAndValidateMessage(parsedXml: CamtMessageEnvelope, messageType: string): unknown {
     const doc = parsedXml.Document;
     let payload: unknown;
-    
+
     // Extract payload based on type
     if (messageType.startsWith('camt.053')) {
       payload = doc?.BkToCstmrStmt;
@@ -161,10 +162,10 @@ export class CamtIngestionService {
       payload = doc?.BkToCstmrDbtCdtNtfctn;
     } else if (messageType.startsWith('camt.052')) {
       payload = doc?.BkToCstmrAcctRpt;
-    } 
+    }
 
     if (!payload) {
-        throw new Error(`Could not extract expected payload structure for ${messageType}.`);
+      throw new Error(`Could not extract expected payload structure for ${messageType}.`);
     }
 
     const validationResult = this.validationService.validatePayload(payload, messageType);
