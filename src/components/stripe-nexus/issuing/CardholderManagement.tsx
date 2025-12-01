@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useCallback, useMemo } from 'react';
 
 // --- Types based on the Stripe resource structure ---
@@ -266,3 +267,4 @@ const CardholderManagement: React.FC = () => {
 };
 
 export default CardholderManagement;
+```
