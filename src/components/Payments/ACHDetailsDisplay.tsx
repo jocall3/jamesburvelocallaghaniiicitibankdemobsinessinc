@@ -1,3 +1,4 @@
+```typescript
 import React from 'react';
 import { ACHDetails } from '../../api'; // Assuming 'api' module contains the generated schemas/types
 
@@ -34,7 +35,7 @@ const ACHDetailsDisplay: React.FC<ACHDetailsDisplayProps> = ({
   // Helper function to obscure numbers securely
   const obscureNumber = (num: string | undefined): string => {
     if (!num) return 'N/A';
-    if (num.length <= 4) return `****`;
+    if (num.length <= 4) return '****';
     const visibleLength = 4;
     return `****${num.slice(-visibleLength)}`;
   };
@@ -59,7 +60,9 @@ const ACHDetailsDisplay: React.FC<ACHDetailsDisplayProps> = ({
         <div className="flex justify-between items-center border-b pb-2">
           <span className="text-sm font-medium text-gray-600">Routing Number:</span>
           <span
-            className={`font-mono text-base ${showFullDetails ? 'text-green-700' : 'text-red-500'}`}
+            className={`font-mono text-base ${
+              showFullDetails ? 'text-green-700' : 'text-red-500'
+            }`}
             data-testid="routing-number"
           >
             {displayRoutingNumber}
@@ -69,7 +72,9 @@ const ACHDetailsDisplay: React.FC<ACHDetailsDisplayProps> = ({
         <div className="flex justify-between items-center">
           <span className="text-sm font-medium text-gray-600">Account Number:</span>
           <span
-            className={`font-mono text-base ${showFullDetails ? 'text-green-700' : 'text-red-500'}`}
+            className={`font-mono text-base ${
+              showFullDetails ? 'text-green-700' : 'text-red-500'
+            }`}
             data-testid="account-number"
           >
             {displayAccountNumber}
