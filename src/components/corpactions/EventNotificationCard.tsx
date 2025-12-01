@@ -1,21 +1,32 @@
-```tsx
 import React from 'react';
-import { Box, Typography, Card, CardContent, Divider } from '@mui/material';
+import { Box, Typography, Card, CardContent, Divider, Grid } from '@mui/material';
 import { ExternalCorporateActionEventType1Code } from '../../iso20022'; // Assuming this is the correct import path
 
 interface EventNotificationCardProps {
   event: {
     corporateActionEventType?: ExternalCorporateActionEventType1Code;
-    // Add other relevant properties from the data source here,
-    // for example:
-    //  eventDescription?: string;
-    //  recordDate?: string;
-    //  paymentDate?: string;
+    eventDescription?: string;
+    recordDate?: string;
+    paymentDate?: string;
+    securityIdentification?: string;
+    cashAmount?: number;
+    currency?: string;
+    quantity?: number;
+    // Add other relevant properties from the data source here
   };
 }
 
 const EventNotificationCard: React.FC<EventNotificationCardProps> = ({ event }) => {
-  const { corporateActionEventType } = event;
+  const {
+    corporateActionEventType,
+    eventDescription,
+    recordDate,
+    paymentDate,
+    securityIdentification,
+    cashAmount,
+    currency,
+    quantity
+  } = event;
 
   // Function to get the description based on the code (assuming it's a string)
   const getEventDescription = (code?: ExternalCorporateActionEventType1Code): string => {
@@ -164,41 +175,57 @@ const EventNotificationCard: React.FC<EventNotificationCardProps> = ({ event }) 
     }
   };
 
+  const formattedCashAmount = cashAmount !== undefined && currency ? `${cashAmount.toFixed(2)} ${currency}` : 'N/A';
+  const formattedQuantity = quantity !== undefined ? quantity.toLocaleString() : 'N/A';
+
+  const renderDetail = (label: string, value: string | undefined | null) => {
+    if (value === undefined || value === null || value === '') return null;
+    return (
+      <Grid item xs={6} sm={4}>
+        <Typography variant="body2" color="textSecondary">{label}:</Typography>
+        <Typography variant="body2" sx={{ wordBreak: 'break-word' }}>{value}</Typography>
+      </Grid>
+    );
+  };
+
+  const cardTitle = getEventDescription(corporateActionEventType);
+
   return (
-    <Card sx={{ mb: 2, border: '1px solid #e0e0e0' }}>
+    <Card sx={{ mb: 2, border: '1px solid #e0e0e0', boxShadow: 3 }}>
       <CardContent>
-        <Typography variant="h6" component="div" sx={{ mb: 1 }}>
-          {getEventDescription(corporateActionEventType)}
+        <Typography variant="h6" component="div" sx={{ mb: 1, fontWeight: 'bold', color: '#1976d2' }}>
+          {cardTitle}
         </Typography>
+        
+        {corporateActionEventType && (
+          <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mb: 1 }}>
+            Event Code: {corporateActionEventType}
+          </Typography>
+        )}
+
         <Divider sx={{ my: 1 }} />
-        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-          {/* Example Display - replace with dynamic content */}
-          {/*
-            <Typography variant="body2">
-              Event Type: {corporateActionEventType || 'N/A'}
-            </Typography>
-            <Typography variant="body2">
-              Record Date: {event.recordDate || 'N/A'}
-            </Typography>
-            <Typography variant="body2">
-              Payment Date: {event.paymentDate || 'N/A'}
-            </Typography>
-          */}
+        
+        <Grid container spacing={2}>
+          {eventDescription && renderDetail("Description", eventDescription)}
+          {securityIdentification && renderDetail("Security ID", securityIdentification)}
+          {recordDate && renderDetail("Record Date", recordDate)}
+          {paymentDate && renderDetail("Payment Date", paymentDate)}
+          
+          {/* Financial Details */}
+          {cashAmount !== undefined && currency && renderDetail("Cash Amount", formattedCashAmount)}
+          {quantity !== undefined && renderDetail("Quantity", formattedQuantity)}
+        </Grid>
 
-          {/* Replace the above with the actual event details.  For example: */}
-
-          {corporateActionEventType && (
-            <Typography variant="body2">
-              Event Code: {corporateActionEventType}
+        {/* Optional: Display raw code if description is generic */}
+        {cardTitle === "Unknown Event" && corporateActionEventType && (
+            <Typography variant="body2" color="error" sx={{ mt: 2 }}>
+                Raw Code: {corporateActionEventType}
             </Typography>
-          )}
-        </Box>
-        {/* You can add more specific information here,
-          like event description or any other relevant fields from your data */}
+        )}
+
       </CardContent>
     </Card>
   );
 };
 
 export default EventNotificationCard;
-```
