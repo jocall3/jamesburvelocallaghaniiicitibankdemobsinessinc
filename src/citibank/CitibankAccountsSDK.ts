@@ -1,3 +1,4 @@
+```typescript
 export interface EncryptedAccountRoutingNumber {
   encryptedAccountNumber?: {
     encryptedPayload?: {
@@ -340,15 +341,43 @@ export interface ErrorResponse {
 // --- API Client (SDK) ---
 import axios from 'axios';
 
+/**
+ * @fileoverview This file defines the Citibank Accounts API client.
+ * It provides methods to interact with the Citibank Accounts API.
+ */
+
+/**
+ * @class AccountsAPI
+ * @classdesc A client for interacting with the Citibank Accounts API.
+ */
 export class AccountsAPI {
   private baseURL: string;
   private client_id: string;
 
+  /**
+   * @constructor
+   * @param {string} baseURL The base URL for the Citibank Accounts API.
+   * @param {string} client_id The client ID for authentication.
+   */
   constructor(baseURL: string, client_id: string) {
     this.baseURL = baseURL;
     this.client_id = client_id;
   }
 
+  /**
+   * @async
+   * @function request
+   * @private
+   * @param {'GET' | 'POST' | 'PUT' | 'DELETE'} method The HTTP method.
+   * @param {string} path The API endpoint path.
+   * @param {string} accessToken The access token for authentication.
+   * @param {string} uuid A UUID for the request.
+   * @param {Record<string, any>} [queryParams] Query parameters for the request.
+   * @param {any} [body] The request body.
+   * @param {string} [clientDetails] Optional client details header.
+   * @returns {Promise<T>} The response data.
+   * @throws {Error} If the request fails.
+   */
   private async request<T>(
     method: 'GET' | 'POST' | 'PUT' | 'DELETE',
     path: string,
@@ -403,9 +432,10 @@ export class AccountsAPI {
   /**
    * Retrieve details of all accounts
    * Returns account details for all accounts held by Citi customers who have authorized your app.
-   * @param accessToken The most recent Authorization token.
-   * @param uuid 128 bit random UUID generated uniquely for every request
-   * @param clientDetails This field is used to capture device,browser and network information.
+   * @param {string} accessToken The most recent Authorization token.
+   * @param {string} uuid 128 bit random UUID generated uniquely for every request
+   * @param {string} [clientDetails] This field is used to capture device,browser and network information.
+   * @returns {Promise<AccountsGroupDetailsList>}
    */
   public async getAccountDetails(
     accessToken: string,
@@ -418,10 +448,11 @@ export class AccountsAPI {
 
   /**
    * Retrieve routing number(clear text) and encrypted account number of a specific account
-   * @param accountId Encrypted Account token or account guid
-   * @param accessToken Oauth Header
-   * @param uuid 128 bit random UUID generated uniquely for every request
-   * @param clientDetails This field is used to capture device,browser and network information.
+   * @param {string} accountId Encrypted Account token or account guid
+   * @param {string} accessToken Oauth Header
+   * @param {string} uuid 128 bit random UUID generated uniquely for every request
+   * @param {string} [clientDetails] This field is used to capture device,browser and network information.
+   * @returns {Promise<EncryptedAccountRoutingNumber>}
    */
   public async getEncryptedAccountRoutingNumber(
     accountId: string,
@@ -436,12 +467,13 @@ export class AccountsAPI {
   /**
    * Retrieve transactions
    * Returns an array of transactions for the specified account.
-   * @param accountId Temporary unique identifier associated with an account
-   * @param transactionFromDate Starting range for transaction date in ISO 8601 date format 'YYYY-MM-DD'.
-   * @param accessToken The Authorization Token received in earlier API call.
-   * @param uuid A 128 bit universally unique identifier (UUID) that you generate for every request.
-   * @param transactionToDate End range for transaction date in ISO 8601 date format 'YYYY-MM-DD'.
-   * @param clientDetails This field is used to capture device,browser and network information.
+   * @param {string} accountId Temporary unique identifier associated with an account
+   * @param {string} transactionFromDate Starting range for transaction date in ISO 8601 date format 'YYYY-MM-DD'.
+   * @param {string} accessToken The Authorization Token received in earlier API call.
+   * @param {string} uuid A 128 bit universally unique identifier (UUID) that you generate for every request.
+   * @param {string} [transactionToDate] End range for transaction date in ISO 8601 date format 'YYYY-MM-DD'.
+   * @param {string} [clientDetails] This field is used to capture device,browser and network information.
+   * @returns {Promise<GetAccountTransactionsResp>}
    */
   public async getAccountTransactions(
     accountId: string,
@@ -459,3 +491,4 @@ export class AccountsAPI {
     return this.request<GetAccountTransactionsResp>('GET', path, accessToken, uuid, queryParams, undefined, clientDetails);
   }
 }
+```
