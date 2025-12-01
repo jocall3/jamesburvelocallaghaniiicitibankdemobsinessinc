@@ -17,7 +17,7 @@ export const AccountsService = {
    * accounts returned are accessible by a single set of credentials on a
    * single institution.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @param institutionLoginId The institution login ID
    * @returns A promise of the customer accounts
@@ -41,7 +41,7 @@ export const AccountsService = {
    * the account records to check for an updated aggregation attempt date to
    * know when the refresh is complete.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @param institutionLoginId The institution login ID
    * @returns A promise of the refreshed customer accounts
@@ -64,7 +64,7 @@ export const AccountsService = {
    * Note: This service will be used for dynamic billing tiers ASD, AFD and
    * ATD.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @param institutionLoginId The institution login ID
    * @returns A promise that resolves when the operation is complete
@@ -82,7 +82,7 @@ export const AccountsService = {
    * Remove from Finicity aggregation the set of accounts matching the
    * institution login ID.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @param institutionLoginId The institution login ID
    * @returns A promise that resolves when the operation is complete
@@ -99,7 +99,7 @@ export const AccountsService = {
   /**
    * Get a customer account by ID.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @param accountId The account ID
    * @returns A promise of the customer account
@@ -116,7 +116,7 @@ export const AccountsService = {
   /**
    * Remove the given account from Finicity aggregation.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @param accountId The account ID
    * @returns A promise that resolves when the operation is complete
@@ -130,7 +130,7 @@ export const AccountsService = {
   /**
    * Get all accounts owned by the given customer.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @param params Query parameters
    * @returns A promise of the customer accounts
@@ -157,7 +157,7 @@ export const AccountsService = {
    * the account records to check for an updated aggregation attempt date to
    * know when the refresh is complete.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @returns A promise of the refreshed customer accounts
    */
@@ -172,7 +172,7 @@ export const AccountsService = {
    * Note: This service will be used for dynamic billing tiers ASD, AFD and
    * ATD.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @returns A promise that resolves when the operation is complete
    */
@@ -184,7 +184,7 @@ export const AccountsService = {
    * Get all active accounts owned by the given customer at the given
    * institution.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @param institutionId The institution ID
    * @returns A promise of the customer accounts
@@ -203,7 +203,7 @@ export const AccountsService = {
    * ID, returning only basic information of active accounts owned by the
    * given customer at the given institution.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @param institutionId The institution ID
    * @returns A promise of the simple customer accounts
@@ -222,7 +222,7 @@ export const AccountsService = {
    * Login ID, returning only basic information of all active accounts owned
    * by the given customer at the given institution login ID.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @param institutionLoginId The institution login ID
    * @returns A promise of the simple customer accounts
@@ -240,7 +240,7 @@ export const AccountsService = {
    * This API is a lighter version of Get Customer Accounts by ID, returning
    * only basic information of a customer account.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @param accountId The account ID
    * @returns A promise of the simple customer account
@@ -258,7 +258,7 @@ export const AccountsService = {
    * This API is a lighter version of Get Customer Accounts, returning only
    * basic information of all active customer accounts.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @returns A promise of the simple customer accounts
    */
@@ -281,7 +281,7 @@ export const AccountsService = {
    * the account records to check for an updated aggregation attempt date to
    * know when the refresh is complete.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @param accountId The account ID
    * @param body Optional request body
@@ -305,7 +305,7 @@ export const AccountsService = {
    *
    * This API returns a list of accounts for the given institution login ID.
    *
-   * _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
+   * _Supported regions_: ![ðŸ‡ºðŸ‡¸](https://flagcdn.com/20x15/us.png)
    * @param customerId A customer ID
    * @param institutionLoginId The institution login ID
    * @returns A promise of the migrated customer accounts
