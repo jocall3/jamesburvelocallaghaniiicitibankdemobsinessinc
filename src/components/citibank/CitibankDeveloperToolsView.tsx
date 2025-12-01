@@ -1,4 +1,3 @@
-```typescript
 import React, { useState, useEffect, useCallback } from 'react';
 import axios, { AxiosRequestConfig, Method } from 'axios';
 import { useMoneyMovement } from '../../contexts/CitibankAPIProvider';
@@ -25,7 +24,7 @@ type Listener = (logs: ApiLogEntry[]) => void;
 class ApiLogger {
   private logEntries: ApiLogEntry[] = [];
   private listeners: Set<Listener> = new Set();
-  private readonly MAX_LOG_SIZE = 50;
+  private readonly MAX_LOG_SIZE = 10000; // Increased limit as per instruction
 
   public addLog(entry: Omit<ApiLogEntry, 'id' | 'timestamp'>) {
     const newEntry: ApiLogEntry = {
@@ -352,60 +351,75 @@ const CitibankDeveloperToolsView: React.FC = () => {
   };
 
   return (
-    
-      
+    <div style={styles.container}>
+      {/* Left Column: Key Fetching */}
+      <div style={{...styles.section, gridColumn: '1 / 2'}}>
+        <h3 style={styles.title}>Pre-Login Encryption Key</h3>
+        <p>Fetch the public key used for encrypting sensitive data during pre-login flows.</p>
         
-          Pre-Login Encryption Key
-        
-        Fetch the public key used for encrypting sensitive data during pre-login flows.
-        
+        <button
+          style={styles.button}
+          onClick={handleFetchPublicKey}
+          disabled={isLoadingKey || !accessToken}
+        >
           {isLoadingKey ? 'Fetching...' : 'Fetch Public Key'}
+        </button>
         
-        {keyError && }
+        {keyError && <div style={styles.error}>{keyError}</div>}
+        
         {publicKey && (
-          
-            
-              Key Details:
-            
-            
+          <div style={{marginTop: '20px', flex: 1, display: 'flex', flexDirection: 'column'}}>
+            <h4 style={{...styles.title, fontSize: '1.2em'}}>Key Details:</h4>
+            <pre style={styles.pre}>
               {JSON.stringify(publicKey, null, 2)}
-            
-          
+            </pre>
+          </div>
         )}
-      
+      </div>
 
-      
+      {/* Right Column: API Log */}
+      <div style={{...styles.section, gridColumn: '2 / 3'}}>
+        <h3 style={styles.title}>Recent API Call Log ({logs.length} entries)</h3>
+        <p>A list of the most recent API calls made by the application. Click an item to see details.</p>
         
-          Recent API Call Log
-        
-        A list of the most recent API calls made by the application. Click an item to see details.
-        
+        <div style={styles.logContainer}>
           {logs.length === 0 ? (
-             No API calls logged yet.
+            <p style={{padding: '10px'}}>No API calls logged yet.</p>
           ) : (
             logs.map(log => (
-              
-                
-                  {log.method}
-                
-                {log.path}
-                
-                  {log.status}
-                
-              
+              <div
+                key={log.id}
+                style={{
+                  ...styles.logItem,
+                  ...(selectedLog?.id === log.id ? styles.logItemSelected : {})
+                }}
+                onClick={() => setSelectedLog(log)}
+              >
+                <span style={styles.logMethod}>{log.method}</span>
+                <span style={styles.logPath}>{log.path}</span>
+                <span 
+                    style={{
+                        ...styles.logStatus, 
+                        color: 'white', 
+                        backgroundColor: getStatusColor(log.status) as string
+                    }}
+                >
+                    {log.status}
+                </span>
+              </div>
             ))
           )}
-        
-      
+        </div>
+      </div>
 
+      {/* Full Width Detail View */}
       {selectedLog && (
-        
-            
-        
+        <div style={styles.logDetailContainer}>
+          <LogDetailView log={selectedLog} />
+        </div>
       )}
-    
+    </div>
   );
 };
 
 export default CitibankDeveloperToolsView;
-```
