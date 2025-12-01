@@ -1,4 +1,3 @@
-```tsx
 import React from 'react';
 
 const DisputeAnalysisDashboard: React.FC = () => {
@@ -12,4 +11,3 @@ const DisputeAnalysisDashboard: React.FC = () => {
 };
 
 export default DisputeAnalysisDashboard;
-```
