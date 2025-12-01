@@ -22,6 +22,18 @@ import CreditHealthView from './components/CreditHealthView';
 import APIIntegrationView from './components/APIIntegrationView';
 import SettingsView from './components/SettingsView';
 import PlaidDashboardView from './components/PlaidDashboardView';
+import PlaidAssetReportView from './components/plaid/PlaidAssetReportView';
+import PlaidAuthView from './components/plaid/PlaidAuthView';
+import PlaidBalanceView from './components/plaid/PlaidBalanceView';
+import PlaidIdentityView from './components/plaid/PlaidIdentityView';
+import PlaidIncomeView from './components/plaid/PlaidIncomeView';
+import PlaidInvestmentsView from './components/plaid/PlaidInvestmentsView';
+import PlaidLiabilitiesView from './components/plaid/PlaidLiabilitiesView';
+import PlaidPaymentInitiationView from './components/plaid/PlaidPaymentInitiationView';
+import PlaidSignalView from './components/plaid/PlaidSignalView';
+import PlaidStatementsView from './components/plaid/PlaidStatementsView';
+import PlaidTransactionsView from './components/plaid/PlaidTransactionsView';
+import PlaidTransferView from './components/plaid/PlaidTransferView';
 import StripeDashboardView from './components/StripeDashboardView';
 import MarqetaDashboardView from './components/MarqetaDashboardView';
 import SSOView from './components/SSOView';
@@ -319,6 +331,20 @@ const App: React.FC = () => {
             case View.DataNetwork: return <PlaidDashboardView />;
             case View.Payments: return <StripeDashboardView />;
             case View.CardPrograms: return <MarqetaDashboardView />;
+
+            // Plaid Integration Suite
+            case View.PlaidAssetReport: return <PlaidAssetReportView />;
+            case View.PlaidAuth: return <PlaidAuthView />;
+            case View.PlaidBalance: return <PlaidBalanceView />;
+            case View.PlaidIdentity: return <PlaidIdentityView />;
+            case View.PlaidIncome: return <PlaidIncomeView />;
+            case View.PlaidInvestments: return <PlaidInvestmentsView />;
+            case View.PlaidLiabilities: return <PlaidLiabilitiesView />;
+            case View.PlaidPaymentInitiation: return <PlaidPaymentInitiationView />;
+            case View.PlaidSignal: return <PlaidSignalView />;
+            case View.PlaidStatements: return <PlaidStatementsView />;
+            case View.PlaidTransactions: return <PlaidTransactionsView />;
+            case View.PlaidTransfer: return <PlaidTransferView />;
 
             default: return <Dashboard setActiveView={setActiveView} />;
         }
