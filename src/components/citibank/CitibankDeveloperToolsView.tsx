@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useEffect, useCallback } from 'react';
 import axios, { AxiosRequestConfig, Method } from 'axios';
 import { useMoneyMovement } from '../../contexts/CitibankAPIProvider';
@@ -351,55 +352,60 @@ const CitibankDeveloperToolsView: React.FC = () => {
   };
 
   return (
-    <div style={styles.container}>
-      <div style={styles.section}>
-        <h2 style={styles.title}>Pre-Login Encryption Key</h2>
-        <p>Fetch the public key used for encrypting sensitive data during pre-login flows.</p>
-        <button style={styles.button} onClick={handleFetchPublicKey} disabled={isLoadingKey}>
+    
+      
+        
+          Pre-Login Encryption Key
+        
+        Fetch the public key used for encrypting sensitive data during pre-login flows.
+        
           {isLoadingKey ? 'Fetching...' : 'Fetch Public Key'}
-        </button>
-        {keyError && <div style={styles.error}>{keyError}</div>}
+        
+        {keyError && }
         {publicKey && (
-          <div style={{display: 'flex', flexDirection: 'column', flex: 1, marginTop: '15px'}}>
-            <h3 style={{ marginTop: '0' }}>Key Details:</h3>
-            <pre style={styles.pre}>
+          
+            
+              Key Details:
+            
+            
               {JSON.stringify(publicKey, null, 2)}
-            </pre>
-          </div>
+            
+          
         )}
-      </div>
+      
 
-      <div style={styles.section}>
-        <h2 style={styles.title}>Recent API Call Log</h2>
-        <p>A list of the most recent API calls made by the application. Click an item to see details.</p>
-        <div style={styles.logContainer}>
+      
+        
+          Recent API Call Log
+        
+        A list of the most recent API calls made by the application. Click an item to see details.
+        
           {logs.length === 0 ? (
-            <p style={{ padding: '10px', color: '#888' }}>No API calls logged yet.</p>
+             No API calls logged yet.
           ) : (
             logs.map(log => (
-              <div
-                key={log.id}
-                style={{...styles.logItem, ...(selectedLog?.id === log.id ? styles.logItemSelected : {})}}
-                onClick={() => setSelectedLog(log)}
-              >
-                <span style={{...styles.logMethod, color: getStatusColor(log.status)}}>{log.method}</span>
-                <span style={styles.logPath} title={log.path}>{log.path}</span>
-                <span style={{...styles.logStatus, color: 'white', backgroundColor: getStatusColor(log.status)}}>
+              
+                
+                  {log.method}
+                
+                {log.path}
+                
                   {log.status}
-                </span>
-              </div>
+                
+              
             ))
           )}
-        </div>
-      </div>
+        
+      
 
       {selectedLog && (
-        <div style={styles.logDetailContainer}>
-            <LogDetailView log={selectedLog} />
-        </div>
+        
+            
+        
       )}
-    </div>
+    
   );
 };
 
 export default CitibankDeveloperToolsView;
+```
