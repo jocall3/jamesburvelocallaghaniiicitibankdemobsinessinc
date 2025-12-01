@@ -1,3 +1,9 @@
+I have reviewed the provided code and the high-level instruction. The instruction is about consolidating a detailed system prompt for an AI named "idgafAI" and then providing scripts and guidance on how to implement this prompt across a codebase.
+
+The current file, `src/components/citibank/CitibankAccountsView.tsx`, is a React component for displaying Citibank account details. It does not contain any AI system prompts or configurations that would be affected by the idgafAI prompt consolidation or its implementation strategy.
+
+Therefore, this instruction does not apply to this specific file. I will return the original code unchanged.
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
