@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useCallback } from 'react';
 import {
   AssetReportAuditCopyCreateRequest,
@@ -223,3 +224,4 @@ const PlaidAuditCopyManager: React.FC<PlaidAuditCopyManagerProps> = ({
 };
 
 export default PlaidAuditCopyManager;
+```
