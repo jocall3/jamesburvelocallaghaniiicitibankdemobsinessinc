@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link as RouterLink } from 'react-router-dom';
 import {
@@ -75,6 +76,7 @@ import {
  * @property {string | null} vendor_failure_reason
  * @property {object} originating_account_details
  * @property {object} receiving_account_details
+ * @property {object[]} history
  */
 
 const mockPaymentOrderData = {
@@ -128,7 +130,7 @@ const mockPaymentOrderData = {
     ]
 };
 
-const getPaymentOrderById = async (id) => {
+const getPaymentOrderById = async (id: string): Promise<PaymentOrder> => {
     console.log(`Fetching payment order with id: ${id}`);
     await new Promise(resolve => setTimeout(resolve, 800)); // Simulate network delay
 
@@ -142,14 +144,14 @@ const getPaymentOrderById = async (id) => {
 
 // --- HELPER & UI COMPONENTS --- //
 
-const formatCurrency = (amount, currency) => {
+const formatCurrency = (amount: number, currency: string) => {
     return new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: currency,
     }).format(amount / 100);
 };
 
-const formatDate = (dateString) => {
+const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleString('en-US', {
         year: 'numeric',
         month: 'long',
@@ -160,7 +162,7 @@ const formatDate = (dateString) => {
     });
 };
 
-const STATUS_CONFIG = {
+const STATUS_CONFIG: { [key: string]: { label: string; color: string; icon: React.ReactNode } } = {
     needs_approval: { label: 'Needs Approval', color: 'warning', icon: <Approval /> },
     approved: { label: 'Approved', color: 'info', icon: <CheckCircleOutline /> },
     pending: { label: 'Pending', color: 'warning', icon: <HourglassEmpty /> },
@@ -174,12 +176,12 @@ const STATUS_CONFIG = {
     reversed: { label: 'Reversed', color: 'error', icon: <ErrorOutline /> },
 };
 
-const StatusChip = ({ status }) => {
+const StatusChip = ({ status }: { status: string }) => {
     const config = STATUS_CONFIG[status] || { label: status, color: 'default', icon: <HelpOutline /> };
     return <Chip icon={config.icon} label={config.label} color={config.color} />;
 };
 
-const DetailItem = ({ label, value, children }) => (
+const DetailItem = ({ label, value, children }: { label: string; value?: string | number | null; children?: React.ReactNode }) => (
     <Grid item xs={12} sm={6}>
         <Typography variant="body2" color="text.secondary" gutterBottom>
             {label}
@@ -192,7 +194,7 @@ const DetailItem = ({ label, value, children }) => (
     </Grid>
 );
 
-const AccountCard = ({ title, accountId, details, to }) => (
+const AccountCard = ({ title, accountId, details, to }: { title: string; accountId: string; details?: any; to: string }) => (
     <Card variant="outlined" sx={{ height: '100%' }}>
         <CardHeader title={title} />
         <CardContent>
@@ -224,10 +226,10 @@ const AccountCard = ({ title, accountId, details, to }) => (
 // --- MAIN VIEW COMPONENT --- //
 
 export function PaymentOrderDetailsView() {
-    const { id } = useParams();
-    const [paymentOrder, setPaymentOrder] = useState(null);
+    const { id } = useParams<{ id: string }>();
+    const [paymentOrder, setPaymentOrder] = useState<PaymentOrder | null>(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState<string | null>(null);
 
     const fetchPaymentOrder = useCallback(async () => {
         if (!id) return;
@@ -236,7 +238,7 @@ export function PaymentOrderDetailsView() {
         try {
             const data = await getPaymentOrderById(id);
             setPaymentOrder(data);
-        } catch (e) {
+        } catch (e: any) {
             setError(e.message);
         } finally {
             setLoading(false);
@@ -412,3 +414,4 @@ export function PaymentOrderDetailsView() {
 }
 
 export default PaymentOrderDetailsView;
+```
