@@ -366,10 +366,10 @@ export interface CounterpartyCollectAccountRequest {
   send_email?: boolean;
   /**
    * The list of fields you want on the form. This field is optional
-   * and if it is not set, will default to [\"nameOnAccount\", \"accountType\",
-   * \"accountNumber\", \"routingNumber\", \"address\"]. The full list of options
-   * is [\"name\", \"nameOnAccount\", \"taxpayerIdentifier\", \"accountType\",
-   * \"accountNumber\", \"routingNumber\", \"address\", \"ibanNumber\", \"swiftCode\"].
+   * and if it is not set, will default to ["nameOnAccount", "accountType",
+   * "accountNumber", "routingNumber", "address"]. The full list of options
+   * is ["name", "nameOnAccount", "taxpayerIdentifier", "accountType",
+   * "accountNumber", "routingNumber", "address", "ibanNumber", "swiftCode"].
    */
   fields?: CollectAccountField[];
   /**
