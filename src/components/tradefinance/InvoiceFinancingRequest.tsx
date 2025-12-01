@@ -257,7 +257,7 @@ const schema: JSONSchema7 = {
               "SMPG"
             ] as ExternalAcceptedReason1Code[],
             "enumNames": [
-              "ADEA - Received after the servicer’s deadline. Processed on best effort basis",
+              "ADEA - Received after the servicerâs deadline. Processed on best effort basis",
               "NSTP - Instruction was not straight through processing and had to be processed manually",
               "SMPG - Instruction is accepted but does not comply with the market practice rule"
             ]
@@ -356,9 +356,9 @@ const schema: JSONSchema7 = {
               "CNBR - China Bond Repurchase Master Agreement",
               "CSDA - CSD bilateral agreement",
               "DEMA - German Master Agreement",
-              "DERD - Deutscher Rahmenvertrag für Wertpapierdarlehen",
-              "DERP - Deutscher Rahmenvertrag für Wertpapierpensionsgeschäfte",
-              "DERV - Deutscher Rahmenvertrag für Finanztermingeschäfte (DRV)",
+              "DERD - Deutscher Rahmenvertrag fÃ¼r Wertpapierdarlehen",
+              "DERP - Deutscher Rahmenvertrag fÃ¼r WertpapierpensionsgeschÃ¤fte",
+              "DERV - Deutscher Rahmenvertrag fÃ¼r FinanztermingeschÃ¤fte (DRV)",
               "EFMA - EFET Master Agreement",
               "ESRA - Contrato Marco de compraventa y Reporto de valores",
               "EUMA - European Master Agreement",
@@ -644,10 +644,10 @@ const schema: JSONSchema7 = {
               "EEEF - Estonian Financial Supervision Authority (EFSA)",
               "EUES - European Securities and Markets Authority (ESMA)",
               "ESBD - Bank of Spain (BDE)",
-              "ESCN - Comisión Nacional del Mercado de Valores (CNMV)",
+              "ESCN - ComisiÃ³n Nacional del Mercado de Valores (CNMV)",
               "FIFS - Finanssivalvonta (FSA)",
-              "FRAC - Autorité de Contrôle Prudentiel et de Résolution (ACPR)",
-              "FRAM - Autorité des Marchés Financiers (AMF)",
+              "FRAC - AutoritÃ© de ContrÃ´le Prudentiel et de RÃ©solution (ACPR)",
+              "FRAM - AutoritÃ© des MarchÃ©s Financiers (AMF)",
               "GBFS - Financial Services Authority (FSA)",
               "GBFC - Financial Conduct Authority (FCA)",
               "GBPR - Prudential Regulation Authority (PRA)",
@@ -671,7 +671,7 @@ const schema: JSONSchema7 = {
               "NOFI - Norwegian Financial Supervisory Authority (Finanstilsynet)",
               "PLKN - Polish Financial Supervisory Commission (KNF)",
               "PTBP - Banco de Portugal (BP)",
-              "PTCM - Comissão do Mercado de Valores Mobiliários (CMVM)",
+              "PTCM - ComissÃ£o do Mercado de Valores MobiliÃ¡rios (CMVM)",
               "ROAS - Romanian Financial Supervisory Authority (ASF)",
               "SEFI - Finansinspektionen (FI)",
               "SIAT - Securities Market Agency (ATVP)",
@@ -705,9 +705,8 @@ const schema: JSONSchema7 = {
             "THRE"
           ] as ExternalBalanceSubType1Code[],
             "enumNames": [
-              "ADJT - Balance to be held in the settlement account in order to comply with the average reserve due, in the event that the bank’s balance is equal to the reserve due during the remaining days of the maintenance period",
+              "ADJT - Balance to be held in the settlement account in order to comply with the average reserve due, in the event that the bankâs balance is equal to the reserve due during the remaining days of the maintenance period",
               "BCUR - Balance representing the amount in the domestic or base accounting currency",
               "BLCK - Balance representing the regulatory reserve that a financial institution must have with the account servicing institution, eg, the minimum credit balance a financial institution is to keep with its Central Bank for mandatory reserve purposes",
               "BLKD - Balance representing funds that cannot be touched by the account owner",
-              "DLOD - Balance representing the intra day overdraft granted by the Central Bank to financial institutions participating in a RTGS system",
-              "EAST - Balance representing the potential loan a Central Bank would make in cash if the collateral is pledged, eg, securities available and eligible as collateral with the Central Bank
+              "DLOD - Balance representing the intra day overdraft granted by the Central Bank to financial institutions participating in a RTGS
