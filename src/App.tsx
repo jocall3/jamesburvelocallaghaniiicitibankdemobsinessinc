@@ -1,36 +1,328 @@
 import React from 'react';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { ThemeProvider } from '@mui/material/styles';
+import { BrowserRouter as Router, Route, Routes, Outlet } from 'react-router-dom';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
-import { theme } from './theme';
-import Home from './components/Home';
-import OpenBanking from './components/OpenBanking';
-import Connect from './components/Connect';
-import Accounts from './components/Accounts';
-import Transactions from './components/Transactions';
-import Institutions from './components/Institutions';
-import Reports from './components/Reports';
-import ErrorBoundary from './components/ErrorBoundary';
+
+// Contexts
+import { AuthProvider } from './context/AuthContext';
+import { DataProvider } from './context/DataContext';
+
+// Layout
+import Sidebar from './components/Sidebar';
+import Header from './components/Header';
+
+// Top-level views from /components
+import AIAdStudioView from './components/AIAdStudioView';
+import { default as AIAdvisorView_legacy } from './components/AIAdvisorView';
+import AIInsights from './components/AIInsights';
+import { default as AlgoTradingLab_legacy } from './components/AlgoTradingLab';
+import APIIntegrationView from './components/APIIntegrationView';
+import ArtCollectibles from './components/ArtCollectibles';
+import BudgetsView from './components/BudgetsView';
+import CommoditiesExchange from './components/CommoditiesExchange';
+import ConciergeService from './components/ConciergeService';
+import CorporateCommandView from './components/CorporateCommandView';
+import CreditHealthView from './components/CreditHealthView';
+import CryptoView from './components/CryptoView';
+import Dashboard from './components/Dashboard';
+import DerivativesDesk from './components/DerivativesDesk';
+import FinancialDemocracyView from './components/FinancialDemocracyView';
+import FinancialGoalsView from './components/FinancialGoalsView';
+import ForexArena from './components/ForexArena';
+import GlobalMarketMap from './components/GlobalMarketMap';
+import ImpactTracker from './components/ImpactTracker';
+import InvestmentPortfolio from './components/InvestmentPortfolio';
+import InvestmentsView from './components/InvestmentsView';
+import LegacyBuilder from './components/LegacyBuilder';
+import LoginView from './components/LoginView';
+import MarketplaceView from './components/MarketplaceView';
+import MarqetaDashboardView from './components/MarqetaDashboardView';
+import { default as ModernTreasuryView_legacy } from './components/ModernTreasuryView';
+import OpenBankingView from './components/OpenBankingView';
+import PersonalizationView from './components/PersonalizationView';
+import PhilanthropyHub from './components/PhilanthropyHub';
+import PlaidDashboardView from './components/PlaidDashboardView';
+import PrivateEquityLounge from './components/PrivateEquityLounge';
+import QuantumAssets from './components/QuantumAssets';
+import QuantumWeaverView from './components/QuantumWeaverView';
+import RealEstateEmpire from './components/RealEstateEmpire';
+import SecurityView from './components/SecurityView';
+import SendMoneyView from './components/SendMoneyView';
+import SettingsView from './components/SettingsView';
+import SovereignWealth from './components/SovereignWealth';
+import SSOView from './components/SSOView';
+import StripeDashboardView from './components/StripeDashboardView';
+import TaxOptimizationChamber from './components/TaxOptimizationChamber';
+import TheVisionView from './components/TheVisionView';
+import { default as TransactionsView_legacy } from './components/TransactionsView';
+import VentureCapitalDesk from './components/VentureCapitalDesk';
+import WealthTimeline from './components/WealthTimeline';
+
+// Views from /src/views
+import AccountsView from './src/views/AccountsView';
+import AIAdvisorView from './src/views/AIAdvisorView';
+import AlgoTradingLabView from './src/views/AlgoTradingLabView';
+import CapitalAllocationView from './src/views/CapitalAllocationView';
+import ComplianceOracleView from './src/views/ComplianceOracleView';
+import ConductorConfigurationView from './src/views/ConductorConfigurationView';
+import CorporateActionsNexusView from './src/views/CorporateActionsNexusView';
+import DeTradeFinanceView from './src/views/DeTradeFinanceView';
+import DeveloperHubView from './src/views/DeveloperHubView';
+import FinancialAnalyticsView from './src/views/FinancialAnalyticsView';
+import GEIN_DashboardView from './src/views/GEIN_DashboardView';
+import GlobalSsiHubView from './src/views/GlobalSsiHubView';
+import ModernTreasuryView from './src/views/ModernTreasuryView';
+import SecurityComplianceView from './src/views/SecurityComplianceView';
+import StripeNexusView from './src/views/StripeNexusView';
+import TransactionsView from './src/views/TransactionsView';
+import VerificationReportsView from './src/views/VerificationReportsView';
+
+// Stripe-Nexus sub-views
+import ApiPlaygroundView from './src/views/stripe-nexus/ApiPlaygroundView';
+import BillingView from './src/views/stripe-nexus/BillingView';
+import IdentityView from './src/views/stripe-nexus/IdentityView';
+import ReportingView from './src/views/stripe-nexus/ReportingView';
+import ResourceGraphView from './src/views/stripe-nexus/ResourceGraphView';
+import TreasuryView from './src/views/stripe-nexus/TreasuryView';
+
+// Citibank component views
+import CitibankAccountProxyView from './src/components/citibank/CitibankAccountProxyView';
+import CitibankAccountsView from './src/components/citibank/CitibankAccountsView';
+import CitibankBillPayView from './src/components/citibank/CitibankBillPayView';
+import CitibankCrossBorderView from './src/components/citibank/CitibankCrossBorderView';
+import CitibankDashboardView from './src/components/citibank/CitibankDashboardView';
+import CitibankDeveloperToolsView from './src/components/citibank/CitibankDeveloperToolsView';
+import CitibankEligibilityView from './src/components/citibank/CitibankEligibilityView';
+import CitibankGlobalTransfersView from './src/components/citibank/CitibankGlobalTransfersView';
+import CitibankMultiTransferView from './src/components/citibank/CitibankMultiTransferView';
+import CitibankPayeeManagementView from './src/components/citibank/CitibankPayeeManagementView';
+import CitibankSEPATransfersView from './src/components/citibank/CitibankSEPATransfersView';
+import CitibankStandingInstructionsView from './src/components/citibank/CitibankStandingInstructionsView';
+import CitibankTransactionsView from './src/components/citibank/CitibankTransactionsView';
+import CitibankTransferView from './src/components/citibank/CitibankTransferView';
+import CitibankUnmaskedDataView from './src/components/citibank/CitibankUnmaskedDataView';
+
+// Plaid component views
+import PlaidAssetReportView from './src/components/plaid/PlaidAssetReportView';
+import PlaidAuthView from './src/components/plaid/PlaidAuthView';
+import PlaidConsentHistoryView from './src/components/plaid/PlaidConsentHistoryView';
+import PlaidCRACheckReportView from './src/components/plaid/PlaidCRACheckReportView';
+import PlaidCRALoansView from './src/components/plaid/PlaidCRALoansView';
+import PlaidCRAMonitoringView from './src/components/plaid/PlaidCRAMonitoringView';
+import PlaidIdentityView from './src/components/plaid/PlaidIdentityView';
+import PlaidInstitutionsExplorer from './src/components/plaid/PlaidInstitutionsExplorer';
+import PlaidItemManagementView from './src/components/plaid/PlaidItemManagementView';
+import PlaidMainDashboard from './src/components/plaid/PlaidMainDashboard';
+import PlaidOAuthManager from './src/components/plaid/PlaidOAuthManager';
+import PlaidRecurringTransactionsView from './src/components/plaid/PlaidRecurringTransactionsView';
+import PlaidSandboxTools from './src/components/plaid/PlaidSandboxTools';
+import PlaidStatementsView from './src/components/plaid/PlaidStatementsView';
+import PlaidTransactionEnrichmentTool from './src/components/plaid/PlaidTransactionEnrichmentTool';
+
+// Module views
+import AccountsDashboardView from './src/modules/accounts/views/AccountsDashboardView';
+import { default as AlgoTradingLabView_modules } from './src/modules/algo-trading/views/AlgoTradingLabView';
+import ConciergeServiceView from './src/modules/concierge/views/ConciergeServiceView';
+import CounterpartyDashboardView from './src/modules/counterparties/views/CounterpartyDashboardView';
+import MainDashboard from './src/modules/dashboard/views/MainDashboard';
+import InternalAccountsView from './src/modules/internal-accounts/views/InternalAccountsView';
+import { default as LedgerExplorerView_ledger } from './src/modules/ledger/views/LedgerExplorerView';
+import { default as LedgerExplorerView_ledgers } from './src/modules/ledgers/views/LedgerExplorerView';
+import PaymentOrderDetailsView from './src/modules/payments/views/PaymentOrderDetailsView';
+import ReconciliationDashboard from './src/modules/reconciliation/views/ReconciliationDashboard';
+import ReconciliationHubView from './src/modules/reconciliation/views/ReconciliationHubView';
+import FinancialReportingView from './src/modules/reporting/views/FinancialReportingView';
+import VentureCapitalDeskView from './src/modules/venture-capital/views/VentureCapitalDeskView';
+import VirtualAccountsDashboard from './src/modules/virtual-accounts/views/VirtualAccountsDashboard';
+
+// A simple ErrorBoundary
+class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    console.error("ErrorBoundary caught an error", error);
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error("Uncaught error:", error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return <h1>Something went wrong. Please check the console.</h1>;
+    }
+    return this.props.children;
+  }
+}
+
+const AppLayout = () => {
+  return (
+    <div style={{ display: 'flex', height: '100vh', backgroundColor: '#121212', color: 'white' }}>
+      <Sidebar />
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <Header />
+        <main style={{ flex: 1, overflowY: 'auto', padding: '2rem' }}>
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+};
+
+const theme = createTheme({
+  palette: {
+    mode: 'dark',
+  },
+});
 
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        <Router>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/open-banking" element={<OpenBanking />} />
-            <Route path="/connect" element={<Connect />} />
-            <Route path="/accounts" element={<Accounts />} />
-            <Route path="/transactions" element={<Transactions />} />
-            <Route path="/institutions" element={<Institutions />} />
-            <Route path="/reports" element={<Reports />} />
-            {/* Add more routes here as needed */}
-            <Route path="*" element={<Home />} /> {/* Fallback route */}
-          </Routes>
-        </Router>
-      </ThemeProvider>
+      <AuthProvider>
+        <DataProvider>
+          <ThemeProvider theme={theme}>
+            <CssBaseline />
+            <Router>
+              <Routes>
+                <Route path="/login" element={<LoginView />} />
+                <Route path="/sso" element={<SSOView />} />
+                <Route element={<AppLayout />}>
+                  <Route path="/" element={<Dashboard />} />
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  
+                  {/* Routes from /components */}
+                  <Route path="/ai-ad-studio" element={<AIAdStudioView />} />
+                  <Route path="/legacy/ai-advisor" element={<AIAdvisorView_legacy />} />
+                  <Route path="/ai-insights" element={<AIInsights />} />
+                  <Route path="/legacy/algo-trading-lab" element={<AlgoTradingLab_legacy />} />
+                  <Route path="/api-integration" element={<APIIntegrationView />} />
+                  <Route path="/art-collectibles" element={<ArtCollectibles />} />
+                  <Route path="/budgets" element={<BudgetsView />} />
+                  <Route path="/commodities-exchange" element={<CommoditiesExchange />} />
+                  <Route path="/concierge-service" element={<ConciergeService />} />
+                  <Route path="/corporate-command" element={<CorporateCommandView />} />
+                  <Route path="/credit-health" element={<CreditHealthView />} />
+                  <Route path="/crypto" element={<CryptoView />} />
+                  <Route path="/derivatives-desk" element={<DerivativesDesk />} />
+                  <Route path="/financial-democracy" element={<FinancialDemocracyView />} />
+                  <Route path="/financial-goals" element={<FinancialGoalsView />} />
+                  <Route path="/forex-arena" element={<ForexArena />} />
+                  <Route path="/global-market-map" element={<GlobalMarketMap />} />
+                  <Route path="/impact-tracker" element={<ImpactTracker />} />
+                  <Route path="/investment-portfolio" element={<InvestmentPortfolio />} />
+                  <Route path="/investments" element={<InvestmentsView />} />
+                  <Route path="/legacy-builder" element={<LegacyBuilder />} />
+                  <Route path="/marketplace" element={<MarketplaceView />} />
+                  <Route path="/marqeta-dashboard" element={<MarqetaDashboardView />} />
+                  <Route path="/legacy/modern-treasury" element={<ModernTreasuryView_legacy />} />
+                  <Route path="/open-banking" element={<OpenBankingView />} />
+                  <Route path="/personalization" element={<PersonalizationView />} />
+                  <Route path="/philanthropy-hub" element={<PhilanthropyHub />} />
+                  <Route path="/plaid-dashboard" element={<PlaidDashboardView />} />
+                  <Route path="/private-equity-lounge" element={<PrivateEquityLounge />} />
+                  <Route path="/quantum-assets" element={<QuantumAssets />} />
+                  <Route path="/quantum-weaver" element={<QuantumWeaverView />} />
+                  <Route path="/real-estate-empire" element={<RealEstateEmpire />} />
+                  <Route path="/security" element={<SecurityView />} />
+                  <Route path="/send-money" element={<SendMoneyView />} />
+                  <Route path="/settings" element={<SettingsView />} />
+                  <Route path="/sovereign-wealth" element={<SovereignWealth />} />
+                  <Route path="/stripe-dashboard" element={<StripeDashboardView />} />
+                  <Route path="/tax-optimization-chamber" element={<TaxOptimizationChamber />} />
+                  <Route path="/the-vision" element={<TheVisionView />} />
+                  <Route path="/legacy/transactions" element={<TransactionsView_legacy />} />
+                  <Route path="/venture-capital-desk" element={<VentureCapitalDesk />} />
+                  <Route path="/wealth-timeline" element={<WealthTimeline />} />
+
+                  {/* Routes from /src/views */}
+                  <Route path="/accounts" element={<AccountsView />} />
+                  <Route path="/ai-advisor" element={<AIAdvisorView />} />
+                  <Route path="/algo-trading-lab" element={<AlgoTradingLabView />} />
+                  <Route path="/capital-allocation" element={<CapitalAllocationView />} />
+                  <Route path="/compliance-oracle" element={<ComplianceOracleView />} />
+                  <Route path="/conductor-configuration" element={<ConductorConfigurationView />} />
+                  <Route path="/corporate-actions-nexus" element={<CorporateActionsNexusView />} />
+                  <Route path="/de-trade-finance" element={<DeTradeFinanceView />} />
+                  <Route path="/developer-hub" element={<DeveloperHubView />} />
+                  <Route path="/financial-analytics" element={<FinancialAnalyticsView />} />
+                  <Route path="/gein-dashboard" element={<GEIN_DashboardView />} />
+                  <Route path="/global-ssi-hub" element={<GlobalSsiHubView />} />
+                  <Route path="/modern-treasury" element={<ModernTreasuryView />} />
+                  <Route path="/security-compliance" element={<SecurityComplianceView />} />
+                  <Route path="/stripe-nexus" element={<StripeNexusView />} />
+                  <Route path="/transactions" element={<TransactionsView />} />
+                  <Route path="/verification-reports" element={<VerificationReportsView />} />
+                  
+                  {/* Stripe-Nexus sub-routes */}
+                  <Route path="/stripe-nexus/api-playground" element={<ApiPlaygroundView />} />
+                  <Route path="/stripe-nexus/billing" element={<BillingView />} />
+                  <Route path="/stripe-nexus/identity" element={<IdentityView />} />
+                  <Route path="/stripe-nexus/reporting" element={<ReportingView />} />
+                  <Route path="/stripe-nexus/resource-graph" element={<ResourceGraphView />} />
+                  <Route path="/stripe-nexus/treasury" element={<TreasuryView />} />
+                  
+                  {/* Citibank routes */}
+                  <Route path="/citibank/dashboard" element={<CitibankDashboardView />} />
+                  <Route path="/citibank/account-proxy" element={<CitibankAccountProxyView />} />
+                  <Route path="/citibank/accounts" element={<CitibankAccountsView />} />
+                  <Route path="/citibank/bill-pay" element={<CitibankBillPayView />} />
+                  <Route path="/citibank/cross-border" element={<CitibankCrossBorderView />} />
+                  <Route path="/citibank/developer-tools" element={<CitibankDeveloperToolsView />} />
+                  <Route path="/citibank/eligibility" element={<CitibankEligibilityView />} />
+                  <Route path="/citibank/global-transfers" element={<CitibankGlobalTransfersView />} />
+                  <Route path="/citibank/multi-transfer" element={<CitibankMultiTransferView />} />
+                  <Route path="/citibank/payee-management" element={<CitibankPayeeManagementView />} />
+                  <Route path="/citibank/sepa-transfers" element={<CitibankSEPATransfersView />} />
+                  <Route path="/citibank/standing-instructions" element={<CitibankStandingInstructionsView />} />
+                  <Route path="/citibank/transactions" element={<CitibankTransactionsView />} />
+                  <Route path="/citibank/transfer" element={<CitibankTransferView />} />
+                  <Route path="/citibank/unmasked-data" element={<CitibankUnmaskedDataView />} />
+                  
+                  {/* Plaid routes */}
+                  <Route path="/plaid/main-dashboard" element={<PlaidMainDashboard />} />
+                  <Route path="/plaid/asset-report" element={<PlaidAssetReportView />} />
+                  <Route path="/plaid/auth" element={<PlaidAuthView />} />
+                  <Route path="/plaid/consent-history" element={<PlaidConsentHistoryView />} />
+                  <Route path="/plaid/cra-check-report" element={<PlaidCRACheckReportView />} />
+                  <Route path="/plaid/cra-loans" element={<PlaidCRALoansView />} />
+                  <Route path="/plaid/cra-monitoring" element={<PlaidCRAMonitoringView />} />
+                  <Route path="/plaid/identity" element={<PlaidIdentityView />} />
+                  <Route path="/plaid/institutions-explorer" element={<PlaidInstitutionsExplorer />} />
+                  <Route path="/plaid/item-management" element={<PlaidItemManagementView />} />
+                  <Route path="/plaid/oauth-manager" element={<PlaidOAuthManager />} />
+                  <Route path="/plaid/recurring-transactions" element={<PlaidRecurringTransactionsView />} />
+                  <Route path="/plaid/sandbox-tools" element={<PlaidSandboxTools />} />
+                  <Route path="/plaid/statements" element={<PlaidStatementsView />} />
+                  <Route path="/plaid/transaction-enrichment" element={<PlaidTransactionEnrichmentTool />} />
+
+                  {/* Module routes */}
+                  <Route path="/modules/dashboard" element={<MainDashboard />} />
+                  <Route path="/modules/accounts/dashboard" element={<AccountsDashboardView />} />
+                  <Route path="/modules/algo-trading/lab" element={<AlgoTradingLabView_modules />} />
+                  <Route path="/modules/concierge/service" element={<ConciergeServiceView />} />
+                  <Route path="/modules/counterparties/dashboard" element={<CounterpartyDashboardView />} />
+                  <Route path="/modules/internal-accounts" element={<InternalAccountsView />} />
+                  <Route path="/modules/ledger/explorer" element={<LedgerExplorerView_ledger />} />
+                  <Route path="/modules/ledgers/explorer" element={<LedgerExplorerView_ledgers />} />
+                  <Route path="/modules/payments/order-details" element={<PaymentOrderDetailsView />} />
+                  <Route path="/modules/reconciliation/dashboard" element={<ReconciliationDashboard />} />
+                  <Route path="/modules/reconciliation/hub" element={<ReconciliationHubView />} />
+                  <Route path="/modules/reporting/financial" element={<FinancialReportingView />} />
+                  <Route path="/modules/venture-capital/desk" element={<VentureCapitalDeskView />} />
+                  <Route path="/modules/virtual-accounts/dashboard" element={<VirtualAccountsDashboard />} />
+                  
+                  {/* Fallback route */}
+                  <Route path="*" element={<Dashboard />} />
+                </Route>
+              </Routes>
+            </Router>
+          </ThemeProvider>
+        </DataProvider>
+      </AuthProvider>
     </ErrorBoundary>
   );
 }
