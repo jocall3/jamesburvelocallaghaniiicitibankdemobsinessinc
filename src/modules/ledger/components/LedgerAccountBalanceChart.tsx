@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useEffect } from 'react';
 import { Line } from 'react-chartjs-2';
 import {
@@ -9,6 +10,8 @@ import {
   Title,
   Tooltip,
   Legend,
+  ChartOptions,
+  DatasetChartOptions,
 } from 'chart.js';
 import { fetchLedgerAccountBalances } from '@/api/ledger';
 import { LedgerAccountBalance } from '@/types/ledger';
@@ -72,7 +75,7 @@ const LedgerAccountBalanceChart: React.FC<LedgerAccountBalanceChartProps> = ({ l
     getBalances();
   }, [ledgerAccountId]);
 
-  const options = {
+  const options: ChartOptions<'line'> = {
     responsive: true,
     plugins: {
       legend: {
@@ -110,3 +113,4 @@ const LedgerAccountBalanceChart: React.FC<LedgerAccountBalanceChartProps> = ({ l
 };
 
 export default LedgerAccountBalanceChart;
+```
