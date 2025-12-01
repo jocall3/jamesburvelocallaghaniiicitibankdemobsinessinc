@@ -74,6 +74,24 @@ export const View = {
   ConciergeService: 'Concierge Service',
   Philanthropy: 'Philanthropy',
 
+  // Plaid
+  PlaidMain: 'Plaid Main',
+  PlaidAssetReport: 'Plaid Asset Report',
+  PlaidAuditCopy: 'Plaid Audit Copy',
+  PlaidCRACheckReport: 'Plaid CRA Check Report',
+  PlaidCRAMonitoring: 'Plaid CRA Monitoring',
+  PlaidCRALoans: 'Plaid CRA Loans',
+  PlaidStatements: 'Plaid Statements',
+  PlaidItemManagement: 'Plaid Item Management',
+  PlaidAuth: 'Plaid Auth',
+  PlaidIdentity: 'Plaid Identity',
+  PlaidInstitutions: 'Plaid Institutions',
+  PlaidRecurringTransactions: 'Plaid Recurring Transactions',
+  PlaidTransactionEnrichment: 'Plaid Transaction Enrichment',
+  PlaidSandbox: 'Plaid Sandbox',
+  PlaidConsentHistory: 'Plaid Consent History',
+  PlaidOAuthManager: 'Plaid OAuth Manager',
+
   // Security & Governance
   SecurityCenter: 'Security Center',
   DigitalIdentity: 'Digital Identity',
