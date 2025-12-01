@@ -1,4 +1,5 @@
 ---
+---
 # The Story of `App.tsx`: The Orchestrator
 
 If `DataContext` is the application's shared soul and memory, then `App.tsx` is its central nervous system and its conscious mind. This is the component that sits at the apex of the hierarchy, the grand orchestrator that listens, decides, and directs the flow of the user's experience. It is where all the individual pieces of the Demo Bank universe are assembled into a coherent, living whole.
@@ -66,4 +67,5 @@ It also manages the visual skin of the universe, applying the `aurora-bg` or a `
 
 `App.tsx` is the weaver that threads all the individual components together. It holds the state, makes the decisions, and renders the final, beautiful tapestry of the Demo Bank experience. It is the thinking, breathing center of this digital world.
 
+---
 ---
