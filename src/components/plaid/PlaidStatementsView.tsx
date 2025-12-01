@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useCallback } from 'react';
 import {
   Box,
@@ -218,3 +219,4 @@ const PlaidStatementsView: React.FC = () => {
 };
 
 export default PlaidStatementsView;
+```
