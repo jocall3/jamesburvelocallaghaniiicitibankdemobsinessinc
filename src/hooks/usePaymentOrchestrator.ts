@@ -1,3 +1,4 @@
+```ts
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 
@@ -74,3 +75,4 @@ export const usePaymentOrchestrator = (paymentIntentId?: string) => {
     refetchPaymentIntent: paymentIntentQuery.refetch,
   };
 };
+```
