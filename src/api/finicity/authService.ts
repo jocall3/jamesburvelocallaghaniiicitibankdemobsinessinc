@@ -20,7 +20,7 @@ export class AuthService {
    * timestamp for each token, and then check the current timestamp before
    * making any calls. If the token is greater than 90 minutes, generate a
    * new one.
-   * - ⚠️ After five failed attempts to authenticate, your account will be
+   * - âš ï¸  After five failed attempts to authenticate, your account will be
    * locked. Contact [support@finicity.com](mailto:support@finicity.com) to
    * get help resetting your account.
    *
