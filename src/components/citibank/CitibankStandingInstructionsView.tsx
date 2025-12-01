@@ -1,4 +1,3 @@
-```typescript
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useMoneyMovement } from '../../hooks/useMoneyMovement'; // Adjust path as needed
 import {
@@ -6,19 +5,16 @@ import {
   RetrievePaymentInitiationTransactionRepeatingPaymentsResponse,
   UpdatePaymentInitiationTransactionRepeatingPaymentsPreprocessRequest,
   UpdatePaymentInitiationTransactionRepeatingPaymentsPreprocessResponse,
-  UpdatePaymentInitiationTransactionRepeatingPaymentsConfirmationRequest,
   UpdatePaymentInitiationTransactionRepeatingPaymentsConfirmationResponse,
-  FutureDatedTransaction,
   StandingInstruction,
-  ErrorResponse,
 } from '../../sdk/citibank-money-movement'; // Interfaces are in the SDK file
 
 interface CitibankStandingInstructionsViewProps {
-  // Any props if needed, e.g., initial filters
+  // No props needed for this standalone view
 }
 
 const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsViewProps> = () => {
-  const { api, accessToken, uuid, generateNewUuid } = useMoneyMovement(); // Use the context hook
+  const { api, accessToken, uuid, generateNewUuid } = useMoneyMovement();
 
   const [instructions, setInstructions] = useState<StandingInstructions[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -27,7 +23,7 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
   const [showCreateEditModal, setShowCreateEditModal] = useState<boolean>(false);
   const [editingInstruction, setEditingInstruction] = useState<StandingInstructions | null>(null);
 
-  // Initial state for the form, matching UpdatePaymentInitiationTransactionRepeatingPaymentsPreprocessRequest
+  // Define the initial state for the form, aligning with the API request structure
   const initialFormState: UpdatePaymentInitiationTransactionRepeatingPaymentsPreprocessRequest = {
     accountId: '',
     paymentMethod: '',
@@ -40,17 +36,17 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
       standingInstructionEndDate: '',
     },
     remarks: '',
-    // bankSortCode is optional, not included in form for simplicity unless explicitly needed
   };
   const [formState, setFormState] = useState<UpdatePaymentInitiationTransactionRepeatingPaymentsPreprocessRequest>(initialFormState);
 
   const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState<boolean>(false);
   const [instructionToDelete, setInstructionToDelete] = useState<StandingInstructions | null>(null);
 
-  // Memoized lists for dropdowns
+  // Memoized lists for dropdowns to avoid re-creation on every render
   const paymentFrequencies = useMemo(() => ['DAILY', 'WEEKLY', 'MONTHLY', 'QUARTERLY', 'HALFYEARLY', 'YEARLY'], []);
   const paymentMethods = useMemo(() => ['INTERNAL_DOMESTIC', 'EXTERNAL_DOMESTIC', 'BILL_PAYMENT', 'SEPA', 'CROSS_BORDER_WIRE', 'CITI_GLOBAL'], []);
 
+  // Function to fetch all standing instructions
   const fetchInstructions = useCallback(async () => {
     if (!api || !accessToken || !uuid) {
       setError('API client not initialized or access token/UUID missing.');
@@ -65,7 +61,6 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
       setInstructions(response.standingInstructions || []);
     } catch (err: any) {
       console.error('Failed to fetch standing instructions:', err);
-      // Attempt to parse error details if it's an Axios error with a response
       const errorMessage = err.response?.data?.errors?.[0]?.details || err.message || 'An unknown error occurred while fetching instructions.';
       setError(errorMessage);
     } finally {
@@ -73,13 +68,16 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
     }
   }, [api, accessToken, uuid]);
 
+  // Effect to fetch instructions when the component mounts or dependencies change
   useEffect(() => {
     fetchInstructions();
   }, [fetchInstructions]);
 
+  // Handler for form input changes
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
 
+    // Handle nested 'standingInstruction' fields
     if (name.startsWith('standingInstruction.')) {
       const subFieldName = name.split('.')[1] as keyof StandingInstruction;
       setFormState(prevState => ({
@@ -90,6 +88,7 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
         },
       }));
     } else {
+      // Handle top-level fields
       setFormState(prevState => ({
         ...prevState,
         [name]: type === 'number' ? parseFloat(value) : value,
@@ -97,11 +96,13 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
     }
   };
 
+  // Opens the modal for creating a new standing instruction
   const openCreateModal = () => {
     setEditingInstruction(null);
+    // Reset form to initial state and generate a new transaction reference ID
     setFormState({
       ...initialFormState,
-      transactionReferenceId: crypto.randomUUID(), // Generate new ID for creation
+      transactionReferenceId: crypto.randomUUID(),
       standingInstruction: { // Ensure standingInstruction is initialized
         standingInstructionStartDate: '',
         paymentFrequency: '',
@@ -112,8 +113,10 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
     setShowCreateEditModal(true);
   };
 
+  // Opens the modal for editing an existing standing instruction
   const openEditModal = (instruction: StandingInstructions) => {
     setEditingInstruction(instruction);
+    // Populate form with existing instruction data
     setFormState({
       accountId: instruction.accountId,
       paymentMethod: instruction.paymentMethod,
@@ -126,18 +129,19 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
         standingInstructionEndDate: instruction.standingInstruction?.standingInstructionEndDate || '',
       },
       remarks: instruction.remarks || '',
-      // bankSortCode, if present in instruction, would need to be mapped here
     });
     setShowCreateEditModal(true);
   };
 
+  // Closes the create/edit modal and resets form state
   const closeCreateEditModal = () => {
     setShowCreateEditModal(false);
     setEditingInstruction(null);
-    setError(null); // Clear any modal-specific errors
-    setFormState(initialFormState); // Reset form state
+    setError(null);
+    setFormState(initialFormState);
   };
 
+  // Handles the submission of the create/edit form
   const handleCreateEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!api || !accessToken || !uuid) {
@@ -149,10 +153,10 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
     setError(null);
 
     try {
-      // Prepare the request body, ensuring numeric types and handling perpetualFlag for endDate
+      // Prepare the request body, ensuring correct data types and handling perpetual flag logic
       const requestBody: UpdatePaymentInitiationTransactionRepeatingPaymentsPreprocessRequest = {
         ...formState,
-        transactionAmount: formState.transactionAmount || 0, // Ensure it's a number
+        transactionAmount: formState.transactionAmount || 0,
         standingInstruction: {
           ...formState.standingInstruction!,
           // If perpetual, end date should not be sent. Otherwise, ensure it's a string.
@@ -162,7 +166,7 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
         },
       };
 
-      // Step 1: Preprocess
+      // Step 1: Preprocess the transaction
       const preprocessResponse: UpdatePaymentInitiationTransactionRepeatingPaymentsPreprocessResponse =
         await api.updatePaymentInitiationTransactionRepeatingPaymentsPreprocess(accessToken, uuid, requestBody);
 
@@ -170,7 +174,7 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
         throw new Error('Preprocess failed: No controlFlowId received.');
       }
 
-      // Step 2: Confirmation
+      // Step 2: Confirm the transaction using the control flow ID
       const confirmationResponse: UpdatePaymentInitiationTransactionRepeatingPaymentsConfirmationResponse =
         await api.updatePaymentInitiationTransactionRepeatingPaymentsConfirmation(accessToken, uuid, {
           controlFlowId: preprocessResponse.controlFlowId,
@@ -178,14 +182,13 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
 
       if (confirmationResponse.transactionReferenceId) {
         alert(`Standing instruction ${editingInstruction ? 'updated' : 'created'} successfully! Reference ID: ${confirmationResponse.transactionReferenceId}`);
-        fetchInstructions(); // Refresh the list
+        fetchInstructions(); // Refresh the list of instructions
         closeCreateEditModal();
       } else {
         throw new Error('Confirmation failed: No transactionReferenceId received.');
       }
     } catch (err: any) {
       console.error(`Failed to ${editingInstruction ? 'update' : 'create'} standing instruction:`, err);
-      // Attempt to parse error details if it's an Axios error with a response
       const errorMessage = err.response?.data?.errors?.[0]?.details || err.message || `Failed to ${editingInstruction ? 'update' : 'create'} standing instruction.`;
       setError(errorMessage);
     } finally {
@@ -193,17 +196,20 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
     }
   };
 
+  // Opens the modal for confirming deletion of a standing instruction
   const openDeleteConfirmModal = (instruction: StandingInstructions) => {
     setInstructionToDelete(instruction);
     setShowDeleteConfirmModal(true);
   };
 
+  // Closes the delete confirmation modal
   const closeDeleteConfirmModal = () => {
     setInstructionToDelete(null);
     setShowDeleteConfirmModal(false);
-    setError(null); // Clear any modal-specific errors
+    setError(null);
   };
 
+  // Handles the confirmation of deleting a standing instruction
   const confirmDelete = async () => {
     if (!api || !accessToken || !uuid || !instructionToDelete) {
       setError('API client not initialized or instruction to delete missing.');
@@ -214,6 +220,7 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
     setError(null);
 
     try {
+      // Call the API to terminate the standing instruction
       await api.terminatePaymentInitiationTransactionRepeatingPayments(
         accessToken,
         uuid,
@@ -236,6 +243,7 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
     <div className="p-4">
       <h2 className="text-2xl font-bold mb-4">Manage Standing Instructions</h2>
 
+      {/* Display error messages */}
       {error && (
         <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
           <strong className="font-bold">Error!</strong>
@@ -243,6 +251,7 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
         </div>
       )}
 
+      {/* Button to open the create new instruction modal */}
       <button
         onClick={openCreateModal}
         className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded mb-4"
@@ -250,10 +259,13 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
         Add New Standing Instruction
       </button>
 
+      {/* Loading indicator */}
       {isLoading && <p>Loading instructions...</p>}
 
+      {/* Message when no instructions are found */}
       {!isLoading && instructions.length === 0 && <p>No standing instructions found.</p>}
 
+      {/* Table to display standing instructions */}
       {!isLoading && instructions.length > 0 && (
         <div className="overflow-x-auto">
           <table className="min-w-full bg-white border border-gray-200">
@@ -284,12 +296,14 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
                   <td className="py-2 px-4 border-b">{inst.standingInstruction?.standingInstructionEndDate || 'N/A'}</td>
                   <td className="py-2 px-4 border-b text-center">{inst.standingInstruction?.perpetualFlag ? 'Yes' : 'No'}</td>
                   <td className="py-2 px-4 border-b">
+                    {/* Edit button */}
                     <button
                       onClick={() => openEditModal(inst)}
                       className="bg-yellow-500 hover:bg-yellow-700 text-white text-sm py-1 px-2 rounded mr-2"
                     >
                       Edit
                     </button>
+                    {/* Delete button */}
                     <button
                       onClick={() => openDeleteConfirmModal(inst)}
                       className="bg-red-500 hover:bg-red-700 text-white text-sm py-1 px-2 rounded"
@@ -402,6 +416,7 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
                   Perpetual Payment
                 </label>
               </div>
+              {/* End date input is shown only if perpetual is false */}
               {!formState.standingInstruction?.perpetualFlag && (
                 <div className="mb-4">
                   <label htmlFor="standingInstruction.standingInstructionEndDate" className="block text-gray-700 text-sm font-bold mb-2">
@@ -486,4 +501,3 @@ const CitibankStandingInstructionsView: React.FC<CitibankStandingInstructionsVie
 };
 
 export default CitibankStandingInstructionsView;
-```
