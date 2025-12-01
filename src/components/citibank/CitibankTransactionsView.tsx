@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useMoneyMovement } from './MoneyMovementContext';
 import axios from 'axios';
@@ -277,7 +278,7 @@ const CitibankTransactionsView: React.FC = () => {
 
   const getSortIndicator = (key: keyof Transaction) => {
     if (!sortConfig || sortConfig.key !== key) return null;
-    return sortConfig.direction === 'ascending' ? ' ▲' : ' ▼';
+    return sortConfig.direction === 'ascending' ? ' â–²' : ' â–¼';
   };
 
   const totalPages = Math.ceil(sortedTransactions.length / itemsPerPage);
@@ -379,3 +380,4 @@ const CitibankTransactionsView: React.FC = () => {
 };
 
 export default CitibankTransactionsView;
+```
