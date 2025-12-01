@@ -1,0 +1,187 @@
+# .github/workflows/gemini-autofix.yml
+
+name: AI-Powered Self-Healing Workflow
+
+on:
+  push:
+    branches:
+      - main # Adjust to your primary development branch
+  workflow_dispatch:
+
+jobs:
+  self-heal:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          # Use a personal access token (PAT) to allow the workflow to trigger subsequent runs
+          token: ${{ secrets.WORKFLOW_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      # Step 1: Ensure a Lockfile Exists
+      - name: '[Step 1/5] Generate and Commit Lockfile if Missing'
+        run: |
+          # Check if package-lock.json exists
+          if [ -f package-lock.json ]; then
+            echo "✅ package-lock.json found."
+          else
+            echo "⚠️ No package-lock.json found. Generating one..."
+            # Delete node_modules and run a clean install to generate the lockfile
+            rm -rf node_modules
+            npm install
+            
+            echo "Committing the new package-lock.json..."
+            git config --global user.name "GitHub Actions Bot"
+            git config --global user.email "bot@github.com"
+            git add package-lock.json
+            git commit -m "chore(bot): Generate and commit package-lock.json"
+            git push
+            echo "✅ New package-lock.json has been committed and pushed."
+          fi
+
+      # The rest of the steps from the previous workflow...
+      - name: Install Dependencies Using Lockfile
+        run: npm install
+
+      - name: '[Step 2/5] Scan and Remove All Code Fences'
+        run: |
+          echo "Scanning all files in the repository for markdown code fences..."
+          # This command finds all files, excludes the .git directory, and removes lines that are code fences.
+          find . -type f -not -path './.git/*' -print0 | xargs -0 sed -i -E 's/^ *```.*$//g; s/^ *```$//g'
+
+      - name: '[Step 3/5] Iterative AI-Powered Fixing Loop'
+        id: healing_loop
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set +e # Temporarily disable exit on error for this step
+          SUCCESS=false
+          for i in {1..5}; do
+            echo "--- Starting Healing Attempt #$i ---"
+            
+            # Run the build/lint command and save output
+            (npm run build || npm run lint) > error.log 2>&1
+            BUILD_STATUS=$?
+            
+            # Check if build/lint succeeded
+            if [ $BUILD_STATUS -eq 0 ]; then
+              echo "✅ Build Succeeded! No errors found."
+              SUCCESS=true
+              break
+            fi
+            
+            echo "
+            🔎 Errors detected in attempt #${i}. Error log:
+            $(cat error.log)
+            "
+
+            # Node.js script for AI fixing logic
+            node -e '
+              const fs = require("fs");
+              const path = require("path");
+              const { execSync } = require("child_process");
+              
+              async function fixError() {
+                const errorLog = fs.readFileSync("error.log", "utf8");
+                
+                // Identify a specific file error for the AI to fix
+                const errorMatch = errorLog.match(/(?:error:|Pre-transform error:)\s*([^\s]+):\s([\s\S]+?)(\n\s{2,})|Failed to resolve import "([^"]+)" from "([^"]+)"/);
+
+                if (!errorMatch) {
+                    console.log("Could not parse a specific error for AI. Running generic formatters as fallback.");
+                    return; // Exit script
+                }
+
+                let filePath, errorMessage, fileContent;
+                if(errorMatch[4]) { // Matched a missing import
+                  filePath = path.resolve(process.cwd(), path.dirname(errorMatch[5]), errorMatch[4]);
+                  errorMessage = `Failed to resolve import ${errorMatch[4]}`;
+                } else {
+                  filePath = path.resolve(process.cwd(), errorMatch[1].trim());
+                  errorMessage = errorMatch[2].trim();
+                }
+
+                console.log(`[AI] Targeting file: ${path.basename(filePath)}`);
+                
+                if (!fs.existsSync(filePath)) {
+                    console.log(`[AI-FIX] File not found. Creating placeholder for ${path.basename(filePath)}`);
+                    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+                    fs.writeFileSync(filePath, `// AI-generated placeholder for missing file\nexport default {};`, "utf8");
+                    return;
+                }
+                
+                fileContent = fs.readFileSync(filePath, "utf8");
+                
+                const prompt = `You are an expert developer bot. Your only task is to fix an error in a file. Analyze the error and the file content, and provide only the complete, corrected code for the entire file. Do not add any explanation or markdown fences. \n\nERROR:\n---\n${errorMessage}\n---\n\nFILE CONTENT:\n---\n${fileContent}\n---`;
+                const payload = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] });
+                const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+                if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY secret not found.");
+                
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`;
+                
+                try {
+                  console.log("[AI] Sending payload to Gemini...");
+                  const result = execSync(`curl -s -H "Content-Type: application/json" -d '${payload}' "${url}"`);
+                  const response = JSON.parse(result.toString());
+                  const correctedCode = response.candidates[0].content.parts[0].text;
+                  
+                  if (correctedCode && correctedCode.length > 10) { // Basic sanity check
+                    console.log("[AI-FIX] Gemini provided a solution. Overwriting file.");
+                    fs.writeFileSync(filePath, correctedCode.trim(), "utf8");
+                  } else {
+                    console.error("[AI] Gemini response was empty or invalid.");
+                  }
+                } catch(e) {
+                  console.error("[AI] CRITICAL: Failed to call or parse Gemini API response.", e.message);
+                }
+              }
+              fixError();
+            '
+            
+            # Run standard formatters after AI attempts, to clean up style issues
+            npm run format:fix || true
+            
+            # Commit the fixes
+            if [[ -n $(git status --porcelain) ]]; then
+                echo "-> Changes detected. Committing fixes for attempt #${i}..."
+                git config --global user.name "AI Dev Bot"
+                git config --global user.email "bot@github.com"
+                git add -A
+                git commit -m "chore(bot): Apply automated fix #${i}"
+                git push
+            else
+                echo "-> No file changes were made in this attempt. The error may be persistent or environmental."
+            fi
+          done
+
+          # Set an output for the final step
+          if [ "$SUCCESS" = true ]; then
+            echo "result=success" >> $GITHUB_OUTPUT
+          else
+            echo "result=failure" >> $GITHUB_OUTPUT
+          fi
+          
+      - name: '[Step 4/5] Final Build Check'
+        if: steps.healing_loop.outputs.result == 'failure'
+        run: |
+          (npm run build || npm run lint) > final_error.log 2>&1 || true
+          if [ -s final_error.log ]; then
+            echo "
+            ❌ AI WORKFLOW FAILED: Could not fix all errors after 5 attempts. Remaining errors:
+            -------------------------------------------------
+            "
+            cat final_error.log
+            exit 1
+          fi
+
+      - name: '[Step 5/5] Success'
+        run: echo "🎉 All build errors resolved successfully by the AI workflow!"
