@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useCallback, useMemo } from 'react';
 
 // --- Type Definitions ---
@@ -300,3 +301,4 @@ export const SpendingControlsEditor: React.FC<SpendingControlsEditorProps> = ({ 
         </div>
     );
 };
+```
