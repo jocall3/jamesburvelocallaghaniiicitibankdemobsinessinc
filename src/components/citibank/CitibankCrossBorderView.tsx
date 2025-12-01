@@ -40,11 +40,14 @@ const styles: { [key: string]: React.CSSProperties } = {
     border: '1px solid #ccc',
     borderRadius: '8px',
     boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+    backgroundColor: '#ffffff',
   },
   header: {
     borderBottom: '2px solid #eee',
     paddingBottom: '1rem',
     marginBottom: '1.5rem',
+    textAlign: 'center',
+    color: '#004a9e',
   },
   form: {
     display: 'flex',
@@ -65,6 +68,22 @@ const styles: { [key: string]: React.CSSProperties } = {
     border: '1px solid #ccc',
     borderRadius: '4px',
     fontSize: '1rem',
+    boxSizing: 'border-box',
+    width: '100%',
+  },
+  select: {
+    padding: '0.75rem',
+    border: '1px solid #ccc',
+    borderRadius: '4px',
+    fontSize: '1rem',
+    boxSizing: 'border-box',
+    width: '100%',
+    backgroundColor: 'white',
+    appearance: 'none', // Remove default arrow
+    backgroundImage: 'url("data:image/svg+xml;charset=utf-8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 16\' fill=\'%23333\'><path d=\'M8 11.293l-4.293-4.293a1 1 0 0 1 1.414-1.414L8 8.586l3.293-3.293a1 1 0 1 1 1.414 1.414L8 11.293z\'/></svg>")',
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: 'right 0.75rem center',
+    backgroundSize: '16px',
   },
   button: {
     padding: '0.75rem 1.5rem',
@@ -75,11 +94,17 @@ const styles: { [key: string]: React.CSSProperties } = {
     fontSize: '1rem',
     cursor: 'pointer',
     marginTop: '1rem',
-    transition: 'background-color 0.2s',
+    transition: 'background-color 0.2s ease',
+    display: 'inline-block',
+    textAlign: 'center',
+    textDecoration: 'none',
   },
   buttonDisabled: {
     backgroundColor: '#a0a0a0',
     cursor: 'not-allowed',
+  },
+  buttonSecondary: {
+    backgroundColor: '#6c757d',
   },
   error: {
     color: '#d9534f',
@@ -88,30 +113,52 @@ const styles: { [key: string]: React.CSSProperties } = {
     padding: '1rem',
     borderRadius: '4px',
     margin: '1rem 0',
+    textAlign: 'center',
   },
   infoBox: {
     backgroundColor: '#f0f8ff',
     border: '1px solid #b0e0e6',
-    padding: '1rem',
-    borderRadius: '4px',
+    padding: '1.5rem',
+    borderRadius: '8px',
     margin: '1.5rem 0',
+    boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
   },
   infoTitle: {
     fontWeight: 'bold',
-    marginBottom: '0.5rem',
+    marginBottom: '1rem',
+    color: '#004a9e',
+    textAlign: 'center',
   },
   infoDetail: {
     display: 'flex',
     justifyContent: 'space-between',
-    padding: '0.25rem 0',
+    padding: '0.5rem 0',
+    borderBottom: '1px dashed #d0e0f0',
+    color: '#555',
+  },
+  infoDetailLast: {
+    borderBottom: 'none',
   },
   success: {
     color: '#3c763d',
     backgroundColor: '#dff0d8',
     border: '1px solid #d6e9c6',
-    padding: '1rem',
-    borderRadius: '4px',
+    padding: '1.5rem',
+    borderRadius: '8px',
     textAlign: 'center',
+    boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
+  },
+  loadingMessage: {
+    textAlign: 'center',
+    padding: '2rem',
+    fontSize: '1.1rem',
+    color: '#555',
+  },
+  buttonGroup: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    marginTop: '1.5rem',
+    gap: '1rem',
   },
 };
 
@@ -130,8 +177,8 @@ const CitibankCrossBorderView: React.FC = () => {
   // Fetch eligibility data on component mount
   useEffect(() => {
     const fetchEligibility = async () => {
-      if (!api || !accessToken) {
-        setError("API client or access token not available.");
+      if (!api || !accessToken || !uuid) {
+        setError("API client, access token, or UUID not available.");
         return;
       }
       setIsLoading(true);
@@ -143,8 +190,15 @@ const CitibankCrossBorderView: React.FC = () => {
           payees: response.payeeSourceAccountCombinations || [],
         });
       } catch (err: any) {
-        const errorResponse: ErrorResponse = JSON.parse(err.message);
-        setError(`Failed to fetch eligibility: ${errorResponse.details || 'Unknown error'}`);
+        console.error("Error fetching eligibility:", err);
+        let errorMessage = 'An unknown error occurred.';
+        try {
+          const errorResponse: ErrorResponse = JSON.parse(err.message);
+          errorMessage = errorResponse.details || errorResponse.title || 'Failed to fetch eligibility data.';
+        } catch (parseError) {
+          errorMessage = err.message || 'Failed to fetch eligibility data.';
+        }
+        setError(`Failed to fetch eligibility: ${errorMessage}`);
       } finally {
         setIsLoading(false);
       }
@@ -160,10 +214,15 @@ const CitibankCrossBorderView: React.FC = () => {
 
   const handlePreprocess = useCallback(async (e: FormEvent) => {
     e.preventDefault();
-    if (!api || !accessToken) {
-      setError("API client or access token not available.");
+    if (!api || !accessToken || !uuid) {
+      setError("API client, access token, or UUID not available.");
       return;
     }
+    if (!formData.sourceAccountId || !formData.payeeId || !formData.transactionAmount || !formData.transactionCurrencyCode) {
+      setError("Please fill in all required fields.");
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
     setPreprocessData(null);
@@ -174,21 +233,28 @@ const CitibankCrossBorderView: React.FC = () => {
         sourceAccountId: formData.sourceAccountId,
         payeeId: formData.payeeId,
         transactionAmount: parseFloat(formData.transactionAmount),
-        transactionCurrencyCode: formData.transactionCurrencyCode,
+        transactionCurrencyCode: formData.transactionCurrencyCode.toUpperCase(),
         remarks: formData.remarks ? [{ remarks: formData.remarks }] : undefined,
       });
       setPreprocessData(response);
     } catch (err: any) {
-      const errorResponse: ErrorResponse = JSON.parse(err.message);
-      setError(`Pre-process failed: ${errorResponse.details || 'Please check your input.'}`);
+      console.error("Error during preprocess:", err);
+      let errorMessage = 'An unknown error occurred.';
+      try {
+        const errorResponse: ErrorResponse = JSON.parse(err.message);
+        errorMessage = errorResponse.details || errorResponse.title || 'Pre-process failed. Please check your input.';
+      } catch (parseError) {
+        errorMessage = err.message || 'Pre-process failed. Please check your input.';
+      }
+      setError(`Pre-process failed: ${errorMessage}`);
     } finally {
       setIsLoading(false);
     }
   }, [api, accessToken, uuid, formData]);
 
   const handleConfirm = useCallback(async () => {
-    if (!api || !accessToken || !preprocessData?.controlFlowId) {
-      setError("Cannot confirm: Missing required data.");
+    if (!api || !accessToken || !uuid || !preprocessData?.controlFlowId) {
+      setError("Cannot confirm: Missing required data. Please try again.");
       return;
     }
     setIsLoading(true);
@@ -201,8 +267,15 @@ const CitibankCrossBorderView: React.FC = () => {
       setConfirmationData(response);
       setPreprocessData(null); // Clear preprocess data on success
     } catch (err: any) {
-      const errorResponse: ErrorResponse = JSON.parse(err.message);
-      setError(`Confirmation failed: ${errorResponse.details || 'An error occurred.'}`);
+      console.error("Error during confirmation:", err);
+      let errorMessage = 'An unknown error occurred.';
+      try {
+        const errorResponse: ErrorResponse = JSON.parse(err.message);
+        errorMessage = errorResponse.details || errorResponse.title || 'Confirmation failed. An error occurred.';
+      } catch (parseError) {
+        errorMessage = err.message || 'Confirmation failed. An error occurred.';
+      }
+      setError(`Confirmation failed: ${errorMessage}`);
     } finally {
       setIsLoading(false);
     }
@@ -213,29 +286,47 @@ const CitibankCrossBorderView: React.FC = () => {
     setPreprocessData(null);
     setConfirmationData(null);
     setError(null);
+    setIsLoading(false); // Ensure loading state is reset
   };
 
   const renderContent = () => {
-    if (isLoading && !eligibilityData) {
-      return <p>Loading eligibility data...</p>;
+    if (isLoading && !eligibilityData && !preprocessData && !confirmationData) {
+      return <p style={styles.loadingMessage}>Loading transfer details...</p>;
     }
 
     if (error && !preprocessData && !confirmationData) {
-      return <div style={styles.error}>{error}</div>;
+      return (
+        <>
+          <div style={styles.error}>{error}</div>
+          <button style={{...styles.button, ...styles.buttonSecondary, margin: '1rem auto', display: 'block'}} onClick={resetFlow}>
+            Try Again or Start New Transfer
+          </button>
+        </>
+      );
     }
 
-    if (!eligibilityData) {
-      return <p>No eligibility data found or failed to load.</p>;
+    if (!eligibilityData && !isLoading) {
+      return <p style={styles.loadingMessage}>No eligibility data available. Please ensure you have accounts and payees set up.</p>;
     }
 
     if (confirmationData) {
       return (
         <div style={styles.success}>
           <h3>Transfer Successful!</h3>
-          <p>Your transaction has been submitted.</p>
-          <p><strong>Reference ID:</strong> {confirmationData.transactionReferenceId}</p>
-          <p><strong>From Account:</strong> {confirmationData.sourceAccountDetails.displaySourceAccountNumber}</p>
-          <button style={styles.button} onClick={resetFlow}>
+          <p>Your cross-border wire transfer has been submitted.</p>
+          <div style={styles.infoDetail}>
+            <span>Transaction Reference ID:</span>
+            <strong>{confirmationData.transactionReferenceId}</strong>
+          </div>
+          <div style={styles.infoDetail}>
+            <span>From Account:</span>
+            <strong>{confirmationData.sourceAccountDetails?.displaySourceAccountNumber}</strong>
+          </div>
+          <div style={styles.infoDetail}>
+            <span>Amount Sent:</span>
+            <strong>{confirmationData.transactionAmount} {confirmationData.currencyCode}</strong>
+          </div>
+          <button style={{...styles.button, marginTop: '2rem'}} onClick={resetFlow}>
             Start New Cross-Border Transfer
           </button>
         </div>
@@ -245,7 +336,7 @@ const CitibankCrossBorderView: React.FC = () => {
     if (preprocessData) {
       return (
         <div style={styles.infoBox}>
-          <h3 style={styles.infoTitle}>Review Your Transfer</h3>
+          <h3 style={styles.infoTitle}>Review Your Transfer Details</h3>
           {error && <div style={styles.error}>{error}</div>}
           <div style={styles.infoDetail}>
             <span>Debit Amount:</span>
@@ -267,9 +358,9 @@ const CitibankCrossBorderView: React.FC = () => {
               <strong>{preprocessData.transactionFee} {preprocessData.feeCurrencyCode}</strong>
             </div>
           )}
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1.5rem' }}>
-            <button style={{...styles.button, backgroundColor: '#6c757d'}} onClick={() => setPreprocessData(null)}>
-              Back
+          <div style={styles.buttonGroup}>
+            <button style={{...styles.button, ...styles.buttonSecondary}} onClick={() => setPreprocessData(null)} disabled={isLoading}>
+              Back to Form
             </button>
             <button style={isLoading ? { ...styles.button, ...styles.buttonDisabled } : styles.button} onClick={handleConfirm} disabled={isLoading}>
               {isLoading ? 'Confirming...' : 'Confirm Transfer'}
@@ -279,6 +370,7 @@ const CitibankCrossBorderView: React.FC = () => {
       );
     }
 
+    // Render the main form if no other state is active
     return (
       <form onSubmit={handlePreprocess} style={styles.form}>
         <div style={styles.formGroup}>
@@ -289,10 +381,10 @@ const CitibankCrossBorderView: React.FC = () => {
             value={formData.sourceAccountId}
             onChange={handleInputChange}
             required
-            style={styles.input}
+            style={styles.select}
           >
             <option value="" disabled>Select a source account</option>
-            {eligibilityData.sourceAccounts.map(acc => (
+            {eligibilityData?.sourceAccounts.map(acc => (
               <option key={acc.sourceAccountId} value={acc.sourceAccountId}>
                 {acc.productName} - {acc.displaySourceAccountNumber} ({acc.availableBalance} {acc.sourceAccountCurrencyCode})
               </option>
@@ -308,10 +400,10 @@ const CitibankCrossBorderView: React.FC = () => {
             value={formData.payeeId}
             onChange={handleInputChange}
             required
-            style={styles.input}
+            style={styles.select}
           >
             <option value="" disabled>Select a payee</option>
-            {eligibilityData.payees.map(payee => (
+            {eligibilityData?.payees.map(payee => (
               <option key={payee.payeeId} value={payee.payeeId}>
                 {payee.payeeNickName} ({payee.displayPayeeAccountNumber})
               </option>
@@ -332,6 +424,7 @@ const CitibankCrossBorderView: React.FC = () => {
             min="0.01"
             step="0.01"
             style={styles.input}
+            aria-label="Transaction Amount"
           />
         </div>
 
@@ -347,6 +440,9 @@ const CitibankCrossBorderView: React.FC = () => {
             required
             maxLength={3}
             style={styles.input}
+            aria-label="Transaction Currency Code"
+            pattern="[A-Z]{3}"
+            title="Please enter a 3-letter currency code (e.g., USD, EUR)"
           />
         </div>
 
@@ -360,6 +456,7 @@ const CitibankCrossBorderView: React.FC = () => {
             onChange={handleInputChange}
             placeholder="Payment for invoice #123"
             style={styles.input}
+            aria-label="Remarks"
           />
         </div>
 
@@ -374,7 +471,7 @@ const CitibankCrossBorderView: React.FC = () => {
     <div style={styles.container}>
       <div style={styles.header}>
         <h2>Cross-Border Wire Transfer</h2>
-        <p>Send money internationally to your saved payees.</p>
+        <p>Send money internationally to your saved payees securely.</p>
       </div>
       {renderContent()}
     </div>
