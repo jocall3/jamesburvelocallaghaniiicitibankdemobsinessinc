@@ -1,4 +1,3 @@
-```tsx
 import React from 'react';
 
 interface PaymentRailSelectorProps {
@@ -37,4 +36,3 @@ const PaymentRailSelector: React.FC<PaymentRailSelectorProps> = ({
 };
 
 export default PaymentRailSelector;
-```
