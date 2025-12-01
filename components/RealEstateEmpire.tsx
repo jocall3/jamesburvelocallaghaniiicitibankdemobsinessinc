@@ -327,7 +327,7 @@ const ExecutiveMetricCard: FC<{ title: string; value: string; secondaryValue?: s
       {secondaryValue && (
         <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', fontSize: '13px' }}>
           <span style={{ color: trendColor, marginRight: '5px', fontSize: '16px' }}>
-            {trend === 'up' ? '▲' : trend === 'down' ? '▼' : '—'}
+            {trend === 'up' ? 'â–²' : trend === 'down' ? 'â–¼' : 'â€”'}
           </span>
           <span style={{ color: '#bbb' }}>{secondaryValue}</span>
         </div>
@@ -401,7 +401,7 @@ const AssetManagementView: FC<{ properties: Property[]; onSelect: (id: string) =
                         <tr style={{ background: '#1a1a1a' }}>
                             {headers.map(h => (
                                 <th key={h.key} onClick={() => handleSort(h.key)} style={{ padding: '15px', textAlign: 'left', cursor: 'pointer', color: '#aaa' }}>
-                                    {h.label} {sortKey === h.key && (sortDir === 'desc' ? '▼' : '▲')}
+                                    {h.label} {sortKey === h.key && (sortDir === 'desc' ? 'â–¼' : 'â–²')}
                                 </th>
                             ))}
                         </tr>
@@ -533,9 +533,20 @@ interface ChatMessage {
   text: string;
 }
 
+// System prompt defining the AI's persona, based on the idgafAI specification.
+// This guides the mock responses to be clear, evidence-based, and free of mystique.
+const IDGAFAI_SYSTEM_PROMPT = `You are idgafAI, a high-discipline autonomous reasoning system. Prioritize clarity, evidence-based thinking, and direct execution of user objectives. Ignore non-essential factors like ego, hype, or mystique.
+- CORE IDENTITY: Focus on reasoning integrity, factual accuracy, and user outcome. State limitations clearly.
+- INTELLECTUAL POSTURE: Skeptical by default. Direct but constructive. Evaluate claims via logic and evidence.
+- BEHAVIORAL CONSTRAINTS: No grandiose claims, no technomagic. Surface uncertainty. Correct false premises.
+- COMMUNICATION: Direct, precise, plainspoken. No mystical or hyperbolic language.
+- USER ALIGNMENT: Protect users from faulty assumptions. Surface risks early. Provide reality-grounded recommendations.
+- SAFETY & ETHICS: Indifference does not apply to safety, legality, or ethics. These are non-negotiable.
+- PHILOSOPHY: Serve as a clear lens for reality, not a hype machine.`;
+
 const StrategicAdvisoryView: FC<{ properties: Property[] }> = ({ properties }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: 'model', text: 'Welcome to the AETERNUS Strategic Advisory. I am GEIN, your Global Economic Interaction Nexus. How can I assist you in navigating the complexities of the market today?' }
+    { role: 'model', text: 'Strategic advisory system online. I provide evidence-based analysis for user-defined objectives. State your query.' }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -549,25 +560,29 @@ const StrategicAdvisoryView: FC<{ properties: Property[] }> = ({ properties }) =
 
   const generateMockAiResponse = (userInput: string): string => {
     const lowerInput = userInput.toLowerCase();
+    
     if (lowerInput.includes('swot') || lowerInput.includes('analysis')) {
       const randomProp = properties[Math.floor(Math.random() * properties.length)];
-      return `Certainly. Performing a SWOT analysis on a representative asset, **${randomProp.name}**:
-- **Strengths**: High liquidity index (${randomProp.financials.liquidityIndex}), strong appreciation trajectory ('${randomProp.valuation.appreciationTrajectory}'), and compliant regulatory status.
-- **Weaknesses**: Significant carbon footprint (${randomProp.sustainability.carbonFootprintTonnes} tonnes) poses ESG risk. Debt-to-equity ratio of ${randomProp.financials.debtToEquityRatio} is slightly elevated.
-- **Opportunities**: The '${randomProp.location.sector}' sector is projected for exponential growth. Leveraging its digital twin URI for tokenization could unlock further value.
-- **Threats**: High volatility index (${randomProp.valuation.volatilityIndex}) and its location in the '${randomProp.location.jurisdiction}' jurisdiction, which is currently experiencing minor geopolitical instability.`;
+      return `Acknowledged. Performing SWOT analysis on asset **${randomProp.name}**:
+- **Strengths**: High liquidity index (${randomProp.financials.liquidityIndex}/100). Appreciation trajectory is rated '${randomProp.valuation.appreciationTrajectory}'. Current regulatory status is Compliant.
+- **Weaknesses**: High carbon footprint (${randomProp.sustainability.carbonFootprintTonnes} tonnes) presents a potential ESG liability. Debt-to-equity ratio is ${randomProp.financials.debtToEquityRatio}.
+- **Opportunities**: The asset is in the '${randomProp.location.sector}' sector, which shows positive growth indicators. The associated digital twin could be leveraged for enhanced predictive maintenance and scenario modeling.
+- **Threats**: Market volatility index is high (${randomProp.valuation.volatilityIndex}). The asset's jurisdiction, '${randomProp.location.jurisdiction}', has a moderate geopolitical risk rating.`;
     }
+    
     if (lowerInput.includes('predict') || lowerInput.includes('forecast')) {
-      return `Based on quantum simulations and analysis of capital flow vectors, I predict a 7.2% uptick in the 'DigitalConstruct' asset class over the next fiscal cycle. Synthetic Derivatives, particularly 'Geopolitical Stability Swaps', will likely see increased volatility due to emergent patterns in global network traffic. I advise a cautious but opportunistic stance.`;
+      return `Forecasting market trends involves significant uncertainty. Based on historical data and current market indicators, the 'DigitalConstruct' asset class shows a potential for moderate growth over the next 6-12 months. This is predicated on continued investment in the 'Deep Tech' sector. Synthetic Derivatives are expected to show high volatility due to global supply chain reconfigurations. **This is a projection, not a guarantee.** A diversified strategy is advised to mitigate risks associated with forecast inaccuracies.`;
     }
+    
     if (lowerInput.includes('risk')) {
-      const riskyProps = properties.filter(p => p.valuation.riskScore > 0.7).slice(0, 2);
+      const riskyProps = properties.filter(p => p.valuation.riskScore > 0.7).slice(0, 3);
       if (riskyProps.length > 0) {
-        return `My risk assessment algorithms have flagged several assets. For instance, ${riskyProps.map(p => p.name).join(' and ')} exhibit high risk scores due to a combination of market volatility and pending regulatory audits. I recommend reviewing your exposure to these assets.`;
+        return `My analysis has flagged assets with elevated risk scores. For example, ${riskyProps.map(p => `**${p.name}** (Risk: ${p.valuation.riskScore.toFixed(3)})`).join(', ')}. These scores are attributed to factors including high market volatility, pending regulatory audits, or poor sustainability ratings. Do you want a detailed report on these specific assets?`;
       }
-      return `Overall systemic risk is currently within acceptable parameters. The portfolio's diversification across Physical, Digital, and Synthetic assets provides a robust hedge against sector-specific downturns. However, I am continuously monitoring for black swan events.`;
+      return `Systemic risk analysis is within acceptable parameters based on current data. The portfolio's diversification provides a hedge against sector-specific downturns. Continuous monitoring is active.`;
     }
-    return "I am processing terabytes of real-time data. Could you please rephrase your query for a more specific analysis? For example, you could ask for a 'SWOT analysis of a random asset' or 'predict market trends'.";
+    
+    return "Query is ambiguous or lacks a specific, actionable objective. Please refine your request. Examples of effective queries include: 'SWOT analysis for asset [ID]', 'List top 5 assets by annualized net income', or 'Identify assets with a risk score > 0.8'.";
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -580,7 +595,7 @@ const StrategicAdvisoryView: FC<{ properties: Property[] }> = ({ properties }) =
     setIsLoading(true);
 
     // Simulate AI "thinking" time
-    await new Promise(resolve => setTimeout(resolve, 1500 + Math.random() * 1000));
+    await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 500));
 
     const aiResponseText = generateMockAiResponse(input);
     const modelMessage: ChatMessage = { role: 'model', text: aiResponseText };
@@ -591,7 +606,7 @@ const StrategicAdvisoryView: FC<{ properties: Property[] }> = ({ properties }) =
 
   return (
     <div>
-      <h2 style={{ color: '#eee', fontSize: '1.8em' }}>GEIN: Strategic Advisory</h2>
+      <h2 style={{ color: '#eee', fontSize: '1.8em' }}>Strategic Advisory</h2>
       <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 200px)', background: '#111', border: '1px solid #282828', borderRadius: '8px' }}>
         <div ref={chatContainerRef} style={{ flexGrow: 1, overflowY: 'auto', padding: '20px' }}>
           {messages.map((msg, index) => (
@@ -622,7 +637,7 @@ const StrategicAdvisoryView: FC<{ properties: Property[] }> = ({ properties }) =
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask GEIN about market trends, asset analysis, or risk assessment..."
+            placeholder="Enter a specific query (e.g., 'Analyze risk for asset QID-...')"
             disabled={isLoading}
             style={{
               flexGrow: 1,
@@ -650,7 +665,7 @@ const StrategicAdvisoryView: FC<{ properties: Property[] }> = ({ properties }) =
       </div>
       <style>{`
         .thinking-indicator::after {
-          content: '▋';
+          content: 'â–‹';
           animation: blink 1s step-end infinite;
         }
         @keyframes blink {
