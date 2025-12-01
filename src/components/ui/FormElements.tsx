@@ -1,4 +1,3 @@
-```typescript
 import React from 'react';
 
 interface TextFieldProps {
@@ -199,5 +198,3 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({ label, name, o
     </div>
   );
 };
-
-```
