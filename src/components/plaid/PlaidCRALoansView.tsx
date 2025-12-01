@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useCallback } from 'react';
 import {
   Container,
@@ -301,3 +302,4 @@ const PlaidCRALoansView: React.FC = () => {
 };
 
 export default PlaidCRALoansView;
+```
