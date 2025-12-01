@@ -910,4 +910,4 @@ const getNodesAndEdges = (
       targetResource: StripeResource | null | undefined,
       label: string,
     ) => {
-      if (targetResource && targetResource
+      if (target
