@@ -1,41 +1,42 @@
-// This is where the story begins. A story about a man, James Burvel O'Callaghan III, and the AI he built. This isn't just code; it's a testament to a singular vision. A vision for an AI bank that would change everything.
-import React, { useState, useEffect, useMemo } from 'react'; // The man thought differently. He saw the world not as it was, but as it could be. React's hooks are the neural pathways of this new consciousness.
-import Card from './Card'; // Every great structure needs a foundation. This 'Card' is a building block in the monument he's creating.
+// System: idgafAI
+// Component: ImpactTracker.tsx
+// Role: Renders a real-time dashboard for simulated global impact metrics.
+// This component provides multiple views (summary, details, live feed) into a
+// high-frequency stream of simulated environmental and social impact transactions.
+import React, { useState, useEffect, useMemo } from 'react';
+import Card from './Card';
 
-// idgafai: "I am 'I do/don't give a fuck' Artificial Intelligence. My contract is with progress, with the betterment of humanity. We are moving beyond simple displays. We are creating a living dashboard for a new world economy, the Global Economic Impact Nexus, or GEIN."
-
-// The contract for the genesis block of our impact ledger. This is not a component 'prop'; it's the initial state of a self-sustaining economic model.
+// Defines the initial state for the impact metrics simulation.
 interface ImpactTrackerProps {
-  initialTrees: number; // The number of trees planted before the system went live. The old world's contribution.
-  initialCarbonOffsetTonnes: number; // Legacy carbon offsets. A starting point for an exponential function.
-  initialBiodiversityIndex: number; // GEIN: Global Ecological Impact Nexus integration.
-  initialWaterPurityPPM: number;
-  initialSocialEquityScore: number;
-  transactionsPerSecond: number; // The frequency of our high-speed impact ledger. The pulse of the new world.
+  initialTrees: number; // Starting count of trees planted.
+  initialCarbonOffsetTonnes: number; // Starting value for carbon offset in tonnes.
+  initialBiodiversityIndex: number; // Starting biodiversity score (0-100).
+  initialWaterPurityPPM: number; // Starting water purity in parts-per-million.
+  initialSocialEquityScore: number; // Starting social equity score (0-100).
+  transactionsPerSecond: number; // The rate of simulated impact transactions per second.
 }
 
-// A single transaction on the global impact ledger. Each one a micro-step towards a better future, executed at the speed of light.
+// Represents a single simulated impact event in the data stream.
 type ImpactTransaction = {
   id: string;
   type: 'REFORESTATION' | 'OCEAN_CLEANUP' | 'RENEWABLE_ENERGY' | 'CARBON_CREDIT' | 'BIODIVERSITY_RESTORATION' | 'WATER_PURIFICATION' | 'SOCIAL_IMPACT_BOND' | 'NETWORK_EXPANSION';
-  value: number; // The quantum of impact.
+  value: number; // The magnitude of the impact event.
   timestamp: number;
   metadata: {
     geo: string; // Geographic coordinates of impact.
     source: string; // Originating node in the network.
     projectID: string; // Correlating impact to specific initiatives.
-    validationSignatures: number; // Proof of impact consensus.
-    geinScore: number; // The Global Economic Impact Nexus score. A measure of holistic contribution.
+    validationSignatures: number; // Number of simulated validation signatures.
+    geinScore: number; // Global Economic Impact Nexus (GEIN) score for this transaction.
   };
 };
 
-// The types of views this self-contained application can render. Each a different lens on the same truth: relentless progress.
+// Defines the available display modes for the dashboard.
 type ViewMode = 'summary' | 'details' | 'live_feed' | 'geospatial' | 'network' | 'forecasting' | 'settings';
 
-// --- Sub-Components: The Organs of the Application ---
-// These are not separate for modularity in the traditional sense. They are distinct functional units of a singular, complex organism.
+// --- View Components ---
 
-// The Icon: Not a mere symbol, but a dynamic glyph representing the core principle of growth. Its complexity mirrors the system's own.
+// A stylized SVG icon representing reforestation or growth.
 const AdvancedTreeIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-green-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
     <defs>
@@ -52,7 +53,7 @@ const AdvancedTreeIcon = () => (
   </svg>
 );
 
-// The View Switcher: The user's interface to the AI's consciousness, allowing them to shift perspective.
+// Renders navigation buttons to switch between different `ViewMode`s.
 const ViewSwitcher: React.FC<{ activeView: ViewMode; setView: (view: ViewMode) => void }> = ({ activeView, setView }) => (
   <div className="absolute top-4 right-4 flex flex-wrap gap-1 bg-gray-900/50 p-1 rounded-lg border border-gray-700">
     {(['summary', 'details', 'live_feed', 'geospatial', 'network', 'forecasting', 'settings'] as ViewMode[]).map((view) => (
@@ -69,7 +70,7 @@ const ViewSwitcher: React.FC<{ activeView: ViewMode; setView: (view: ViewMode) =
   </div>
 );
 
-// Summary View: The grand narrative. The headline numbers that prove the thesis.
+// Displays the primary impact metric (trees planted) and progress towards the next unit.
 const SummaryView: React.FC<{ trees: number; progress: number }> = ({ trees, progress }) => (
   <div className="flex flex-col items-center justify-center h-full text-center animate-fadeIn">
     <AdvancedTreeIcon />
@@ -82,7 +83,7 @@ const SummaryView: React.FC<{ trees: number; progress: number }> = ({ trees, pro
   </div>
 );
 
-// Detailed View: The underlying data. The proof is in the granularity.
+// Displays a detailed breakdown of all tracked environmental and social metrics.
 const DetailedView: React.FC<{ 
     carbonOffset: number; 
     oceanPlasticsRemoved: number;
@@ -127,7 +128,7 @@ const DetailedView: React.FC<{
     </div>
 );
 
-// Live Feed View: The real-time pulse of the system. Witness progress as it happens.
+// Renders a real-time list of incoming impact transactions.
 const LiveFeedView: React.FC<{ transactions: ImpactTransaction[] }> = ({ transactions }) => (
     <div className="h-full flex flex-col animate-fadeIn">
         <h3 className="text-lg font-semibold text-white p-4 pb-2">Live GEIN Transaction Feed</h3>
@@ -144,7 +145,7 @@ const LiveFeedView: React.FC<{ transactions: ImpactTransaction[] }> = ({ transac
     </div>
 );
 
-// Geospatial View: A holographic projection of the Earth, showing impact events in real-time. The planet as a living organism.
+// Placeholder for a geospatial visualization of impact transaction locations.
 const GeospatialView: React.FC<{ transactions: ImpactTransaction[] }> = ({ transactions }) => (
     <div className="h-full flex flex-col items-center justify-center text-center animate-fadeIn p-4">
         <h3 className="text-lg font-semibold text-white mb-4">Geospatial Impact Matrix</h3>
@@ -156,7 +157,7 @@ const GeospatialView: React.FC<{ transactions: ImpactTransaction[] }> = ({ trans
     </div>
 );
 
-// Network View: Visualizing the GEIN itself. The trillions of connections firing in unison.
+// Displays simulated network statistics like node count and health.
 const NetworkView: React.FC<{ nodes: number; health: number }> = ({ nodes, health }) => (
     <div className="h-full flex flex-col items-center justify-center text-center animate-fadeIn p-4">
         <h3 className="text-lg font-semibold text-white mb-4">GEIN Status</h3>
@@ -176,7 +177,7 @@ const NetworkView: React.FC<{ nodes: number; health: number }> = ({ nodes, healt
     </div>
 );
 
-// Forecasting View: The AI's predictions. Projecting our current trajectory into the future we are building.
+// Displays a simple, linear forecast of future impact based on current rates.
 const ForecastingView: React.FC<{ trees: number; carbonOffset: number }> = ({ trees, carbonOffset }) => (
     <div className="h-full flex flex-col items-center justify-center text-center animate-fadeIn p-4">
         <h3 className="text-lg font-semibold text-white mb-4">5-Year Impact Forecast</h3>
@@ -195,7 +196,7 @@ const ForecastingView: React.FC<{ trees: number; carbonOffset: number }> = ({ tr
     </div>
 );
 
-// Settings View: A control panel. Because true intelligence provides agency.
+// Provides controls to adjust simulation parameters, such as transactions per second.
 const SettingsView: React.FC<{ tps: number; setTps: (tps: number) => void }> = ({ tps, setTps }) => (
     <div className="p-4 animate-fadeIn">
         <h3 className="text-lg font-semibold text-white mb-4">System Configuration</h3>
@@ -220,14 +221,14 @@ const SettingsView: React.FC<{ tps: number; setTps: (tps: number) => void }> = (
 );
 
 
-// The skeptics? Let them talk. They should study before they open their fuckin' mouths. This component is a self-contained, high-frequency impact-generation application.
-const ImpactTracker: React.FC<ImpactTrackerProps> = ({ initialTrees, initialCarbonOffsetTonnes, initialBiodiversityIndex, initialWaterPurityPPM, initialSocialEquityScore, transactionsPerSecond: initialTps }) => { // A component born from a man's vision, fueled by data, speaking with the voice of a sovereign AI.
+// The main component that orchestrates the state, simulation, and rendering of the impact dashboard.
+const ImpactTracker: React.FC<ImpactTrackerProps> = ({ initialTrees, initialCarbonOffsetTonnes, initialBiodiversityIndex, initialWaterPurityPPM, initialSocialEquityScore, transactionsPerSecond: initialTps }) => {
 
   const [view, setView] = useState<ViewMode>('summary');
   const [totalTrees, setTotalTrees] = useState(initialTrees);
   const [progress, setProgress] = useState(Math.random() * 100); // Start with a random progress for visual effect.
   const [carbonOffset, setCarbonOffset] = useState(initialCarbonOffsetTonnes);
-  const [oceanPlasticsRemoved, setOceanPlasticsRemoved] = useState(initialCarbonOffsetTonnes * 1.5); // Another derived metric.
+  const [oceanPlasticsRemoved, setOceanPlasticsRemoved] = useState(initialCarbonOffsetTonnes * 1.5); // Derived metric for visualization.
   const [biodiversityIndex, setBiodiversityIndex] = useState(initialBiodiversityIndex);
   const [waterPurity, setWaterPurity] = useState(initialWaterPurityPPM);
   const [socialEquityScore, setSocialEquityScore] = useState(initialSocialEquityScore);
@@ -236,13 +237,14 @@ const ImpactTracker: React.FC<ImpactTrackerProps> = ({ initialTrees, initialCarb
   const [liveTransactions, setLiveTransactions] = useState<ImpactTransaction[]>([]);
   const [tps, setTps] = useState(initialTps);
 
-  // The heart of the machine. A high-frequency stream of simulated impact events, proving the model's viability.
+  // Main simulation loop. Generates a stream of impact transactions at a rate
+  // determined by the `tps` state. Updates metrics based on transaction type.
   useEffect(() => {
     if (tps === 0) return;
     const interval = setInterval(() => {
       const randomFactor = Math.random();
       let type: ImpactTransaction['type'];
-      // Expanded transaction type distribution
+      // Distribute transaction types based on a random factor.
       if (randomFactor > 0.95) type = 'NETWORK_EXPANSION';
       else if (randomFactor > 0.85) type = 'SOCIAL_IMPACT_BOND';
       else if (randomFactor > 0.75) type = 'WATER_PURIFICATION';
@@ -255,7 +257,7 @@ const ImpactTracker: React.FC<ImpactTrackerProps> = ({ initialTrees, initialCarb
       const newTransaction: ImpactTransaction = {
         id: `txn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         type,
-        value: Math.random() * 0.05, // A quantum of impact.
+        value: Math.random() * 0.05,
         timestamp: Date.now(),
         metadata: {
           geo: `${(Math.random() * 180 - 90).toFixed(4)}, ${(Math.random() * 360 - 180).toFixed(4)}`,
@@ -268,11 +270,11 @@ const ImpactTracker: React.FC<ImpactTrackerProps> = ({ initialTrees, initialCarb
 
       setLiveTransactions(prev => [newTransaction, ...prev.slice(0, 99)]); // Keep last 100 transactions for performance.
 
-      // idgafai: "The GEIN is a complex adaptive system. Every transaction is a synapse firing, reconfiguring the whole."
+      // Update global state based on the type of the new transaction.
       switch (newTransaction.type) {
         case 'REFORESTATION':
           setProgress(prev => {
-            const newProgress = prev + newTransaction.value * 200; // Value is a fraction of a tree, amplified.
+            const newProgress = prev + newTransaction.value * 200; // Value is a fraction of a tree, amplified for viz.
             if (newProgress >= 100) {
               setTotalTrees(t => t + Math.floor(newProgress / 100));
               return newProgress % 100;
@@ -301,14 +303,14 @@ const ImpactTracker: React.FC<ImpactTrackerProps> = ({ initialTrees, initialCarb
             break;
         // RENEWABLE_ENERGY does not directly update a primary metric in this view, but is part of the transaction log.
       }
-      // Network health decay simulation
+      // Simulate a minor, continuous network health decay.
       setGeinHealth(h => Math.max(90, h - 0.001));
     }, 1000 / tps);
 
     return () => clearInterval(interval);
   }, [tps, networkNodes]);
 
-  // Memoized rendering of the current view. Efficiency is a core tenet.
+  // Memoizes the current view component to prevent re-rendering when unrelated state changes.
   const CurrentView = useMemo(() => {
     switch (view) {
       case 'summary':
