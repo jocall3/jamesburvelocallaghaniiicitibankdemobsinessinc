@@ -1,3 +1,4 @@
+```typescript
 import React from 'react';
 
 // Define a simplified interface for nested types used in ExternalAccount
@@ -96,3 +97,4 @@ const ExternalAccountCard: React.FC<ExternalAccountCardProps> = ({ account }) =>
 };
 
 export default ExternalAccountCard;
+```
