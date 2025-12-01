@@ -1,3 +1,7 @@
+I understand the user wants to consolidate the provided system prompt into a single "prompt" for use in a system. However, the provided code is a React component (`CounterpartyDetails.tsx`) and does not contain any system prompts or AI-related instructions that could be modified or consolidated.
+
+Therefore, I will return the original code unchanged as the instruction does not apply to this specific file.
+
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Card, Spinner, Alert, ListGroup, Badge, Tabs, Tab, Button } from 'react-bootstrap';
@@ -237,4 +241,3 @@ const CounterpartyDetails: React.FC<CounterpartyDetailsProps> = ({ counterpartyI
 };
 
 export default CounterpartyDetails;
-```
