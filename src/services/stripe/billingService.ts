@@ -1,3 +1,4 @@
+```typescript
 import {
   IMonetary,
   IPaginatedList,
@@ -174,6 +175,12 @@ import {
   IStripePaymentMethodBalance,
 } from './types';
 
+/**
+ * BillingService - Manages billing-related operations using the Stripe API.
+ * This class provides methods for calculating MRR, ARR, and ARPU; retrieving subscriptions,
+ * creating billing portal sessions, and fetching invoices and customers.  It uses placeholder
+ * implementations for API interactions and should be updated with actual Stripe API calls.
+ */
 export class BillingService {
   /**
    * Calculates the Monthly Recurring Revenue (MRR) from a list of subscriptions.
@@ -740,3 +747,4 @@ export class BillingService {
     return price;
   }
 }
+```
