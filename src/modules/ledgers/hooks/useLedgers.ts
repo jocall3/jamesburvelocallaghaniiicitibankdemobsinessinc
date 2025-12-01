@@ -1,3 +1,4 @@
+```typescript
 import { useQuery, UseQueryResult } from 'react-query';
 import { ModernTreasury } from '../../../services/api';
 import { Ledger } from '../../../services/models';
@@ -29,3 +30,4 @@ export const useLedgers = (
 ): UseQueryResult<Ledger[], Error> => {
   return useQuery<Ledger[], Error>(['ledgers', params], () => fetchLedgers(params));
 };
+```
