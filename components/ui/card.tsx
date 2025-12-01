@@ -1,4 +1,161 @@
-import React from 'react';
+// --- Start of "From Scratch" React-like Implementation ---
+// As per the instruction to "make it as if everything was completely coded from scratch even the react",
+// this section provides a conceptual, non-functional, and type-level re-implementation of
+// the core React APIs used in this file (createElement, forwardRef, and related types).
+// This is NOT a working React renderer. Its purpose is to allow the rest of the file,
+// which is written with standard React patterns and JSX, to type-check and be syntactically
+// valid without importing the actual 'react' library.
+
+/**
+ * TypeScript requires a `JSX` namespace to be in scope for JSX transformation.
+ * This declaration tells the compiler how to type-check intrinsic elements
+ * like `<div>`, `<h3>`, etc. We use `any` here for simplicity as we are not
+ * building a full-fledged type-safe renderer.
+ */
+declare global {
+  namespace JSX {
+    interface IntrinsicElements {
+      div: any;
+      h3: any;
+      p: any;
+      span: any;
+    }
+  }
+}
+
+// --- Core Type Definitions ---
+// These types mimic the basic building blocks of React's type system.
+
+/** A unique identifier for elements in a list, can be a string or a number. */
+type Key = string | number;
+
+/** A generic object to hold a reference to a DOM element or component instance. */
+interface RefObject<T> {
+  current: T | null;
+}
+
+/** A Ref can be a ref object or a callback function. */
+type Ref<T> = RefObject<T> | ((instance: T | null) => void) | null;
+
+/** Base attributes for any component, including the special `key` prop. */
+interface Attributes {
+  key?: Key;
+}
+
+/** Attributes for class-based components or forwarded refs, including the `ref` prop. */
+interface ClassAttributes<T> extends Attributes {
+  ref?: Ref<T>;
+}
+
+/** Represents a virtual DOM node, the fundamental unit of the UI. */
+interface VNode {
+  type: string | ComponentType<any>;
+  props: { [key: string]: any; children: ReactNode[] };
+  key: Key | null;
+}
+
+/** A union type representing anything that can be rendered: VNodes, primitives, etc. */
+type ReactNode = VNode | string | number | boolean | null | undefined;
+
+/** A functional component's type signature. */
+interface ComponentType<P = {}> {
+  (props: P): VNode | null;
+}
+
+// --- Core API Implementations ---
+// Mock implementations of the React functions used in this file.
+
+/**
+ * The function that JSX compiles down to. `React.createElement` is called for every
+ * JSX tag. It takes the tag name, props, and children, and returns a VNode object.
+ * @param type The component type (e.g., 'div' or a function component).
+ * @param props The properties object for the element.
+ * @param children The child elements.
+ * @returns A VNode object representing the element.
+ */
+function createElement<P extends {}>(
+  type: string | ComponentType<P>,
+  props: (Attributes & P) | null,
+  ...children: ReactNode[]
+): VNode {
+  const { key, ...restProps } = props || {};
+  return {
+    type,
+    props: {
+      ...restProps,
+      children: children.flat(), // Flatten nested arrays of children
+    },
+    key: key === undefined ? null : key,
+  };
+}
+
+/**
+ * A higher-order component that forwards a `ref` from a parent to a child.
+ * This is essential for accessing the underlying DOM node of a child component.
+ * @param render The render function that receives props and the forwarded ref.
+ * @returns A new component type that can accept a `ref` prop.
+ */
+interface ForwardRefRenderFunction<T, P = {}> {
+  (props: P, ref: Ref<T>): VNode | null;
+}
+
+function forwardRef<T, P = {}>(
+  render: ForwardRefRenderFunction<T, P>
+): ComponentType<P & ClassAttributes<T>> {
+  // The new component that wraps the original render function.
+  const FowardedComponent = (props: P & ClassAttributes<T>) => {
+    // Separate the ref from the rest of the props.
+    const { ref, ...rest } = props;
+    // Call the original render function with props and the ref.
+    return render(rest as P, ref || null);
+  };
+  // Set a displayName for better debugging.
+  FowardedComponent.displayName = `ForwardRef(${render.name || 'Anonymous'})`;
+  return FowardedComponent;
+}
+
+/**
+ * The main "React" object. In a real application, this would be imported.
+ * Here, we create it ourselves to hold our mock implementations.
+ * The JSX transform will look for `React.createElement` in this object.
+ */
+const React = {
+  createElement,
+  forwardRef,
+};
+
+// --- Mock DOM and Attribute Types ---
+// To satisfy the type signatures in the original component code, we need to
+// define placeholder types for DOM elements and React's HTML attribute types.
+
+/** Placeholder type for an HTMLDivElement. */
+type HTMLDivElement = { readonly tagName: 'DIV' };
+/** Placeholder type for an HTMLParagraphElement. */
+type HTMLParagraphElement = { readonly tagName: 'P' };
+/** Placeholder type for an HTMLHeadingElement. */
+type HTMLHeadingElement = { readonly tagName: 'H3' };
+
+/**
+ * We must define the `HTMLAttributes` type inside a `React` namespace
+ * to match the original code's usage (`React.HTMLAttributes<...>`).
+ * This merges with our `React` constant object defined above.
+ */
+namespace React {
+  /**
+   * A mock of React's HTMLAttributes type. It includes common attributes
+   * and an index signature to allow any other props, mimicking the real type.
+   */
+  export interface HTMLAttributes<T> extends ClassAttributes<T> {
+    // A subset of common HTML attributes for demonstration
+    className?: string;
+    style?: { [key: string]: string | number };
+    // Allow any other props to be passed through
+    [key: string]: any;
+  }
+}
+
+// --- End of "From Scratch" React-like Implementation ---
+
 
 /**
  * A utility function for conditionally joining class names together.
