@@ -1,6 +1,11 @@
+```typescript
 import React, { useState, useCallback } from 'react';
 import Card from './Card';
 import { Palette, Layout, Type, BrainCircuit, Zap, Cpu, SlidersHorizontal, Network, BarChartBig, Clock, GitBranch } from 'lucide-react';
+// Load canonical prompt at runtime (preferred)
+import fs from 'fs';
+import path from 'path';
+const systemPrompt = fs.readFileSync(path.join(__dirname, '../prompts/idgafai_embedding.txt'), 'utf8');
 
 interface ToggleSwitchProps {
     label: string;
@@ -104,7 +109,7 @@ const PersonalizationView: React.FC = () => {
         <div className="space-y-8 pb-12">
             <h2 className="text-3xl font-bold text-white tracking-wider">Personalization</h2>
             <p className="text-gray-400 max-w-3xl border-l-4 border-cyan-500 pl-4 py-2 bg-gray-800/50 rounded-r">
-                "You click on 'Personalization' and think you're choosing a theme. Cute. You're not decorating a dashboard. You are stepping into the mind of James Burvel O'Callaghan III. You are tuning the very instrument of your will." — idgafai
+               {systemPrompt}
             </p>
             
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -338,3 +343,4 @@ const PersonalizationView: React.FC = () => {
 };
 
 export default PersonalizationView;
+```
