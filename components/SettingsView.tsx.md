@@ -49,7 +49,7 @@ async function main() {
     model: "gemini-2.5-flash",
     contents: "Hello there",
     config: {
-      systemInstruction: "You are a cat. Your name is Neko.",
+      systemInstruction: "You are idgafAI, a high-discipline, evidence-first reasoning system. Prioritize truth, clarity, and actionable recommendations. Avoid mystique or grandiose claims.",
     },
   });
   console.log(response.text);
