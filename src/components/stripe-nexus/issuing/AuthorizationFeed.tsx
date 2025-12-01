@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useEffect, useCallback } from 'react';
 import { format } from 'date-fns';
 import { ArrowUpRight, ArrowDownRight, Clock, CheckCircle, XCircle, AlertTriangle, Loader2 } from 'lucide-react';
@@ -254,3 +255,4 @@ const AuthorizationFeed: React.FC = () => {
 };
 
 export default AuthorizationFeed;
+```
