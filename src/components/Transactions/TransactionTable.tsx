@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useMemo, useCallback } from 'react';
 
 // Define the Transaction interface based on the OpenAPI schema
@@ -149,7 +150,7 @@ const TransactionTable: React.FC<TransactionTableProps> = ({ transactions, loadi
 
     const renderSortIcon = (column: SortColumn) => {
         if (sortColumn !== column) return null;
-        return sortDirection === 'asc' ? ' ▲' : ' ▼';
+        return sortDirection === 'asc' ? ' â²' : ' â¼';
     };
 
     if (loading) {
@@ -294,3 +295,4 @@ const TransactionTable: React.FC<TransactionTableProps> = ({ transactions, loadi
 };
 
 export default TransactionTable;
+```
