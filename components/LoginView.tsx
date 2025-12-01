@@ -1,6 +1,8 @@
 import React, { useContext, useState } from 'react';
 import { AuthContext } from '../context/AuthContext';
 
+// --- Utility Components for Futuristic UI ---
+
 // Sub-component for a more dynamic and futuristic header
 const LoginHeader: React.FC = () => (
     <div className="text-center">
@@ -22,7 +24,7 @@ const SsoProviders: React.FC<{ onLogin: () => void; isLoading: boolean; }> = ({ 
         <button
             onClick={onLogin}
             disabled={isLoading}
-            className="w-full flex items-center justify-center py-3 px-4 border border-gray-600 rounded-lg text-white bg-gray-700 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-cyan-500 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:scale-100"
+            className="w-full flex items-center justify-center py-3 px-4 border border-gray-600 rounded-lg text-white bg-gray-700 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-cyan-500 transition-all duration-300 transform hover:scale-[1.01] disabled:opacity-50 disabled:scale-100"
         >
             <svg className="w-5 h-5 mr-3" role="img" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><title>Google</title><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.05 1.05-2.83 2.17-5.5 2.17-4.2 0-7.6-3.36-7.6-7.44s3.4-7.44 7.6-7.44c2.4 0 3.82.96 4.7 1.84l2.44-2.44C19.4 3.22 16.4.8 12.48.8 5.8 0 .8 5.6.8 12.24s5 12.24 11.68 12.24c6.8 0 11.4-4.52 11.4-11.52 0-.76-.08-1.52-.2-2.24h-11.4z"></path></svg>
             Authenticate with Google SSO
@@ -62,7 +64,7 @@ const CredentialForm: React.FC<{ onLogin: () => void; isLoading: boolean; }> = (
                     placeholder="Email address"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all"
+                    className="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all placeholder-gray-400"
                 />
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" /><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" /></svg>
@@ -74,7 +76,7 @@ const CredentialForm: React.FC<{ onLogin: () => void; isLoading: boolean; }> = (
                     placeholder="Password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all"
+                    className="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all placeholder-gray-400"
                 />
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" /></svg>
@@ -86,7 +88,7 @@ const CredentialForm: React.FC<{ onLogin: () => void; isLoading: boolean; }> = (
                     placeholder="2FA / Quantum Entanglement Key"
                     value={twoFactorCode}
                     onChange={(e) => setTwoFactorCode(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all"
+                    className="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all placeholder-gray-400"
                 />
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z" /><path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.022 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" /></svg>
@@ -95,7 +97,7 @@ const CredentialForm: React.FC<{ onLogin: () => void; isLoading: boolean; }> = (
             <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 px-4 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-cyan-500 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:scale-100"
+                className="w-full py-3 px-4 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-cyan-500 transition-all duration-300 transform hover:scale-[1.01] disabled:opacity-50 disabled:scale-100"
             >
                 {isLoading ? (
                     <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white mx-auto"></div>
@@ -165,7 +167,7 @@ const NeuralAuth: React.FC<{ onLogin: () => void; isLoading: boolean; }> = ({ on
         <button
             onClick={onLogin}
             disabled={isLoading}
-            className="w-full py-3 px-4 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-cyan-500 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:scale-100"
+            className="w-full py-3 px-4 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-cyan-500 transition-all duration-300 transform hover:scale-[1.01] disabled:opacity-50 disabled:scale-100"
         >
             {isLoading ? (
                 <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white mx-auto"></div>
@@ -188,6 +190,8 @@ const FooterMessage: React.FC = () => (
     </div>
 );
 
+// --- Main Component ---
+
 type AuthMethod = 'credentials' | 'sso' | 'biometric' | 'neural';
 
 const LoginView: React.FC = () => {
@@ -195,6 +199,8 @@ const LoginView: React.FC = () => {
     const [authMethod, setAuthMethod] = useState<AuthMethod>('credentials');
 
     if (!authContext) {
+        // In a real application, this error handling might be more graceful, 
+        // but for a self-contained component, throwing is acceptable if context is mandatory.
         throw new Error("LoginView must be used within an AuthProvider");
     }
     const { login, isLoading } = authContext;
@@ -213,12 +219,19 @@ const LoginView: React.FC = () => {
         }
     };
 
+    // Custom background style to simulate a futuristic grid/matrix effect
+    const backgroundStyle = {
+        backgroundImage: 'radial-gradient(circle at center, rgba(0, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(to bottom, #0f172a, #0f172a)',
+        backgroundSize: '40px 40px',
+        backgroundPosition: 'center center',
+    };
+
     return (
-        <div className="min-h-screen w-screen bg-gray-900 flex items-center justify-center p-4 bg-grid-gray-700/[0.2]">
-            <div className="w-full max-w-md p-8 space-y-8 bg-gray-800/80 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-700">
+        <div className="min-h-screen w-screen flex items-center justify-center p-4" style={backgroundStyle}>
+            <div className="w-full max-w-md p-8 space-y-8 bg-gray-800/80 backdrop-blur-xl rounded-2xl shadow-2xl border border-cyan-600/50 transition-all duration-500 hover:shadow-cyan-500/30">
                 <LoginHeader />
                 
-                <div className="flex justify-center flex-wrap border-b border-gray-700">
+                <div className="flex justify-center flex-wrap border-b border-gray-700/50">
                     <button 
                         onClick={() => setAuthMethod('credentials')}
                         className={`px-3 py-2 text-sm font-medium transition-colors duration-300 ${authMethod === 'credentials' ? 'border-b-2 border-cyan-500 text-white' : 'text-gray-400 hover:text-white'}`}
@@ -229,23 +242,23 @@ const LoginView: React.FC = () => {
                         onClick={() => setAuthMethod('sso')}
                         className={`px-3 py-2 text-sm font-medium transition-colors duration-300 ${authMethod === 'sso' ? 'border-b-2 border-cyan-500 text-white' : 'text-gray-400 hover:text-white'}`}
                     >
-                        Single Sign-On
+                        SSO
                     </button>
                     <button 
                         onClick={() => setAuthMethod('biometric')}
                         className={`px-3 py-2 text-sm font-medium transition-colors duration-300 ${authMethod === 'biometric' ? 'border-b-2 border-cyan-500 text-white' : 'text-gray-400 hover:text-white'}`}
                     >
-                        Biometric
+                        Bio
                     </button>
                     <button 
                         onClick={() => setAuthMethod('neural')}
                         className={`px-3 py-2 text-sm font-medium transition-colors duration-300 ${authMethod === 'neural' ? 'border-b-2 border-cyan-500 text-white' : 'text-gray-400 hover:text-white'}`}
                     >
-                        Neural Link
+                        Neural
                     </button>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-4 pt-2">
                     {renderAuthMethod()}
                 </div>
 
