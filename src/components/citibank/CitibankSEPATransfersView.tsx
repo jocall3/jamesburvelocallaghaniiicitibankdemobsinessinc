@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useEffect, useCallback } from 'react';
 import { useMoneyMovement } from './MoneyMovementContext';
 import {
@@ -171,7 +172,7 @@ const CitibankSEPATransfersView: React.FC = () => {
         </label>
         <div className="mt-1 relative rounded-md shadow-sm">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <span className="text-gray-500 sm:text-sm">€</span>
+            <span className="text-gray-500 sm:text-sm">â¬</span>
           </div>
           <input
             type="number"
@@ -214,7 +215,7 @@ const CitibankSEPATransfersView: React.FC = () => {
       <div className="p-4 border rounded-md bg-gray-50">
         <p><strong>From:</strong> {sourceAccounts.find(a => a.sourceAccountId === selectedAccountId)?.displaySourceAccountNumber}</p>
         <p><strong>To:</strong> {payees.find(p => p.payeeId === selectedPayeeId)?.payeeNickName}</p>
-        <p><strong>Amount:</strong> €{parseFloat(amount).toFixed(2)}</p>
+        <p><strong>Amount:</strong> â¬{parseFloat(amount).toFixed(2)}</p>
         {remarks && <p><strong>Remarks:</strong> {remarks}</p>}
         <hr className="my-2" />
         <p><strong>Debit Amount:</strong> {preprocessData?.debitDetails?.transactionDebitAmount} {preprocessData?.debitDetails?.currencyCode}</p>
@@ -307,3 +308,4 @@ const CitibankSEPATransfersView: React.FC = () => {
 };
 
 export default CitibankSEPATransfersView;
+```
