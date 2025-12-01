@@ -1,4 +1,3 @@
-```typescript
 import { useState, useEffect } from 'react';
 
 interface User {
@@ -89,4 +88,3 @@ const useAuth = () => {
 };
 
 export default useAuth;
-```
