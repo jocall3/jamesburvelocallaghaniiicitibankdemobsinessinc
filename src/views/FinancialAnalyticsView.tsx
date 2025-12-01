@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 
 // --- Utility Functions & Constants ---
@@ -276,3 +277,4 @@ export const FinancialAnalyticsView: React.FC = () => {
 };
 
 export default FinancialAnalyticsView;
+```
