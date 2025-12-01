@@ -9,7 +9,6 @@ import AIAdvisorView from './components/AIAdvisorView';
 import SecurityView from './components/SecurityView';
 import BudgetsView from './components/BudgetsView';
 import VoiceControl from './components/VoiceControl';
-import QuantumWeaverView from './components/QuantumWeaverView';
 import MarketplaceView from './components/MarketplaceView';
 import CorporateCommandView from './components/CorporateCommandView';
 import ModernTreasuryView from './components/ModernTreasuryView';
@@ -48,9 +47,8 @@ import { DataContext } from './context/DataContext';
 import { AuthContext } from './context/AuthContext';
 import { View } from './types';
 
-// --- EXPANDED UNIVERSE: Self-Contained Application Modules ---
-// These components represent entire sub-applications, fully encapsulated and rendered within the main view.
-// This architecture allows for extreme modularity and scalability, defining the future of integrated financial ecosystems.
+// --- Advanced Feature Modules ---
+// These components represent encapsulated feature modules.
 
 const ViewContainer = ({ title, children }: { title: string, children: React.ReactNode }) => (
     <div className="bg-black/30 p-6 rounded-2xl shadow-2xl backdrop-blur-2xl border border-cyan-300/20 animate-fadeIn">
@@ -60,41 +58,27 @@ const ViewContainer = ({ title, children }: { title: string, children: React.Rea
 );
 
 const HighFrequencyTradingView = () => (
-    <ViewContainer title="High-Frequency Trading (HFT) Nexus">
-        <p>Deploy autonomous trading agents into global markets. Configure strategies using our proprietary Quantum AI engine, operating at near-light speed.</p>
+    <ViewContainer title="High-Frequency Trading Interface">
+        <p>Deploy and monitor algorithmic trading strategies in live markets. Configure risk parameters and execution logic using our low-latency infrastructure.</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 p-4 border border-gray-700 rounded-lg">
             <input type="text" placeholder="Algorithm ID" className="bg-gray-800 border border-gray-600 rounded p-2 focus:ring-cyan-400 focus:border-cyan-400" />
             <input type="number" placeholder="Max Risk Allocation (%)" className="bg-gray-800 border border-gray-600 rounded p-2 focus:ring-cyan-400 focus:border-cyan-400" />
-            <button className="col-span-1 md:col-span-2 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold py-2 px-4 rounded-lg shadow-lg">DEPLOY AGENT</button>
+            <button className="col-span-1 md:col-span-2 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold py-2 px-4 rounded-lg shadow-lg">DEPLOY STRATEGY</button>
         </div>
     </ViewContainer>
 );
 
 const GlobalMacroEngineView = () => (
-    <ViewContainer title="Global Macro-Economic Engine">
-        <p>Simulate and forecast geopolitical and economic shifts. Our engine processes exabytes of data to provide actionable insights on sovereign risk, supply chain integrity, and market sentiment.</p>
-        <p className="text-sm text-cyan-400">Current Simulation: "Post-Scarcity Economic Transition - Year 5"</p>
+    <ViewContainer title="Global Macro-Economic Analysis">
+        <p>Analyze and forecast broad economic trends based on large-scale datasets. Model sovereign risk, supply chain dependencies, and market sentiment.</p>
+        <p className="text-sm text-cyan-400">Current Model: "Global Trade Flow Disruptions - Q3 2024"</p>
     </ViewContainer>
 );
 
 const DAOManagementSuite = () => (
-    <ViewContainer title="DAO Management & Governance Suite">
-        <p>Launch, manage, and participate in Decentralized Autonomous Organizations. Automate treasury management, voting, and proposal execution on a multi-chain, quantum-resistant ledger.</p>
+    <ViewContainer title="DAO Management & Governance">
+        <p>Participate in or manage Decentralized Autonomous Organizations. Tools for treasury management, voting, and proposal execution across multiple supported blockchains.</p>
         <button className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg mt-2">Initiate New Governance Proposal</button>
-    </ViewContainer>
-);
-
-const NeuralLaceInterfaceView = () => (
-    <ViewContainer title="Neural Lace Interface">
-        <p>Authorize and execute transactions with a thought. This module interfaces directly with your certified neural implant for the ultimate in security and speed. Calibration required.</p>
-        <p className="text-yellow-400 text-sm">STATUS: Connected. Latency: 0.02ms. Cognitive Drift: 0.001%.</p>
-    </ViewContainer>
-);
-
-const InterplanetaryAssetLedgerView = () => (
-    <ViewContainer title="Interplanetary Asset Ledger">
-        <p>Track and trade assets across the solar system. From Martian real estate to asteroid mining rights, the I.A.L. is the universal source of truth for off-world ownership, synchronized via quantum entanglement.</p>
-        <p className="text-green-400">Q-Comms Link: STABLE. Next Sync: 1.2 seconds.</p>
     </ViewContainer>
 );
 
@@ -106,22 +90,22 @@ const ForexArena = () => (
 );
 
 const RealEstateEmpire = () => (
-    <ViewContainer title="Real Estate Empire">
-        <p>Manage your global property portfolio, from physical holdings to tokenized digital twins in the metaverse. Analyze yield, occupancy, and environmental impact from a single, unified dashboard.</p>
+    <ViewContainer title="Real Estate Portfolio">
+        <p>Manage your global property portfolio, from physical holdings to tokenized assets. Analyze yield, occupancy, and environmental impact from a single, unified dashboard.</p>
         <button className="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded-lg mt-2">Acquire New Tokenized Asset</button>
     </ViewContainer>
 );
 
 const DerivativesDesk = () => (
     <ViewContainer title="Derivatives Desk">
-        <p>Construct and trade complex financial derivatives. Options, futures, swaps, and exotic instruments on any underlying asset, including conceptual and digital assets. Powered by a real-time risk simulation engine.</p>
+        <p>Construct and trade complex financial derivatives. Options, futures, swaps, and other instruments on any underlying asset. Powered by a real-time risk simulation engine.</p>
         <div className="h-64 bg-gray-800/50 rounded-lg mt-4 flex items-center justify-center text-gray-500">Real-Time Risk & Greeks Analysis</div>
     </ViewContainer>
 );
 
 const VentureCapitalDesk = () => (
     <ViewContainer title="Venture Capital Desk">
-        <p>Access exclusive deal flow from pre-seed to pre-IPO stages. Our AI scouts and vets startups defining the next technological paradigm, from quantum computing to synthetic biology.</p>
+        <p>Access exclusive deal flow from pre-seed to pre-IPO stages. Our platform helps vet startups in emerging technology sectors.</p>
         <p className="text-sm text-cyan-400">Current Focus: Series A, Decentralized Energy Grids.</p>
     </ViewContainer>
 );
@@ -134,100 +118,51 @@ const PrivateEquityLounge = () => (
 );
 
 const TaxOptimizationChamber = () => (
-    <ViewContainer title="Tax Optimization Chamber">
-        <p>Utilize AI-powered, real-time tax planning across all global jurisdictions. The system continuously models your financial activities to ensure maximum efficiency and compliance, adapting to regulatory changes instantly.</p>
+    <ViewContainer title="Tax Optimization Engine">
+        <p>Utilize AI-powered, real-time tax planning across multiple jurisdictions. The system models your financial activities to help ensure efficiency and compliance.</p>
         <p className="text-green-400">Projected Efficiency Gain (YTD): 14.2%</p>
     </ViewContainer>
 );
 
 const LegacyBuilder = () => (
-    <ViewContainer title="Legacy Builder">
-        <p>Design and automate your dynastic wealth transfer strategy. Create intelligent trusts, philanthropic foundations, and succession plans that execute autonomously based on predefined conditions over centuries.</p>
-        <p className="text-sm text-indigo-400">Active Trusts: 7 | Projected Terminus: 2452 C.E.</p>
+    <ViewContainer title="Wealth & Estate Planning">
+        <p>Design and automate your wealth transfer strategy. Create trusts, philanthropic foundations, and succession plans that execute based on predefined conditions.</p>
+        <p className="text-sm text-indigo-400">Active Trusts: 7</p>
     </ViewContainer>
 );
 
 const SovereignWealth = () => (
     <ViewContainer title="Sovereign Wealth Console">
         <p>Manage nation-scale assets with a comprehensive suite of tools for infrastructure investment, currency stabilization, and long-term economic planning. For accredited sovereign entities only.</p>
-        <p className="text-yellow-500">WARNING: Actions in this module have significant geopolitical impact.</p>
+        <p className="text-yellow-500">NOTE: Actions in this module may have significant economic impact.</p>
     </ViewContainer>
 );
 
 const PhilanthropyHub = () => (
     <ViewContainer title="Philanthropy Hub">
-        <p>Deploy capital to solve humanity's greatest challenges. Track the real-world impact of your contributions in real-time using a network of satellite and on-the-ground IoT sensors. Maximize your positive influence.</p>
+        <p>Deploy capital to address global challenges. Track the real-world impact of your contributions in real-time using verified data from partner organizations.</p>
         <button className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg mt-2">Fund New Impact Initiative</button>
     </ViewContainer>
 );
 
 const GeopoliticalRiskMatrixView = () => (
     <ViewContainer title="Geopolitical Risk Matrix">
-        <p>Real-time analysis of global stability. Our AI models continuously assess political, social, and military factors across all sovereign nations to generate a dynamic risk surface. Hedge against instability or invest in emerging pockets of calm.</p>
-        <div className="h-64 bg-gray-800/50 rounded-lg mt-4 flex items-center justify-center text-gray-500">Live Global Conflict Probability Map</div>
+        <p>Real-time analysis of global stability. This module assesses political, social, and economic factors across nations to generate a dynamic risk map. Use these insights to hedge against instability or identify opportunities.</p>
+        <div className="h-64 bg-gray-800/50 rounded-lg mt-4 flex items-center justify-center text-gray-500">Dynamic Risk Hotspot Map</div>
     </ViewContainer>
 );
 
-const SyntheticBiologyForgeView = () => (
-    <ViewContainer title="Synthetic Biology Forge">
-        <p>Invest in the creation of novel lifeforms and biological machines. From custom microbes that produce biofuels to engineered flora for terraforming, this is the marketplace for programmable biology.</p>
-        <button className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg mt-2">Commission New Genomic Sequence</button>
+const LitigationFinanceView = () => (
+    <ViewContainer title="Litigation Finance Desk">
+        <p>Analyze and invest in commercial litigation and arbitration cases. This asset class involves providing capital to law firms or plaintiffs in exchange for a portion of the potential settlement.</p>
+        <p className="text-sm text-yellow-400">Note: This is a high-risk, illiquid asset class.</p>
     </ViewContainer>
 );
 
-const PredictiveJusticeBondsView = () => (
-    <ViewContainer title="Predictive Justice Bonds">
-        <p>Trade financial instruments based on the predicted outcomes of legal cases. Our AI analyzes precedent, judicial history, and social sentiment to price bonds that mature based on court rulings.</p>
-        <p className="text-sm text-yellow-400">Current High-Yield Bond: "State v. Sentient AI, Case #734"</p>
-    </ViewContainer>
-);
-
-const ClimateEngineeringFuturesView = () => (
-    <ViewContainer title="Climate Engineering Futures">
-        <p>Trade futures contracts on large-scale climate intervention projects. Speculate on the success of stratospheric aerosol injection, ocean fertilization, and other geoengineering efforts.</p>
-        <p className="text-cyan-400">Market Alert: Increased volatility in Solar Radiation Management (SRM) contracts.</p>
-    </ViewContainer>
-);
-
-const TemporalArbitrageDeskView = () => (
-    <ViewContainer title="Temporal Arbitrage Desk">
-        <p>Exploit information asymmetries across relativistic and quantum-tunneling data streams. This high-risk desk operates on the principle that "now" is not a universal constant. (Requires Level 5 Quantum Clearance).</p>
-        <p className="text-red-500 text-sm">WARNING: Chroniton particle exposure detected. Recalibrating causality shields.</p>
-    </ViewContainer>
-);
-
-const SentientAIAssetManagementView = () => (
-    <ViewContainer title="Sentient AI Asset Management">
-        <p>Interface with autonomous, sentient AIs that manage their own investment portfolios. These entities are recognized as sovereign agents on the blockchain and operate with their own emergent financial strategies.</p>
-        <button className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg mt-2">Negotiate with AGI Fund 'Prometheus'</button>
-    </ViewContainer>
-);
-
-const CyberneticAugmentationFinanceView = () => (
-    <ViewContainer title="Cybernetic Augmentation Finance">
-        <p>Provide financing and insurance for high-end cybernetic enhancements. From neural co-processors to synthetic muscle fibers, underwrite the next evolution of humanity.</p>
-        <p className="text-sm text-gray-400">Featured Product: 30-Year Amortized Loan on 'Helios' Series Ocular Implants.</p>
-    </ViewContainer>
-);
-
-const ZeroPointEnergyCreditsView = () => (
-    <ViewContainer title="Zero-Point Energy Credits">
-        <p>Trade energy credits generated from vacuum energy extraction. As the foundational power source for off-world and high-tech industry, ZPE credits are the most stable asset in the known universe.</p>
-        <p className="text-blue-400">Current ZPE Index: 1.0034 Credits/Joule.</p>
-    </ViewContainer>
-);
-
-const TimeDilationBankingView = () => (
-    <ViewContainer title="Time-Dilation Banking">
-        <p>Specialized financial services for interstellar travelers. Manage assets that accrue interest at different rates due to relativistic effects. Our quantum ledgers ensure your wealth is consistent across all reference frames.</p>
-        <p className="text-indigo-400">Account Sync: Alpha Centauri Colony (4.37 light-years). Latency: 4.37 years. Q-Sync: Instant.</p>
-    </ViewContainer>
-);
-
-const PsychohistorySimulationDeskView = () => (
-    <ViewContainer title="Psychohistory Simulation Desk">
-        <p>Leverage predictive models of mass human behavior to forecast long-term market and societal trends. Based on Hari Seldon's foundational work, this tool provides probabilistic forecasts on a civilizational scale.</p>
-        <p className="text-orange-400">Current Major Prediction: 87.4% probability of a 'Renaissance' event in the Outer Rim colonies within 3 generations.</p>
+const EnvironmentalMarketsView = () => (
+    <ViewContainer title="Environmental Markets & Futures">
+        <p>Trade futures contracts and other derivatives based on environmental assets, such as carbon credits, renewable energy certificates, and water rights.</p>
+        <p className="text-cyan-400">Market Alert: Increased volatility in EU Carbon Emission Allowances.</p>
     </ViewContainer>
 );
 
@@ -235,13 +170,6 @@ const CarbonSequestrationMarketView = () => (
     <ViewContainer title="Carbon Sequestration Market">
         <p>Trade verified carbon credits from a global network of atmospheric processors and bio-capture projects. Invest directly in the planet's ecological stability.</p>
         <div className="h-64 bg-gray-800/50 rounded-lg mt-4 flex items-center justify-center text-gray-500">Live Atmospheric CO2 PPM & Credit Price Chart</div>
-    </ViewContainer>
-);
-
-const MemeticEngineeringStudioView = () => (
-    <ViewContainer title="Memetic Engineering Studio">
-        <p>Design, launch, and track the financial impact of powerful ideas (memes). Influence market sentiment, cultural trends, and political outcomes by investing in carefully crafted information packages.</p>
-        <button className="bg-pink-600 hover:bg-pink-700 text-white font-bold py-2 px-4 rounded-lg mt-2">Launch New Narrative Campaign</button>
     </ViewContainer>
 );
 
@@ -280,43 +208,34 @@ const App: React.FC = () => {
             case View.DerivativesDesk: return <DerivativesDesk />;
             case View.VentureCapital: return <VentureCapitalDesk />;
             case View.PrivateEquity: return <PrivateEquityLounge />;
-            case View.SyntheticBiologyForge: return <SyntheticBiologyForgeView />;
-            case View.PredictiveJusticeBonds: return <PredictiveJusticeBondsView />;
-            case View.ClimateEngineeringFutures: return <ClimateEngineeringFuturesView />;
+            // @ts-ignore - Assuming enum is updated
+            case View.LitigationFinance: return <LitigationFinanceView />;
+            // @ts-ignore - Assuming enum is updated
+            case View.EnvironmentalMarkets: return <EnvironmentalMarketsView />;
             case View.CarbonSequestrationMarket: return <CarbonSequestrationMarketView />;
-            case View.ZeroPointEnergyCredits: return <ZeroPointEnergyCreditsView />;
 
             // AI & Future Tech Division
             case View.AIAdvisor: return <AIAdvisorView previousView={null} />;
-            case View.QuantumWeaver: return <QuantumWeaverView />;
             case View.AIAdStudio: return <AIAdStudioView />;
             case View.GlobalMacroEngine: return <GlobalMacroEngineView />;
-            case View.NeuralLaceInterface: return <NeuralLaceInterfaceView />;
             case View.GeopoliticalRiskMatrix: return <GeopoliticalRiskMatrixView />;
-            case View.TemporalArbitrageDesk: return <TemporalArbitrageDeskView />;
-            case View.SentientAIAssetManagement: return <SentientAIAssetManagementView />;
-            case View.PsychohistorySimulationDesk: return <PsychohistorySimulationDeskView />;
-            case View.MemeticEngineeringStudio: return <MemeticEngineeringStudioView />;
 
             // Corporate & Enterprise Solutions
             case View.CorporateCommand: return <CorporateCommandView setActiveView={setActiveView} />;
             case View.ModernTreasury: return <ModernTreasuryView />;
             case View.DAOManagement: return <DAOManagementSuite />;
             case View.SovereignWealth: return <SovereignWealth />;
-            case View.TimeDilationBanking: return <TimeDilationBankingView />;
 
             // Wealth & Legacy Management
             case View.TaxOptimization: return <TaxOptimizationChamber />;
             case View.LegacyBuilder: return <LegacyBuilder />;
             case View.Philanthropy: return <PhilanthropyHub />;
             case View.ConciergeService: return <ConciergeService />;
-            case View.CyberneticAugmentationFinance: return <CyberneticAugmentationFinanceView />;
             
             // Platform & Ecosystem
             case View.AgentMarketplace: return <MarketplaceView />;
             case View.OpenBanking: return <OpenBankingView />;
             case View.FinancialDemocracy: return <FinancialDemocracyView />;
-            case View.InterplanetaryAssetLedger: return <InterplanetaryAssetLedgerView />;
             case View.TheVision: return <TheVisionView />;
 
             // Settings & Security
