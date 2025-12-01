@@ -97,12 +97,12 @@ const DataTable = <T,>({
         <thead>
           <tr>
             {columns.map(column => (
-              <th key={column.accessor}>
+              <th key={String(column.accessor)}>
                 {column.sortable !== false && (
                   <button onClick={() => handleSort(column.accessor)} className="sort-button">
                     {column.header}
                     {sortColumn === column.accessor && (
-                      <span> {sortDirection === 'asc' ? '▲' : '▼'}</span>
+                      <span> {sortDirection === 'asc' ? 'â–²' : 'â–¼'}</span>
                     )}
                   </button>
                 )}
@@ -112,7 +112,7 @@ const DataTable = <T,>({
           </tr>
           <tr>
             {columns.map(column => (
-              <th key={`${column.accessor}-filter`}>
+              <th key={`${String(column.accessor)}-filter`}>
                 {column.filterable && (
                   <input
                     type="text"
@@ -126,10 +126,10 @@ const DataTable = <T,>({
           </tr>
         </thead>
         <tbody>
-          {paginatedData.map(row => (
-            <tr key={JSON.stringify(row)}>
+          {paginatedData.map((row, rowIndex) => (
+            <tr key={rowIndex}>
               {columns.map(column => (
-                <td key={`${String(column.accessor)}-${JSON.stringify(row)}`}>
+                <td key={`${String(column.accessor)}-${rowIndex}`}>
                   {column.render ? column.render(row) : String(row[column.accessor])}
                 </td>
               ))}
