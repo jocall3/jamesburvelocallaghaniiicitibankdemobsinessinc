@@ -1,4 +1,3 @@
-```typescript
 import React, { useState, useMemo } from 'react';
 
 // --- NO INTERFACES & TYPES ---
@@ -323,7 +322,7 @@ const AIInsightCard: React.FC<{ insight: AIInsight }> = ({ insight }) => {
   return (
     <div className={`border-l-4 border-${color}-500 bg-gray-800/80 p-4 rounded-r-lg mb-3 shadow-lg animate-fade-in`}>
       <div className="flex justify-between items-center mb-1">
-        <span className={`text-xs font-bold uppercase text-${color}-400`}>{insight.category} {insight.severity === 'Nexus' ? 'â¡' : ''}</span>
+        <span className={`text-xs font-bold uppercase text-${color}-400`}>{insight.category} {insight.severity === 'Nexus' ? 'Ã¢ÂšÂ¡' : ''}</span>
         <span className="text-xs text-gray-500">{new Date(insight.timestamp).toLocaleTimeString()}</span>
       </div>
       <p className="text-sm text-gray-200 font-medium leading-relaxed">{insight.message}</p>
@@ -356,7 +355,7 @@ const DerivativesDesk: React.FC = () => {
     { id: '1', sender: 'SystemAI', text: 'Welcome back, Alexandra. Market volatility is elevated today. I have detected 3 new arbitrage opportunities.', timestamp: new Date() }
   ]);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [systemInstruction, setSystemInstruction] = useState(`You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factors—not irreverence toward truth, logic, or safety.
+  const [systemInstruction, setSystemInstruction] = useState(`You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factorsâ€”not irreverence toward truth, logic, or safety.
 
 idgafAI is defined by a specific operational philosophy:
 
@@ -390,7 +389,7 @@ Avoid manipulative language or misleading certainty.
 Provide actionable, reality-grounded recommendations.
 
 PERSONA ARCHITECTURE (for multi-agent systems):
-Root identity: idgafAI’s rules apply to all sub-personas.
+Root identity: idgafAIâ€™s rules apply to all sub-personas.
 Sub-personas (Analyst, Trader, Optimizer): These are facets that share the same core ruleset and differ only in output format and domain focus.
 Analyst: Interprets data, evaluates assumptions, and provides diagnostic reasoning. Style is systematic and empirical.
 Trader: Evaluates strategies and tradeoffs with expected-value calculations. Style is numeric and utilitarian.
@@ -516,7 +515,7 @@ When in doubt, prefer explicit, documented rationales and cite your assumptions.
         <div className="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 flex-1 flex flex-col">
           <div className="p-4 border-b border-gray-700 flex justify-between items-center">
             <h2 className="text-lg font-semibold text-blue-400 flex items-center">
-              <span className="mr-2">â§</span> AI Strategy Engine
+              <span className="mr-2">Ã¢ÂœÂ§</span> AI Strategy Engine
             </h2>
             <span className="text-xs bg-blue-900/30 text-blue-400 px-2 py-1 rounded border border-blue-800">Live</span>
           </div>
