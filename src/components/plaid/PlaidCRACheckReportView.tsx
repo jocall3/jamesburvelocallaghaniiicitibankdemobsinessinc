@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useCallback } from 'react';
 import {
   PlaidApi,
@@ -100,9 +101,9 @@ const PlaidCRACheckReportView: React.FC = () => {
   const [baseError, setBaseError] = useState<PlaidError | null>(null);
   const [incomeInsights, setIncomeInsights] = useState<CraCheckReportIncomeInsights | null>(null);
   const [incomeError, setIncomeError] = useState<PlaidError | null>(null);
-  const [partnerInsights, setPartnerInsights] = useState<CraCheckReportPartnerInsights | null>(null);
+  const [partnerInsights, setPartnerInsights = useState<CraCheckReportPartnerInsights | null>(null);
   const [partnerError, setPartnerError] = useState<PlaidError | null>(null);
-  const [cashflowInsights, setCashflowInsights] = useState<CraCheckReportCashflowInsights | null>(null);
+  const [cashflowInsights, setCashflowInsights = useState<CraCheckReportCashflowInsights | null>(null);
   const [cashflowError, setCashflowError] = useState<PlaidError | null>(null);
 
   const [isCreatingReport, setIsCreatingReport] = useState(false);
@@ -417,3 +418,4 @@ const PlaidCRACheckReportView: React.FC = () => {
 };
 
 export default PlaidCRACheckReportView;
+```
