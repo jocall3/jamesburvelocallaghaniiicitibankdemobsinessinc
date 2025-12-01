@@ -1,3 +1,4 @@
+```typescript
 export const TREASURY_CONFIG = {
   API_BASE_URL: "https://app.moderntreasury.com/api",
 };
@@ -491,3 +492,4 @@ export const LedgerAccountPayoutStatus = {
 } as const;
 export type LedgerAccountPayoutStatus =
   typeof LedgerAccountPayoutStatus[keyof typeof LedgerAccountPayoutStatus];
+```
