@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -41,6 +42,8 @@
       // It makes the client available globally for the React application to use.
       // This is the first step to "implement gein correctly in every layer".
       import { GoogleGenAI } from "@google/genai";
+       // SYSTEM PROMPT: see prompts/idgafai_full.txt
+      const systemPrompt = `idgafai_system_placeholder`;
 
       // IMPORTANT: In a real-world application, API keys should not be hardcoded in the client-side code.
       // This key should be stored securely, for example, in a backend service that your application calls.
@@ -65,3 +68,4 @@
     <script type="module" src="/index.tsx"></script>
   </body>
 </html>
+```
