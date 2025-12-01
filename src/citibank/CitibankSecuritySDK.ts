@@ -1,3 +1,4 @@
+```typescript
 import axios from 'axios';
 
 // --- Global Constants and Configuration ---
@@ -122,3 +123,4 @@ const fetchEncryptionKey = async (token: string, reqUuid: string) => {
 // const myUuid = crypto.randomUUID(); // Generate a new UUID for each request
 // fetchEncryptionKey(myAccessToken, myUuid);
 */
+```
