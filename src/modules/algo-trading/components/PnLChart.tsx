@@ -1,4 +1,3 @@
-```tsx
 import React, { useState, useEffect } from 'react';
 import {
   LineChart,
@@ -53,4 +52,3 @@ const PnLChart: React.FC<PnLChartProps> = ({ data, algorithmName }) => {
 };
 
 export default PnLChart;
-```
