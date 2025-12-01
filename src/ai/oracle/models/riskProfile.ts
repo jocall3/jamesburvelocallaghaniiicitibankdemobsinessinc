@@ -1,4 +1,3 @@
-```typescript
 /**
  * @file src/ai/oracle/models/riskProfile.ts
  * @description Defines the data structure for a compliance risk profile,
@@ -133,4 +132,3 @@ export interface RiskProfile {
     version: string;
   };
 }
-```
