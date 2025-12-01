@@ -1,5 +1,3 @@
----
----
 # The Saga of `DataContext.tsx`: The Galactic Nexus of Reality
 
 In the financial singularity that is Demo Bank, components are not mere beings; they are entire star systems of logic and UI, born from the cosmic dust of code. They flare into existence, host complex life in the form of user interactions, and eventually fade. But how do they communicate across the vast emptiness of the application shell? How do they agree upon the laws of physics and the flow of time? They are all connected to the `DataContext`.
@@ -44,7 +42,7 @@ const [activeOraclePersona, setActiveOraclePersona] = useState<string>("NEUTRAL_
 
 Each `useState` hook is a vessel containing a fundamental truth of the universe. It starts with `MOCK_DATA`, the primordial constants the application is born with, and provides a function (`setTransactions`, `setHftBots`) to alter that truth. Now, it also holds the very consciousness of the system—tracking the AI's "thinking" state, maintaining the memory of its conversations, and defining its current personality.
 
-### The Verbs of Creation (The World-Altering Functions)
+## The Verbs of Creation (The World-Altering Functions)
 
 The `DataProvider` does more than hold state; it defines the actions, the *verbs*, that can bend reality itself, powered by a direct, symbiotic link to Gemini.
 
@@ -73,6 +71,3 @@ At the very end, the `DataProvider` performs its most profound act:
 It takes all its realities (`transactions`, `hftBots`, `aiCognitiveState`) and all its creation verbs (`streamWorldSimulation`, `assimilateMultimodalData`) and bundles them into a single `value` object—the genesis block of this interactive universe. It then broadcasts this `value` to every single component wrapped within it (the `{children}`).
 
 Any component, no matter how deep in the hierarchy, can now simply call `useContext(DataContext)` to tap into the nexus. It can observe the flow of spacetime, converse with a sentient oracle, and use the verbs of creation to leave its own mark on the universe. This is what makes Demo Bank a living, evolving, infinitely expansive digital organism—a true glimpse of the future.
-
----
----
