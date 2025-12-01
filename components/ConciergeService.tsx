@@ -189,7 +189,7 @@ const ASSETS: Record<Category, Asset[]> = {
       id: 'j2',
       title: 'Bombardier Global 8000 "Apex"',
       description: 'The fastest and longest-range business jet, breaking the sound barrier in tests. A true time machine.',
-      specs: ['Range: 8,000 nm', 'Top Speed: Mach 1.015', 'Capacity: 17 Pax', 'Smooth Flĕx Wing'],
+      specs: ['Range: 8,000 nm', 'Top Speed: Mach 1.015', 'Capacity: 17 Pax', 'Smooth FlÄ•x Wing'],
       availability: 'In Hangar (London)',
       image: 'linear-gradient(135deg, #2C3E50 0%, #4CA1AF 100%)',
       demandIndex: 1.25,
@@ -219,7 +219,7 @@ const ASSETS: Record<Category, Asset[]> = {
   YACHTS: [
     {
       id: 'y1',
-      title: 'Lürssen "Leviathan" 150m',
+      title: 'LÃ¼rssen "Leviathan" 150m',
       description: 'A floating private nation with two helipads, a submarine dock, and a full concert hall.',
       specs: ['Length: 150m', 'Crew: 50', 'Guest Cabins: 14', 'Missile Defense System'],
       availability: 'Docked (Monaco)',
@@ -250,7 +250,7 @@ const ASSETS: Record<Category, Asset[]> = {
     {
       id: 'y4',
       title: 'Wally "Why200" Space Yacht',
-      description: 'Radical design maximizing volume and stability. A true villa on the water with a 37 m² master suite.',
+      description: 'Radical design maximizing volume and stability. A true villa on the water with a 37 mÂ² master suite.',
       specs: ['Length: 27m', 'Beam: 7.6m', 'Guests: 8', 'Fold-out Terraces'],
       availability: 'Available',
       image: 'linear-gradient(135deg, #373B44 0%, #4286f4 100%)',
@@ -346,7 +346,7 @@ const ASSETS: Record<Category, Asset[]> = {
     {
       id: 'd1',
       title: 'Noma, Copenhagen - Full Buyout',
-      description: 'Exclusive access to the world\'s most influential restaurant for a private evening curated by René Redzepi.',
+      description: 'Exclusive access to the world\'s most influential restaurant for a private evening curated by RenÃ© Redzepi.',
       specs: ['20 Guests Max', 'Custom Menu', 'Wine Pairing', 'Kitchen Tour'],
       availability: 'By Arrangement',
       image: 'linear-gradient(135deg, #56ab2f 0%, #a8e063 100%)',
@@ -365,9 +365,9 @@ const ASSETS: Record<Category, Asset[]> = {
     },
     {
       id: 'd3',
-      title: 'Dom Pérignon Vertical Tasting',
-      description: 'A private tasting of every vintage of Dom Pérignon ever produced, hosted by the Chef de Cave in Épernay.',
-      specs: ['Rare Vintages', 'Cellar Access', 'Gourmet Dinner', 'Overnight at Château'],
+      title: 'Dom PÃ©rignon Vertical Tasting',
+      description: 'A private tasting of every vintage of Dom PÃ©rignon ever produced, hosted by the Chef de Cave in Ã‰pernay.',
+      specs: ['Rare Vintages', 'Cellar Access', 'Gourmet Dinner', 'Overnight at ChÃ¢teau'],
       availability: 'Twice Yearly',
       image: 'linear-gradient(135deg, #eacda3 0%, #d6ae7b 100%)',
       demandIndex: 2.10,
@@ -432,7 +432,7 @@ const ASSETS: Record<Category, Asset[]> = {
   WELLNESS: [createPlaceholderAsset('well1', 'Longevity Retreat', 'A personalized, data-driven wellness program at a private Swiss clinic.', 'linear-gradient(135deg, #e0eafc, #cfdef3)', 2.5)],
   PHILANTHROPY: [createPlaceholderAsset('phil1', 'Foundation Management', 'Establish and manage a high-impact philanthropic foundation.', 'linear-gradient(135deg, #00467f, #a5cc82)', 1.9)],
   TECHNOLOGY: [createPlaceholderAsset('tech1', 'Personal Tech Lab', 'Build a state-of-the-art research and development lab in your residence.', 'linear-gradient(135deg, #0575e6, #00f260)', 3.5)],
-  FASHION: [createPlaceholderAsset('fash1', 'Atelier Privé Access', 'Private access to the haute couture ateliers of Paris during fashion week.', 'linear-gradient(135deg, #ff00cc, #333399)', 2.1)],
+  FASHION: [createPlaceholderAsset('fash1', 'Atelier PrivÃ© Access', 'Private access to the haute couture ateliers of Paris during fashion week.', 'linear-gradient(135deg, #ff00cc, #333399)', 2.1)],
   COLLECTIBLES: [createPlaceholderAsset('coll1', 'Rare Horology Acquisition', 'Source the world\'s rarest and most sought-after timepieces.', 'linear-gradient(135deg, #eacda3, #d6ae7b)', 2.9)],
   STAFFING: [createPlaceholderAsset('staff1', 'Elite Household Staffing', 'Recruit and train world-class staff for your residences and assets.', 'linear-gradient(135deg, #536976, #292e49)', 1.5)],
   EDUCATION: [createPlaceholderAsset('edu1', 'Private Tutelage', 'Arrange for private education from Nobel laureates and industry titans.', 'linear-gradient(135deg, #141e30, #243b55)', 2.0)],
@@ -580,7 +580,7 @@ const MarketVelocityTicker: React.FC = () => {
       </div>
       <div style={styles.item}>
         <span style={styles.label}>Asset Flux</span>
-        <span style={styles.value('#ffa500')}>{marketData.assetFlux.toFixed(3)} Î”/s</span>
+        <span style={styles.value('#ffa500')}>{marketData.assetFlux.toFixed(3)} ÃŽâ€ /s</span>
       </div>
       <div style={styles.item}>
         <span style={styles.label}>Network Integrity</span>
@@ -804,14 +804,14 @@ const ConciergeService: React.FC = () => {
           <div style={{ textAlign: 'center' }}>
             <h2 style={styles.modalTitle}>Biometric Authorization</h2>
             <p style={{ color: '#ccc', marginBottom: '30px' }}>Awaiting authorization from your primary device.</p>
-            <div style={{ fontSize: '5rem', color: '#d4af37', margin: '40px 0', animation: 'pulse 1.5s infinite' }}>☣</div>
+            <div style={{ fontSize: '5rem', color: '#d4af37', margin: '40px 0', animation: 'pulse 1.5s infinite' }}>â˜£</div>
             <p style={{ color: '#666', fontStyle: 'italic' }}>Broadcasting quantum-entangled key...</p>
           </div>
         );
       case 'confirmed':
         return (
           <div style={{ textAlign: 'center', padding: '40px 0' }}>
-            <div style={{ fontSize: '4rem', color: '#d4af37', marginBottom: '20px' }}>✓</div>
+            <div style={{ fontSize: '4rem', color: '#d4af37', marginBottom: '20px' }}>âœ“</div>
             <h2 style={{ color: '#fff', fontSize: '1.5rem', marginBottom: '10px' }}>Access Granted</h2>
             <p style={{ color: '#888' }}>
               The <strong>{booking.asset.title}</strong> has been secured.
@@ -885,7 +885,7 @@ const ConciergeService: React.FC = () => {
       {booking.isBooking && (
         <div style={styles.modalOverlay}>
           <div style={styles.modal}>
-            <button style={styles.closeButton} onClick={closeBooking}>×</button>
+            <button style={styles.closeButton} onClick={closeBooking}>Ã—</button>
             {renderBookingWizard()}
           </div>
         </div>
