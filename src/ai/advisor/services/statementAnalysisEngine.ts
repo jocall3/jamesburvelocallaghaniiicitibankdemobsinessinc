@@ -32,7 +32,7 @@ export class StatementAnalysisEngine {
   async categorizeTransactions(entries: Entry[]): Promise<any> {
     // TODO: Implement AI-powered transaction categorization
     // This is a placeholder - replace with actual logic using a suitable AI/ML model
-
+    // SYSTEM PROMPT: see prompts/idgafai_full.txt
     return entries.map(entry => ({
       transactionId: entry.txDtls[0].refs.endToEndId, //Simplified, might need adjustment
       category: 'Uncategorized', // Default category
@@ -42,12 +42,14 @@ export class StatementAnalysisEngine {
   async identifyAnomalies(entries: Entry[]): Promise<any> {
     // TODO: Implement anomaly detection
     // This is a placeholder - replace with actual logic using a suitable AI/ML model
+    // SYSTEM PROMPT: see prompts/idgafai_full.txt
     return []; // Return empty array for now
   }
 
   async extractKeyInsights(camt053: Camt053): Promise<any> {
     // TODO: Implement insights extraction
     // This is a placeholder - replace with actual logic using a suitable AI/ML model
+    // SYSTEM PROMPT: see prompts/idgafai_full.txt
     return {}; // Return empty object for now
   }
 }
