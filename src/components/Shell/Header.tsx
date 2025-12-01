@@ -175,7 +175,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
               <SearchIcon />
             </SearchIconWrapper>
             <StyledInputBase
-              placeholder="Search…"
+              placeholder="Searchâ€¦"
               inputProps={{ 'aria-label': 'search' }}
             />
           </Search>
