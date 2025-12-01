@@ -1,4 +1,3 @@
-```tsx
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   useTable,
@@ -230,4 +229,3 @@ function DataTableRow<T extends object>({
 }
 
 export default DataTableRow;
-```
