@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Payee,
@@ -129,3 +130,4 @@ const CitibankPayeeManagementView: React.FC<CitibankPayeeManagementViewProps> = 
 };
 
 export default CitibankPayeeManagementView;
+```
