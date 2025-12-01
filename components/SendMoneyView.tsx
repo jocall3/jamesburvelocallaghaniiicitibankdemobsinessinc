@@ -1,167 +1,83 @@
 // components/views/personal/SendMoneyView.tsx
-// RE-ENACTED & EXPANDED: This component has been resurrected from its deprecated state.
-// It is now "Remitrax," a complete, multi-rail payment portal featuring advanced
-// security simulations and demonstrating enterprise-level integration patterns.
-// After a decade of upgrades, Remitrax has evolved into an unparalleled financial ecosystem,
-// incorporating AI, quantum-resistant security, DLT, and even neuro-link technologies.
+// This component manages the multi-step flow for sending money within a modern payment application.
+// It focuses on clear, secure, and user-friendly transaction processing.
 
-import React, { useState, useContext, useRef, useEffect, useCallback, useReducer } from 'react';
+import React, { useState, useContext, useRef, useEffect, useReducer } from 'react';
 import Card from './Card';
 import { DataContext } from '../context/DataContext';
 import { View } from '../types';
 import type { Transaction } from '../types';
 
 // ================================================================================================
-// GLOBAL REMITRAX PLATFORM WIDE TYPE DEFINITIONS (EXPANDED)
+// GLOBAL PLATFORM WIDE TYPE DEFINITIONS (SIMPLIFIED FOR CLARITY AND REALISM)
 // ================================================================================================
 
-export type PaymentRail = 'quantumpay' | 'cashapp' | 'swift_global' | 'blockchain_dlt' | 'interstellar_p2p' | 'neuro_link' | 'ai_contract_escrow';
-export type ScanState = 'scanning' | 'success' | 'verifying' | 'error' | 'recalibrating' | 'quantum_sync' | 'ai_negotiating';
+export type PaymentRail = 'bank_transfer' | 'cashapp' | 'swift_global' | 'blockchain_transfer' | 'card_payment';
+export type ScanState = 'scanning' | 'success' | 'verifying' | 'error';
 export type TransactionStep = 'input' | 'review' | 'processing' | 'success';
 
-export interface RemitraxRecipientProfile {
+export interface RecipientProfile {
   id: string;
   name: string;
   avatarUrl?: string;
-  quantumTag?: string;
   cashtag?: string;
   swiftDetails?: { bankName: string; bic: string; accountNumber: string; };
   blockchainAddress?: string;
-  neuroLinkAddress?: string;
-  galacticP2PId?: string;
   preferredCurrency?: string;
   lastUsedDate?: string;
   trustScore?: number;
   kycStatus?: 'verified' | 'pending' | 'unverified';
   blacklisted?: boolean;
   bankAccounts?: { bankName: string; accountNumber: string; routingNumber?: string; iban?: string; }[];
-  eWalletDetails?: { type: 'paypal' | 'venmo' | 'zelle' | 'revolut' | 'cashapp' | 'quantumpay'; identifier: string; }[];
-  contactPreferences?: { email: boolean; sms: boolean; push: boolean; holo_alert?: boolean; };
-  relationshipStatus?: 'family' | 'friend' | 'business' | 'self' | 'vendor' | 'partner' | 'regulatory_body';
+  eWalletDetails?: { type: 'paypal' | 'venmo' | 'zelle' | 'revolut' | 'cashapp'; identifier: string; }[];
+  contactPreferences?: { email: boolean; sms: boolean; push: boolean; };
+  relationshipStatus?: 'family' | 'friend' | 'business' | 'self' | 'vendor' | 'partner';
   category?: 'personal' | 'business' | 'charity' | 'government';
   multiEntitySupport?: { parentId: string; subEntities: { id: string; name: string; type: string; }[]; };
   complianceFlags?: ('high_risk' | 'sanctioned_entity' | 'PEP' | 'low_risk' | 'verified_entity')[];
   transactionHistorySummary?: { totalSent: number; totalReceived: number; lastTransaction: string; };
   riskProfile?: 'low' | 'medium' | 'high';
-  digitalTwinId?: string;
-  socialGraphScore?: number;
-  aiBehavioralProfile?: { risk: 'low' | 'medium' | 'high'; summary: string; };
-  globalReputationScore?: number;
-  preferredCommunicationChannel?: 'email' | 'sms' | 'push' | 'holo_alert' | 'neuro_link_ping';
+  preferredCommunicationChannel?: 'email' | 'sms' | 'push';
   assetPortfolioSummary?: { totalValue: number; assetClasses: string[]; };
   taxResidencies?: { country: string; taxId: string; }[];
   biometricDataHash?: string;
   lastKnownLocation?: { lat: number; lon: number; timestamp: string; };
-  associatedAIAgents?: string[];
-  decentralizedId?: string;
-  verifiedCredentials?: { type: string; issuer: string; validUntil: string; }[];
-  communicationPublicKey?: string;
-  preferredLanguage?: string;
-  socialMediaHandles?: { platform: string; handle: string; verified: boolean; }[];
-  transactionVelocityLimits?: { perHour: number; perDay: number; perMonth: number; };
-  customTags?: { tagName: string; tagValue: string; }[];
-  entityType?: 'individual' | 'corporation' | 'dao' | 'ai_agent';
-  onboardingDate?: string;
-  lastProfileUpdate?: string;
 }
 
-export interface RemitraxCurrency {
+export interface Currency {
   code: string;
   name: string;
   symbol: string;
   isCrypto: boolean;
   conversionRate?: number;
-  quantumFluctuationIndex?: number;
   decimalPlaces: number;
   minTransactionAmount?: number;
   maxTransactionAmount?: number;
   liquidityScore?: number;
   marketCap?: number;
   regulatoryStatus?: 'regulated' | 'unregulated' | 'experimental' | 'cbdc';
-  crossChainCompatible?: boolean;
-  smartContractCapabilities?: ('erc20' | 'erc721' | 'custom')[];
-  volatilityIndex?: number;
-  underlyingAsset?: string;
-  issuingAuthority?: string;
-  energyConsumptionPerTx_kWh?: number;
-  networkTPS_current?: number;
-  quantumResistanceLevel?: 'none' | 'hybrid' | 'full';
-  decentralizationIndex?: number;
-  inflationRate_annual?: number;
-  stakingYield_apy?: number;
-  governanceModel?: 'on_chain' | 'off_chain' | 'hybrid';
-  privacyFeatures?: ('zk_snarks' | 'ring_signatures' | 'confidential_tx')[];
-  layerType?: 'L1' | 'L2' | 'application';
-  bridgeSupport?: string[];
-  ecosystemFundSize_usd?: number;
-  auditHistory?: { firm: string; date: string; result: 'pass' | 'fail' }[];
 }
 
 export interface ScheduledPaymentRule {
-  frequency: 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'annually' | 'once_on_date' | 'conditional_event';
+  frequency: 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'annually' | 'once_on_date';
   startDate: string;
   endDate?: string;
-  executionCondition?: string; // e.g., "BTC_USD > 70000"
   nextExecutionDate?: string;
   maxExecutions?: number;
-  triggerEventId?: string;
   paymentReason?: string;
-  aiAnalysisTags?: string[];
-  geoFenceTrigger?: { lat: number; lon: number; radius: number; };
-  biometricApprovalRequired?: boolean;
-  smartContractTrigger?: { address: string; function: string; };
-  oracleDependency?: { oracleId: string; dataPoint: string; };
-  adaptiveFrequency?: { enabled: boolean; aiModelId: string; };
-  multiTriggerLogic?: 'AND' | 'OR';
-  retryPolicy?: { maxRetries: number; delaySeconds: number; };
   notificationOnExecution?: boolean;
-  cancelOnCondition?: string;
-  priorityExecution?: boolean;
-  gasPriceLimit?: number;
-  executionWindowHours?: { start: number; end: number; };
 }
 
 export interface AdvancedTransactionSettings {
-  priority: 'low' | 'normal' | 'high' | 'ultra_quantum';
+  priority: 'low' | 'normal' | 'high';
   carbonOffsetRatio: number;
-  privacyLevel: 'standard' | 'enhanced' | 'fully_anonymous_dlt';
-  receiptPreference: 'email' | 'blockchain_proof' | 'neuronal_link_receipt' | 'physical_mail';
-  notificationPreferences: { email: boolean; sms: boolean; push: boolean; holo_alert: boolean; };
-  multiSignatureRequired?: boolean;
-  escrowDetails?: { agentId: string; releaseCondition: string; };
-  dynamicFeeOptimization?: 'auto' | 'manual';
-  dataEncryptionStandard: 'aes256' | 'quantum_resistant_hybrid' | 'zero_knowledge_proof' | 'obfuscated_vault';
-  routeOptimizationPreference: 'speed' | 'cost' | 'privacy' | 'sustainability' | 'compliance';
-  dlcDetails?: { contractId: string; conditions: string; };
+  privacyLevel: 'standard' | 'enhanced';
+  receiptPreference: 'email' | 'blockchain_proof';
+  notificationPreferences: { email: boolean; sms: boolean; push: boolean; };
+  dataEncryptionStandard: 'aes256';
+  routeOptimizationPreference: 'speed' | 'cost' | 'standard';
   transactionExpiryMinutes?: number;
   regulatoryReportingFlags?: ('FATCA' | 'CRS' | 'AML' | 'CFT' | 'none')[];
-  postQuantumSecurityEnabled?: boolean;
-  hftParameters?: {
-    enabled: boolean;
-    algorithm: 'momentum' | 'mean_reversion' | 'arbitrage';
-    triggerCondition: string; // e.g., "ETH/BTC < 0.05"
-    slippageTolerance: number; // percentage
-  };
-  timeLockDetails?: { releaseDate: string; releaseCondition?: string; };
-  aiFeeNegotiation?: { enabled: boolean; maxFeePercentage: number; };
-  networkCongestionStrategy?: 'wait' | 'bid_higher' | 'reroute';
-  regulatorySandboxId?: string;
-  zeroKnowledgeProofDetails?: { proofType: 'zkSNARK' | 'zkSTARK'; circuitId: string; };
-  transactionReplayProtection?: boolean;
-  decentralizedIdVerificationRequired?: boolean;
-  crossChainBridgeDetails?: { bridgeProvider: string; destinationChain: string; };
-  conditionalExecution?: { condition: string; revertOnFailure: boolean; };
-  metaTransactionEnabled?: boolean;
-  dataPayload?: { format: 'json' | 'hex' | 'text'; content: string; };
-  insurancePolicyId?: string;
-  disputeResolutionMechanism?: 'kleros' | 'arbitration_bot' | 'traditional';
-  transactionMemoEncryption?: boolean;
-  stateChannelCommit?: boolean;
-  batchingPolicy?: { enabled: boolean; maxBatchSize: number; maxDelaySeconds: number; };
-  gasTankId?: string;
-  simulationMode?: 'none' | 'optimistic' | 'full_state';
-  failoverRail?: PaymentRail;
-  complianceAutomationRulesetId?: string;
 }
 
 export interface SecurityAuditResult {
@@ -169,19 +85,7 @@ export interface SecurityAuditResult {
   fraudProbability: number;
   amlCompliance: 'pass' | 'fail' | 'review';
   sanctionScreening: 'pass' | 'fail';
-  quantumSignatureIntegrity: 'verified' | 'compromised' | 'pending';
   recommendations: string[];
-  complianceAlerts?: string[];
-  threatVectorAnalysis?: { type: string; severity: 'low' | 'medium' | 'high'; description: string; }[];
-  aiThreatPrediction?: { threatType: string; confidence: number; }[];
-  behavioralAnomalyScore?: number;
-  geofencingAlert?: boolean;
-  deviceIntegrityCheck?: 'pass' | 'fail' | 'warning';
-  networkAnonymityScore?: number;
-  smartContractVulnerabilityScan?: { check: string; result: 'pass' | 'fail' }[];
-  socialEngineeringRisk?: 'low' | 'medium' | 'high';
-  quantumComputingThreatVector?: 'none' | 'imminent' | 'mitigated';
-  supplyChainAttackVector?: 'none' | 'possible' | 'detected';
 }
 
 export interface EnvironmentalImpactReport {
@@ -190,72 +94,18 @@ export interface EnvironmentalImpactReport {
     netCO2e: number;
     renewableEnergyUsedPercentage: number;
     recommendations?: string[];
-    energySourceMix?: { source: 'solar' | 'wind' | 'hydro' | 'geothermal' | 'fossil' | 'nuclear'; percentage: number; }[];
-    eWasteEstimate_grams?: number;
-    waterUsage_liters?: number;
     sustainabilityRating?: 'A' | 'B' | 'C' | 'D' | 'F';
-    offsetProjectDetails?: { projectId: string; type: 'reforestation' | 'carbon_capture'; location: string; };
 }
 
 export interface RailSpecificDetails {
     swift?: { bankName: string; bic: string; accountNumber: string; beneficiaryAddress: string; intermediaryBankBic?: string; purposeCode?: string; };
-    blockchain?: { network: 'ethereum' | 'polygon' | 'solana' | 'custom_dlt' | ''; gasLimit: string; dataPayload?: string; nonce?: number; tokenContractAddress?: string; };
-    interstellar?: { galaxyId: string; starSystemAddress: string; vesselIdentifier?: string; warpDriveEfficiencyRating?: number; };
-    neuroLink?: { neuralSignatureType: 'brainwave' | 'retinal_pattern' | ''; recipientId: string; neuroSyncProtocolVersion?: string; cognitiveLoadEstimate?: number; emotionalResonanceIndex?: number; };
-    aiContractEscrow?: { contractTemplateId: string; escrowConditions: string; resolutionAgentId?: string; immutableLedgerHash?: string; aiArbitratorModel?: string; disputeResolutionTimeframeDays?: number; };
-    quantumpay?: { channelProtocol: 'quantum_tunnel_v2' | 'entanglement_link_v1'; encryptionStandard: 'QRC-256' | 'hybrid_post_quantum'; quantumSignatureAlgorithm?: string; entanglementPairId?: string; qbitCoherenceLevel?: number; };
-    cashapp?: { cashtag: string; paymentId?: string; };
+    blockchain?: { network: 'ethereum' | 'polygon' | 'solana' | 'other_dlt'; dataPayload?: string; };
 }
 
 export interface TransactionSimulationResult {
     expectedArrivalTime: string;
     estimatedFee: number;
     successProbability: number;
-    potentialFailurePoints: string[];
-    optimalRoute: string[];
-    costBreakdown?: { networkFee: number; serviceFee: number; tax: number; };
-    regulatoryHurdles?: { jurisdiction: string; regulation: string; }[];
-    liquidityAnalysis?: { sufficient: boolean; slippagePercentage?: number; };
-    counterpartyRiskScore?: number;
-    recommendedAlternativeRoutes?: { rail: PaymentRail; estimatedFee: number; estimatedTime: string; }[];
-    finalityConfidence?: number;
-}
-
-export interface AITransactionAgent {
-    agentId: string;
-    model: string;
-    purpose: 'fee_negotiation' | 'route_optimization' | 'compliance_check' | 'arbitration';
-    autonomyLevel: 'human_in_the_loop' | 'supervised' | 'fully_autonomous';
-    performanceMetrics: { successRate: number; averageCostSaving: number; };
-    operationalLog: string[];
-}
-
-export interface QuantumNetworkStatus {
-    globalStatus: 'online' | 'degraded' | 'offline';
-    activeNodes: number;
-    entanglementSuccessRate: number;
-    averageLatency_ms: number;
-    currentThreatLevel: 'green' | 'yellow' | 'red';
-    activeProtocolVersion: string;
-}
-
-export interface TransactionTraceabilityReport {
-    traceId: string;
-    hops: {
-        nodeId: string;
-        timestamp: string;
-        action: string;
-        metadata?: any;
-    }[];
-    originatorData: {
-        walletAddress: string;
-        geo: string;
-    };
-    beneficiaryData: {
-        walletAddress: string;
-        geo: string;
-    };
-    complianceChecksPassed: string[];
 }
 
 interface SendMoneyViewProps {
@@ -263,7 +113,7 @@ interface SendMoneyViewProps {
 }
 
 // ================================================================================================
-// ANIMATED UI SUB-COMPONENTS (EXPANDED)
+// ANIMATED UI SUB-COMPONENTS (SIMPLIFIED)
 // ================================================================================================
 
 export const AnimatedCheckmarkIcon: React.FC = () => (
@@ -272,20 +122,14 @@ export const AnimatedCheckmarkIcon: React.FC = () => (
             <defs>
                 <linearGradient id="checkmarkGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#4ade80" />
-                    <stop offset="50%" stopColor="#86efac" />
                     <stop offset="100%" stopColor="#22c55e" />
                 </linearGradient>
-                <filter id="hologramGlow">
-                    <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur" />
-                    <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 10 0" result="coloredBlur" />
-                    <feMerge><feMergeNode in="coloredBlur" /><feMergeNode in="SourceGraphic" /></feMerge>
-                </filter>
             </defs>
-            <circle className="checkmark__circle" cx="26" cy="26" r="25" fill="none" stroke="url(#checkmarkGradient)" filter="url(#hologramGlow)" />
+            <circle className="checkmark__circle" cx="26" cy="26" r="25" fill="none" stroke="url(#checkmarkGradient)" />
             <path className="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
         </svg>
         <style>{`
-            .checkmark__circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 4; stroke-miterlimit: 10; fill: none; animation: stroke-circle 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards; box-shadow: 0 0 15px rgba(66, 255, 125, 0.7); }
+            .checkmark__circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 4; stroke-miterlimit: 10; fill: none; animation: stroke-circle 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
             .checkmark__check { transform-origin: 50% 50%; stroke-dasharray: 48; stroke-dashoffset: 48; stroke-width: 5; stroke: #fff; animation: stroke-check 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards; }
             @keyframes stroke-circle { 100% { stroke-dashoffset: 0; } }
             @keyframes stroke-check { 100% { stroke-dashoffset: 0; } }
@@ -293,61 +137,16 @@ export const AnimatedCheckmarkIcon: React.FC = () => (
     </>
 );
 
-export const QuantumLedgerAnimation: React.FC = () => (
-    <>
-        <div className="quantum-ledger-container">
-            <div className="quantum-grid-enhanced">
-                {Array.from({ length: 16 }).map((_, i) => (
-                    <div key={i} className="quantum-block-enhanced" style={{ animationDelay: `${i * 0.08}s` }}></div>
-                ))}
-            </div>
-            <div className="quantum-data-flow">
-                <div className="data-packet" style={{ '--flow-delay': '0s' } as React.CSSProperties}></div>
-                <div className="data-packet" style={{ '--flow-delay': '0.5s' } as React.CSSProperties}></div>
-            </div>
-            <div className="text-center mt-4 text-xs text-cyan-300 animate-pulse">Quantum Entanglement Protocol: Active</div>
+export const ProcessingAnimation: React.FC = () => (
+    <div className="flex flex-col items-center justify-center space-y-3">
+        <div className="relative w-20 h-20 rounded-full flex items-center justify-center border-2 border-blue-500 animate-spin">
+            <div className="w-12 h-12 rounded-full border-2 border-blue-400 animate-ping"></div>
+            <div className="absolute w-6 h-6 bg-blue-600 rounded-full animate-pulse"></div>
         </div>
-        <style>{`
-            .quantum-ledger-container { position: relative; width: 150px; height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-            .quantum-grid-enhanced { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 120px; height: 120px; position: relative; z-index: 1; }
-            .quantum-block-enhanced { background-color: rgba(6, 182, 212, 0.2); border: 1px solid #06b6d4; border-radius: 3px; animation: quantum-pulse 2s infinite ease-in-out forwards; box-shadow: 0 0 8px rgba(6, 182, 212, 0.5); }
-            @keyframes quantum-pulse { 0%, 100% { background-color: rgba(6, 182, 212, 0.2); transform: scale(1); box-shadow: 0 0 8px rgba(6, 182, 212, 0.5); } 50% { background-color: rgba(165, 243, 252, 0.7); transform: scale(1.08); box-shadow: 0 0 15px rgba(165, 243, 252, 0.8); } }
-            .quantum-data-flow { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; }
-            .data-packet { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(45deg, #0ef, #06b6d4); box-shadow: 0 0 5px #0ef, 0 0 10px #06b6d4; animation: data-flow-path 4s infinite linear var(--flow-delay); opacity: 0; }
-            @keyframes data-flow-path { 0% { transform: translate(-60px, -60px) scale(0.5); opacity: 0; } 20% { opacity: 1; } 50% { transform: translate(60px, 60px) scale(1.2); opacity: 1; } 80% { opacity: 0; } 100% { transform: translate(120px, 120px) scale(0.5); opacity: 0; } }
-        `}</style>
-    </>
+        <p className="text-sm text-blue-300 animate-fade-in-out">Processing Transaction...</p>
+    </div>
 );
 
-export const QuantumChannelEstablishment: React.FC = () => (
-    <>
-        <div className="flex flex-col items-center justify-center space-y-3">
-            <div className="relative w-24 h-24 rounded-full flex items-center justify-center border-2 border-purple-500 animate-spin-slow">
-                <div className="w-16 h-16 rounded-full border-2 border-purple-400 animate-ping-once"></div>
-                <div className="absolute w-8 h-8 bg-purple-600 rounded-full animate-pulse-fast"></div>
-            </div>
-            <p className="text-sm text-purple-300 animate-fade-in-out">Establishing Quantum Tunnel...</p>
-        </div>
-        <style>{`.animate-spin-slow { animation: spin-slow 8s linear infinite; } .animate-ping-once { animation: ping-once 2s ease-out infinite; } .animate-pulse-fast { animation: pulse-fast 1.5s ease-in-out infinite; } .animate-fade-in-out { animation: fade-in-out 3s ease-in-out infinite; }
-        @keyframes spin-slow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } } @keyframes ping-once { 0% { transform: scale(0.2); opacity: 0; } 50% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } } @keyframes pulse-fast { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.8; } } @keyframes fade-in-out { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }`}</style>
-    </>
-);
-
-export const AINegotiationAnimation: React.FC = () => (
-    <>
-        <div className="flex flex-col items-center justify-center space-y-3">
-            <div className="relative w-24 h-24 flex items-center justify-center">
-                <i className="fas fa-robot text-7xl text-teal-500 animate-pulse-slow"></i>
-                <div className="absolute w-12 h-12 bg-gray-900 rounded-full flex items-center justify-center animate-spin-fast">
-                    <i className="fas fa-exchange-alt text-xl text-teal-300"></i>
-                </div>
-            </div>
-            <p className="text-sm text-teal-300 animate-fade-in-out">AI Negotiating Optimal Route & Terms...</p>
-        </div>
-        <style>{`.animate-pulse-slow { animation: pulse-slow 2.5s ease-in-out infinite; } .animate-spin-fast { animation: spin-fast 1.5s linear infinite; }
-        @keyframes pulse-slow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.05); opacity: 0.8; } } @keyframes spin-fast { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
-    </>
-);
 
 export const SecurityAuditDisplay: React.FC<{ auditResult: SecurityAuditResult | null }> = ({ auditResult }) => {
     if (!auditResult) return <div className="flex items-center space-x-2 text-yellow-400"><svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>Performing real-time security audit...</span></div>;
@@ -357,7 +156,7 @@ export const SecurityAuditDisplay: React.FC<{ auditResult: SecurityAuditResult |
             <h4 className="font-semibold text-lg text-white">Security Audit Report</h4>
             <div className="grid grid-cols-2 gap-2 text-sm">
                 <p className="text-gray-400">Risk Score:</p><p className={`${auditResult.riskScore > 50 ? 'text-red-400' : 'text-green-400'}`}>{auditResult.riskScore}/100</p>
-                <p className="text-gray-400">Fraud Probability:</p><p className={`${auditResult.fraudProbability > 0.3 ? 'text-red-400' : 'text-green-400'}`}>{`${(auditResult.fraudProbability * 100).toFixed(2)}%`}</p>
+                <p className="text-gray-400">Fraud Probability:</p><p className={`${(auditResult.fraudProbability * 100).toFixed(2)}%`}</p>
                 <p className="text-gray-400">AML Compliance:</p><p className={auditResult.amlCompliance === 'pass' ? 'text-green-400' : 'text-yellow-400'}>{auditResult.amlCompliance}</p>
             </div>
             {auditResult.recommendations.length > 0 && (
@@ -371,7 +170,7 @@ export const SecurityAuditDisplay: React.FC<{ auditResult: SecurityAuditResult |
 };
 
 export const BiometricModal: React.FC<{
-    isOpen: boolean; onSuccess: () => void; onClose: () => void; amount: string; recipient: RemitraxRecipientProfile | string; paymentMethod: PaymentRail; securityContext: 'personal' | 'corporate' | 'regulatory'; mfAuthMethods?: ('fingerprint' | 'voice' | 'retinal_scan' | 'neural_pattern' | 'face')[]; approvalRequiredBy?: string[];
+    isOpen: boolean; onSuccess: () => void; onClose: () => void; amount: string; recipient: RecipientProfile | string; paymentMethod: PaymentRail; securityContext: 'personal' | 'corporate' | 'regulatory'; mfAuthMethods?: ('fingerprint' | 'face')[]; approvalRequiredBy?: string[];
 }> = ({ isOpen, onSuccess, onClose, amount, recipient, paymentMethod, securityContext, mfAuthMethods = ['fingerprint'], approvalRequiredBy }) => {
     const videoRef = useRef<HTMLVideoElement>(null);
     const [scanState, setScanState] = useState<ScanState>('scanning');
@@ -380,27 +179,25 @@ export const BiometricModal: React.FC<{
     const [activeAuthMethod, setActiveAuthMethod] = useState(mfAuthMethods[0] || 'face');
     const recipientName = typeof recipient === 'string' ? recipient : recipient.name;
 
-    const verificationMessages = [ `Heuristic API: Initializing secure channel with ${paymentMethod}...`, `Heuristic API: Validating ${recipientName}'s identity...`, 'Heuristic API: Cross-referencing fraud ledgers...', 'Heuristic API: Executing on DLT/Quantum ledger...', 'Heuristic API: Confirming consensus...', 'Heuristic API: Archiving proof...', 'Heuristic API: Final checks...' ];
+    const verificationMessages = [ `Initializing secure channel with ${paymentMethod}...`, `Validating ${recipientName}'s identity...`, 'Cross-referencing fraud ledgers...', 'Executing on ledger...', 'Confirming consensus...', 'Archiving proof...', 'Final checks...' ];
 
     useEffect(() => {
         if (!isOpen) { setScanState('scanning'); setVerificationStep(0); setBiometricProgress(0); return; }
         let stream: MediaStream | null = null;
         const startCamera = async () => {
-            try { if (activeAuthMethod === 'face' || activeAuthMethod === 'retinal_scan') { stream = await navigator.mediaDevices.getUserMedia({ video: true }); if (videoRef.current) videoRef.current.srcObject = stream; } } catch (err) { setScanState('error'); }
+            try { if (activeAuthMethod === 'face') { stream = await navigator.mediaDevices.getUserMedia({ video: true }); if (videoRef.current) videoRef.current.srcObject = stream; } } catch (err) { setScanState('error'); }
         };
         startCamera();
         const scanProgressInterval = setInterval(() => setBiometricProgress(prev => Math.min(prev + Math.random() * 10, 100)), 200);
         const successTimer = setTimeout(() => { setScanState('success'); clearInterval(scanProgressInterval); }, 3000);
         const verifyTimer = setTimeout(() => setScanState('verifying'), 4000);
-        const quantumSyncTimer = setTimeout(() => setScanState('quantum_sync'), 7500);
-        const aiNegotiatingTimer = setTimeout(() => setScanState('ai_negotiating'), 10500);
-        const successActionTimer = setTimeout(onSuccess, 15000);
-        return () => { clearTimeout(successTimer); clearTimeout(verifyTimer); clearTimeout(quantumSyncTimer); clearTimeout(aiNegotiatingTimer); clearTimeout(successActionTimer); if (stream) stream.getTracks().forEach(track => track.stop()); clearInterval(scanProgressInterval); };
+        const successActionTimer = setTimeout(onSuccess, 8000); // Reduced total time
+        return () => { clearTimeout(successTimer); clearTimeout(verifyTimer); clearTimeout(successActionTimer); if (stream) stream.getTracks().forEach(track => track.stop()); clearInterval(scanProgressInterval); };
     }, [isOpen, onSuccess, onClose, activeAuthMethod]);
 
     useEffect(() => {
-        if (['verifying', 'quantum_sync', 'ai_negotiating'].includes(scanState)) {
-            const interval = setInterval(() => setVerificationStep(prev => Math.min(prev + 1, verificationMessages.length - 1)), 1500);
+        if (['verifying'].includes(scanState)) {
+            const interval = setInterval(() => setVerificationStep(prev => Math.min(prev + 1, verificationMessages.length - 1)), 1000); // Faster verification steps
             return () => clearInterval(interval);
         }
     }, [scanState]);
@@ -409,36 +206,31 @@ export const BiometricModal: React.FC<{
         switch (scanState) {
             case 'scanning': return `Scanning ${activeAuthMethod === 'face' ? 'Face' : 'Biometrics'}`;
             case 'success': return 'Identity Confirmed';
-            case 'verifying': return 'Compliance Verification';
-            case 'quantum_sync': return 'Quantum Network Sync';
-            case 'ai_negotiating': return 'AI Optimization';
+            case 'verifying': return 'Verification in Progress';
             case 'error': return 'Verification Failed';
-            case 'recalibrating': return 'Recalibrating...';
         }
     };
 
     return (
         <div className={`fixed inset-0 bg-black/80 flex items-end sm:items-center justify-center z-50 backdrop-blur-lg transition-opacity duration-500 ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`bg-gray-900 rounded-3xl p-8 max-w-lg w-full text-center border-2 border-cyan-700 shadow-xl transition-transform duration-500 ${isOpen ? 'translate-y-0 scale-100' : 'translate-y-full scale-90'}`}>
+            <div className={`bg-gray-900 rounded-3xl p-8 max-w-lg w-full text-center border-2 border-blue-700 shadow-xl transition-transform duration-500 ${isOpen ? 'translate-y-0 scale-100' : 'translate-y-full scale-90'}`}>
                 <h3 className="text-3xl font-extrabold text-white mb-4">{getTitle()}</h3>
-                <div className="relative w-72 h-72 mx-auto rounded-full overflow-hidden border-4 border-cyan-600 mb-6 shadow-lg">
-                    {(activeAuthMethod === 'face' || activeAuthMethod === 'retinal_scan') ? <video ref={videoRef} autoPlay muted playsInline className="absolute top-0 left-0 w-full h-full object-cover transform scale-x-[-1]"></video> : <div className="absolute inset-0 flex items-center justify-center bg-gray-950 text-gray-500 text-lg"><p>Authenticating {activeAuthMethod}...</p></div>}
-                    {scanState === 'scanning' && <div className="absolute inset-0 bg-grid-pattern-cyan animate-scan-holographic"><div className="absolute top-0 left-1/2 -translate-x-1/2 w-4/5 h-1 bg-cyan-400 opacity-70 blur-sm animate-scanner-line"></div></div>}
+                <div className="relative w-72 h-72 mx-auto rounded-full overflow-hidden border-4 border-blue-600 mb-6 shadow-lg">
+                    {activeAuthMethod === 'face' ? <video ref={videoRef} autoPlay muted playsInline className="absolute top-0 left-0 w-full h-full object-cover transform scale-x-[-1]"></video> : <div className="absolute inset-0 flex items-center justify-center bg-gray-950 text-gray-500 text-lg"><p>Authenticating {activeAuthMethod}...</p></div>}
+                    {scanState === 'scanning' && <div className="absolute inset-0 bg-gradient-to-r from-transparent via-blue-400/50 to-transparent animate-[scanner-line_2.5s_ease-in-out_infinite_alternate]"></div>}
                     {scanState === 'success' && <div className="absolute inset-0 bg-green-500/50 flex items-center justify-center"><AnimatedCheckmarkIcon /></div>}
-                    {scanState === 'verifying' && <div className="absolute inset-0 bg-black/50 flex items-center justify-center"><QuantumLedgerAnimation /></div>}
-                    {scanState === 'quantum_sync' && <div className="absolute inset-0 bg-purple-900/80 flex items-center justify-center"><QuantumChannelEstablishment /></div>}
-                    {scanState === 'ai_negotiating' && <div className="absolute inset-0 bg-teal-900/80 flex items-center justify-center"><AINegotiationAnimation /></div>}
+                    {scanState === 'verifying' && <div className="absolute inset-0 bg-black/50 flex items-center justify-center"><ProcessingAnimation /></div>}
                 </div>
-                {scanState === 'scanning' && <div className="w-full bg-gray-700 rounded-full h-2.5 mb-4"><div className="bg-cyan-500 h-2.5 rounded-full" style={{ width: `${biometricProgress}%` }}></div></div>}
-                <p className="text-gray-300 mt-2 text-md">{['verifying', 'quantum_sync', 'ai_negotiating'].includes(scanState) ? verificationMessages[verificationStep] : `Sending $${amount} to ${recipientName}`}</p>
+                {scanState === 'scanning' && <div className="w-full bg-gray-700 rounded-full h-2.5 mb-4"><div className="bg-blue-500 h-2.5 rounded-full" style={{ width: `${biometricProgress}%` }}></div></div>}
+                <p className="text-gray-300 mt-2 text-md">{['verifying'].includes(scanState) ? verificationMessages[verificationStep] : `Sending $${amount} to ${recipientName}`}</p>
             </div>
-            <style>{`.bg-grid-pattern-cyan{background-image:linear-gradient(rgba(0,255,255,0.3) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,0.3) 1px,transparent 1px);background-size:2.5rem 2.5rem}.animate-scan-holographic{animation:scan-holographic-effect 2.5s linear infinite; background-position: 0 0;}.animate-scanner-line{animation:scanner-line-move 2.5s ease-in-out infinite alternate}@keyframes scan-holographic-effect{0%{background-position:0 0}100%{background-position:0 -5rem}}@keyframes scanner-line-move{0%{transform:translate(-50%, 0) scaleX(0.2); opacity: 0;}20%{transform:translate(-50%, 25%) scaleX(1); opacity: 1;}80%{transform:translate(-50%, 75%) scaleX(1); opacity: 1;}100%{transform:translate(-50%, 100%) scaleX(0.2); opacity: 0;}}`}</style>
+            <style>{`@keyframes scanner-line { 0% { transform: translate(-50%, 0) scaleX(0.2); opacity: 0;} 20% {transform: translate(-50%, 25%) scaleX(1); opacity: 1;} 80% {transform: translate(-50%, 75%) scaleX(1); opacity: 1;} 100%{transform: translate(-50%, 100%) scaleX(0.2); opacity: 0;}}`}</style>
         </div>
     );
 };
 
 // ================================================================================================
-// REMITRAX MAIN VIEW COMPONENT (RE-ARCHITECTED WITH useReducer and Multi-Step Flow)
+// MAIN VIEW COMPONENT (RE-ARCHITECTED WITH useReducer and Multi-Step Flow)
 // ================================================================================================
 
 type State = {
@@ -465,16 +257,15 @@ const initialState: State = {
     step: 'input',
     amount: '',
     recipientName: '',
-    paymentMethod: 'quantumpay',
+    paymentMethod: 'bank_transfer',
     advancedSettings: {
         priority: 'normal',
         carbonOffsetRatio: 0,
         privacyLevel: 'standard',
         receiptPreference: 'email',
-        notificationPreferences: { email: true, sms: false, push: true, holo_alert: false },
-        dataEncryptionStandard: 'quantum_resistant_hybrid',
+        notificationPreferences: { email: true, sms: false, push: true },
+        dataEncryptionStandard: 'aes256',
         routeOptimizationPreference: 'speed',
-        postQuantumSecurityEnabled: true,
     },
     securityAudit: null,
     showBiometricModal: false,
@@ -523,8 +314,7 @@ const SendMoneyView: React.FC<SendMoneyViewProps> = ({ setActiveView }) => {
                         fraudProbability: 0.05,
                         amlCompliance: 'pass',
                         sanctionScreening: 'pass',
-                        quantumSignatureIntegrity: 'verified',
-                        recommendations: parseFloat(amount) > 5000 ? ["High value. Verify recipient."] : [],
+                        recommendations: parseFloat(amount) > 5000 ? ["High value. Verify recipient details."] : [],
                     }
                 });
             }
@@ -533,7 +323,7 @@ const SendMoneyView: React.FC<SendMoneyViewProps> = ({ setActiveView }) => {
     }, [amount, recipientName]);
 
     const handleSuccess = () => {
-        const newTxId = `tx_qtm_${Date.now()}`;
+        const newTxId = `tx_${Date.now()}`;
         const newTx: Transaction = {
             id: newTxId,
             type: 'expense',
@@ -565,15 +355,13 @@ const SendMoneyView: React.FC<SendMoneyViewProps> = ({ setActiveView }) => {
                             <input type="number" value={amount} onChange={e => dispatch({ type: 'SET_FIELD', field: 'amount', payload: e.target.value })} className="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white" placeholder="0.00" />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-400">Rail</label>
+                            <label className="block text-sm font-medium text-gray-400">Payment Method</label>
                             <select value={paymentMethod} onChange={e => dispatch({ type: 'SET_FIELD', field: 'paymentMethod', payload: e.target.value as PaymentRail })} className="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white">
-                                <option value="quantumpay">QuantumPay (Instant DLT)</option>
+                                <option value="bank_transfer">Bank Transfer</option>
                                 <option value="cashapp">Cash App</option>
                                 <option value="swift_global">SWIFT Global</option>
-                                <option value="blockchain_dlt">Blockchain DLT</option>
-                                <option value="interstellar_p2p">Interstellar P2P</option>
-                                <option value="neuro_link">Neuro-Link Direct</option>
-                                <option value="ai_contract_escrow">AI Contract Escrow</option>
+                                <option value="blockchain_transfer">Blockchain Transfer</option>
+                                <option value="card_payment">Card Payment</option>
                             </select>
                         </div>
                         <SecurityAuditDisplay auditResult={securityAudit} />
@@ -584,11 +372,10 @@ const SendMoneyView: React.FC<SendMoneyViewProps> = ({ setActiveView }) => {
                     <div className="space-y-3 text-gray-300 p-4 bg-gray-800 rounded-lg">
                         <h3 className="text-xl font-bold text-white mb-2">Review Transaction Details</h3>
                         <div className="flex justify-between"><span className="font-semibold text-gray-400">To:</span> <span>{recipientName}</span></div>
-                        <div className="flex justify-between"><span className="font-semibold text-gray-400">Amount:</span> <span className="text-cyan-400 font-bold text-lg">${amount}</span></div>
+                        <div className="flex justify-between"><span className="font-semibold text-gray-400">Amount:</span> <span className="text-blue-400 font-bold text-lg">${amount}</span></div>
                         <div className="flex justify-between"><span className="font-semibold text-gray-400">Method:</span> <span>{paymentMethod}</span></div>
                         <div className="flex justify-between"><span className="font-semibold text-gray-400">Priority:</span> <span>{state.advancedSettings.priority}</span></div>
-                        <div className="flex justify-between"><span className="font-semibold text-gray-400">Security:</span> <span>{state.advancedSettings.postQuantumSecurityEnabled ? 'Post-Quantum Enabled' : 'Standard'}</span></div>
-                        <p className="text-sm text-yellow-400 pt-2 border-t border-gray-700">Estimated Time: Instant (Quantum)</p>
+                        <p className="text-sm text-yellow-400 pt-2 border-t border-gray-700">Estimated Time: Instant (most rails)</p>
                     </div>
                 );
             case 'success':
@@ -598,7 +385,7 @@ const SendMoneyView: React.FC<SendMoneyViewProps> = ({ setActiveView }) => {
                         <h3 className="text-2xl font-bold text-green-400 mt-4">Transaction Successful</h3>
                         <p className="text-gray-300 mt-2">Your payment to {recipientName} has been sent.</p>
                         <p className="text-xs text-gray-500 mt-4">Transaction ID: {state.lastTransactionId}</p>
-                        <button onClick={() => dispatch({ type: 'RESET' })} className="mt-6 px-6 py-2 bg-cyan-600 hover:bg-cyan-500 rounded text-white font-bold">
+                        <button onClick={() => dispatch({ type: 'RESET' })} className="mt-6 px-6 py-2 bg-blue-600 hover:bg-blue-500 rounded text-white font-bold">
                             New Transaction
                         </button>
                     </div>
@@ -610,7 +397,7 @@ const SendMoneyView: React.FC<SendMoneyViewProps> = ({ setActiveView }) => {
 
     return (
         <div className="space-y-6">
-            <h2 className="text-3xl font-bold text-white tracking-wider">Remitrax: Quantum Secure Payments</h2>
+            <h2 className="text-3xl font-bold text-white tracking-wider">Secure Payments Portal</h2>
             <Card title={step === 'input' ? "Initiate Transfer" : step === 'review' ? "Review Transaction" : "Transaction Complete"}>
                 <div className="space-y-4">
                     {renderStep()}
@@ -621,7 +408,7 @@ const SendMoneyView: React.FC<SendMoneyViewProps> = ({ setActiveView }) => {
                             <button 
                                 onClick={() => step === 'input' ? dispatch({ type: 'NEXT_STEP' }) : dispatch({ type: 'INITIATE_SEND' })} 
                                 disabled={!amount || !recipientName} 
-                                className="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 rounded text-white font-bold disabled:opacity-50"
+                                className="px-6 py-2 bg-blue-600 hover:bg-blue-500 rounded text-white font-bold disabled:opacity-50"
                             >
                                 {step === 'input' ? "Review" : "Confirm & Send"}
                             </button>
