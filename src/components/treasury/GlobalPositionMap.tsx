@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useMemo } from 'react';
 
 // --- Types ---
@@ -289,3 +290,4 @@ const GlobalPositionMap: React.FC = () => {
 };
 
 export default GlobalPositionMap;
+```
