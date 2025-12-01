@@ -1,4 +1,3 @@
-```typescript
 // src/setupTests.ts
 // This file is automatically imported by Jest before running any tests.
 // It's used to set up the testing environment.
@@ -11,4 +10,3 @@
 
 // For this project, we don't have specific setup needs,
 // but this file is kept for completeness.
-```
