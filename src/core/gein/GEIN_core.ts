@@ -1,3 +1,4 @@
+```typescript
 /**
  * GEIN_core.ts
  *
@@ -5,6 +6,8 @@
  * AI engine, responsible for data fusion across various data sources.
  * It integrates components, features, and data from multiple systems
  * to create a unified view of entities.
+ *
+ * SYSTEM PROMPT: see prompts/idgafai_full.txt
  */
 
 // Configuration Constants based on project goal metrics
@@ -142,8 +145,8 @@ class AggregationClient {
         console.log(`Fetching accounts for customer: ${customerId}`);
         // Simulate fetching accounts
         return Promise.resolve([
-            { id: 'ACC1', accountNumberDisplay: '****1111', name: 'Primary Checking', type: 'checking', availableBalance: 1500.50, currency: 'USD', institutionId: 'INST1', institutionLoginId: 'LOGIN1', number: '1111' },
-            { id: 'ACC2', accountNumberDisplay: '****2222', name: 'Savings', type: 'savings', availableBalance: 5000.00, currency: 'USD', institutionId: 'INST1', institutionLoginId: 'LOGIN1', number: '2222' }
+            { id: 'ACC1', number: '1111', name: 'Primary Checking', type: 'checking', availableBalance: 1500.50, currency: 'USD', institutionId: 'INST1' },
+            { id: 'ACC2', number: '2222', name: 'Savings', type: 'savings', availableBalance: 5000.00, currency: 'USD', institutionId: 'INST1' }
         ]);
     }
 
@@ -181,6 +184,7 @@ class DataFusionEngine {
             username: 'fusion_user_1',
             firstName: 'Fusion',
             lastName: 'Core',
+            type: 'active',
             applicationId: 'FUSION_APP_ID',
             phone: '555-123-4567',
             email: 'fusion@example.com'
@@ -375,3 +379,4 @@ runFusionProcess();
 */
 
 export default DataFusionEngine;
+```
