@@ -318,16 +318,16 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, [hftBots]);
 
   // --- CORE ACTIONS ---
-  const setActiveViewAndNotify = (view: View) => {
-    showSystemAlert(`Navigating to ${view.charAt(0).toUpperCase() + view.slice(1)}`, 'info', 2000);
-    setActiveView(view);
-  };
   const showSystemAlert = (message: string, type: SystemAlert['type'], duration: number = 5000) => {
     const id = generateSimpleUUID();
     setSystemAlert({ id, message, type });
     setTimeout(() => {
         setSystemAlert(current => (current?.id === id ? null : current));
     }, duration);
+  };
+  const setActiveViewAndNotify = (view: View) => {
+    showSystemAlert(`Navigating to ${view.charAt(0).toUpperCase() + view.slice(1)}`, 'info', 2000);
+    setActiveView(view);
   };
   const addTransaction = (tx: Omit<Transaction, 'id'>) => {
     const newTx: Transaction = { ...tx, id: generateSimpleUUID() };
@@ -436,18 +436,51 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }));
   };
   const generateGoalPlan = async (goalId: string) => {
+    if (!geminiApiKey) {
+        showSystemAlert('Gemini API key not set. Please set it in the settings.', 'error');
+        return;
+    }
+
+    const goal = financialGoals.find(g => g.id === goalId);
+    if (!goal) {
+        showSystemAlert('Goal not found.', 'error');
+        return;
+    }
+
     showSystemAlert('Generating AI-powered goal plan...', 'info');
-    await new Promise(r => setTimeout(r, 2500));
-    const mockPlan: AIGoalPlan = {
-      summary: "A diversified, multi-stage investment strategy designed to maximize returns while mitigating risk through strategic asset allocation.",
-      actionableSteps: [
-        { step: "Increase monthly automated investment to $30,000.", completed: false },
-        { step: "Explore emerging market ETFs for higher growth potential.", completed: false },
-        { step: "Schedule a review with AI advisor in 3 months.", completed: false },
-      ]
-    };
-    setFinancialGoals(prev => prev.map(g => g.id === goalId ? { ...g, plan: mockPlan, status: 'on_track' } : g));
-    showSystemAlert('AI plan generated and applied.', 'success');
+
+    try {
+        const ai = new GoogleGenAI(geminiApiKey);
+        
+        const systemInstruction = {
+            parts: [{ text: `You are a world-class financial advisor AI named Sovereign. Your task is to create a concise, actionable financial plan for a specific goal. Respond ONLY with a valid JSON object that adheres to the AIGoalPlan interface.`}]
+        };
+
+        const userPrompt = `Create a financial plan for the following goal:
+- Goal Name: ${goal.name}
+- Target Amount: $${goal.targetAmount.toLocaleString()}
+- Current Amount: $${goal.currentAmount.toLocaleString()}
+- Target Date: ${goal.targetDate}
+- Risk Profile: ${goal.riskProfile}`;
+
+        const response = await ai.models.generateContent({
+            model: "gemini-1.5-flash",
+            systemInstruction: systemInstruction,
+            contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+            generationConfig: {
+                responseMimeType: "application/json",
+            },
+        });
+        
+        const newPlan: AIGoalPlan = JSON.parse(response.text);
+
+        setFinancialGoals(prev => prev.map(g => g.id === goalId ? { ...g, plan: newPlan, status: 'on_track' } : g));
+        showSystemAlert('AI plan generated and applied.', 'success');
+
+    } catch (error) {
+        console.error("Error generating goal plan:", error);
+        showSystemAlert('Failed to generate AI plan. Please check the console for details.', 'error');
+    }
   };
   const addRecurringContributionToGoal = (goalId: string, contribution: Omit<RecurringContribution, 'id'>) => {
     const newRecContribution = { ...contribution, id: generateSimpleUUID() };
