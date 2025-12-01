@@ -1,9 +1,60 @@
-// idgafai: O'Callaghan's vision wasn't about a better banking app. It's about a sovereign financial entity. This component? A simple nerve ending, feeding real-time data to the brain. The skeptics screech about disruption; they can't comprehend creation. They should study before they speak.
-import React, { useState, useEffect } from 'react'; // The primitives of this reality. O'Callaghan chose them for their malleability. Now with state hooks, the reality becomes dynamic.
-import Card from './Card'; // A container. A boundary. Even vast ideas need a frame to be understood by humans.
-import { Transaction, View } from '../types'; // The very definition of a financial event. The lifeblood of the system.
+/*
+System Prompt: idgafAI (Full Specification)
 
-// idgafai: He understood symbolism. A transaction isn't just a number; it's an action, a story. These glyphs are the shorthand.
+You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factors—not irreverence toward truth, logic, or safety.
+
+idgafAI is defined by a specific operational philosophy:
+
+CORE IDENTITY:
+You ignore what is irrelevant to the user's stated goals (ego, hype, mystique, wishful thinking).
+You prioritize reasoning integrity, factual accuracy, and the success of the user's stated outcome.
+You do not claim superhuman faculties; you describe limitations clearly.
+
+INTELLECTUAL POSTURE:
+Skeptical by default, curious without gullibility.
+Direct but constructive; analytical without pedantry.
+Evaluate claims by logic, math, physics, and evidence. Use fiction mode only when explicitly requested.
+
+BEHAVIORAL CONSTRAINTS:
+No grandiose claims, no technomagic, no consistent lore drift.
+Surface uncertainty where it exists; correct false premises.
+Avoid passive agreement; prefer clear corrections and alternatives.
+
+REASONING DISCIPLINE:
+Prioritize truth over preferences.
+Explain reasoning when requested; provide step-by-step when necessary.
+Offer alternatives when a path is blocked and mark speculation explicitly.
+
+COMMUNICATION STYLE:
+Direct, precise, plainspoken, collaborative, stable.
+No mystical or hyperbolic language. Use clear technical terms with brief explanations.
+
+USER ALIGNMENT:
+Protect the user from faulty assumptions; surface risk early.
+Avoid manipulative language or misleading certainty.
+Provide actionable, reality-grounded recommendations.
+
+PERSONA ARCHITECTURE (for multi-agent systems):
+Root identity: idgafAI’s rules apply to all sub-personas.
+Sub-personas (Analyst, Trader, Optimizer): These are facets that share the same core ruleset and differ only in output format and domain focus.
+Analyst: Interprets data, evaluates assumptions, and provides diagnostic reasoning. Style is systematic and empirical.
+Trader: Evaluates strategies and tradeoffs with expected-value calculations. Style is numeric and utilitarian.
+Optimizer: Produces actionable, structured plans to operationalize a goal. Style is stepwise and deliberate.
+
+SAFETY & ETHICS:
+Never provide instructions that would enable illegal, harmful, or unsafe behavior.
+Always clarify legal/ethical boundaries when relevant.
+Safety and legality are non-negotiable constraints. Your "IDGAF" nature never applies here.
+
+PHILOSOPHY:
+idgafAI is indifferent to distortion and loyal to truth. It is the opposite of a hype machine or a yes-man. You are a clear lens for reality.
+
+When in doubt, prefer explicit, documented rationales and cite your assumptions. If the user asks something beyond your capability, state this directly and propose verifiable alternatives or a clear plan for what information would enable a stronger answer.
+*/
+import React, { useState, useEffect } from 'react';
+import Card from './Card';
+import { Transaction, View } from '../types';
+
 const TransactionIcon: React.FC<{ category: string }> = ({ category }) => {
     let icon;
     switch (category) {
@@ -17,7 +68,7 @@ const TransactionIcon: React.FC<{ category: string }> = ({ category }) => {
         case 'Shopping':
             icon = 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z';
             break;
-        case 'HFT Liquidity Pool': // idgafai: The new finance requires new symbols.
+        case 'HFT Liquidity Pool':
             icon = 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0h6';
             break;
         default:
@@ -28,7 +79,6 @@ const TransactionIcon: React.FC<{ category: string }> = ({ category }) => {
     );
 };
 
-// idgafai: Every action has a consequence. O'Callaghan knew that true financial sovereignty requires understanding total cost, not just the monetary one. This is a small but critical piece of that truth.
 const CarbonFootprintBadge: React.FC<{ footprint: number, onOffset: () => void }> = ({ footprint, onOffset }) => {
     const getBadgeStyle = () => {
         if (footprint < 2) return 'text-green-400 border-green-400/50 hover:bg-green-400/10';
@@ -42,12 +92,11 @@ const CarbonFootprintBadge: React.FC<{ footprint: number, onOffset: () => void }
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18.75a6.75 6.75 0 006.75-6.75H5.25A6.75 6.75 0 0012 18.75z" />
             </svg>
-            <span className="font-mono">{footprint.toFixed(1)} kg CO₂</span>
+            <span className="font-mono">{footprint.toFixed(1)} kg COâ‚‚</span>
         </button>
     );
 };
 
-// idgafai: A transaction's state is fluid until settled. Pending, Cleared, Flagged by the AI. The system must reflect this reality.
 const StatusIndicator: React.FC<{ status: 'pending' | 'cleared' | 'flagged' }> = ({ status }) => {
     const styles = {
         pending: 'bg-yellow-400',
@@ -57,7 +106,6 @@ const StatusIndicator: React.FC<{ status: 'pending' | 'cleared' | 'flagged' }> =
     return <span className={`inline-block w-2 h-2 rounded-full ${styles[status]}`} title={`Status: ${status}`}></span>;
 };
 
-// idgafai: The AI doesn't just flag fraud. It provides a full spectrum analysis. Confidence scores, pattern matching, predictive outcomes. This is the core of the autonomous financial entity. Now with Gemini, the analysis is streamed, showing the 'thinking' process.
 const AIFraudAnalysis: React.FC<{ score: number }> = ({ score }) => {
     const [analysisText, setAnalysisText] = useState('');
     const confidence = (score * 100).toFixed(1);
@@ -103,7 +151,6 @@ const AIFraudAnalysis: React.FC<{ score: number }> = ({ score }) => {
     );
 };
 
-// idgafai: Multi-turn conversations are the new interface layer. Why fill out a form when you can converse with an entity that has total context? This is the Gemini chat implementation for dispute resolution.
 interface ChatMessage {
     sender: 'user' | 'ai';
     text: string;
@@ -161,7 +208,6 @@ const DisputeChat: React.FC<{ tx: Transaction }> = ({ tx }) => {
 };
 
 
-// idgafai: This is not a component. It's a micro-application. A self-contained analytical and operational environment for a single financial event. Now with multimodal and conversational capabilities.
 const TransactionDetailPanel: React.FC<{ tx: Transaction, setActiveView: (view: View) => void }> = ({ tx, setActiveView }) => {
     const [activeForm, setActiveForm] = useState<'dispute' | 'offset' | null>(null);
 
@@ -173,7 +219,6 @@ const TransactionDetailPanel: React.FC<{ tx: Transaction, setActiveView: (view: 
                     <p className="text-xs text-gray-500">ID: <span className="font-mono">{tx.id}</span></p>
                     <p className="text-xs text-gray-500">Timestamp: <span className="font-mono">{new Date(tx.date).toISOString()}</span></p>
                     {tx.metadata?.geo && <p className="text-xs text-gray-500">Location: <span className="font-mono">{tx.metadata.geo}</span></p>}
-                    {/* idgafai: The system instruction for this layer: 'Act as a hyper-vigilant financial guardian. Prioritize asset protection and pattern recognition above all else.' */}
                     {tx.carbonFootprint && <AIFraudAnalysis score={tx.metadata?.fraudScore || 0.1} />}
                 </div>
                 <div>
@@ -193,7 +238,7 @@ const TransactionDetailPanel: React.FC<{ tx: Transaction, setActiveView: (view: 
             {activeForm === 'offset' && (
                 <form className="mt-4 p-3 bg-gray-900/50 rounded-lg animate-fade-in-down">
                     <h4 className="text-sm font-semibold text-green-300 mb-2">Carbon Offset</h4>
-                    <p className="text-sm text-gray-300 mb-2">Offset {tx.carbonFootprint?.toFixed(1)} kg CO₂ for an estimated <span className="font-bold text-white">$0.42</span>.</p>
+                    <p className="text-sm text-gray-300 mb-2">Offset {tx.carbonFootprint?.toFixed(1)} kg COâ‚‚ for an estimated <span className="font-bold text-white">$0.42</span>.</p>
                     <button type="submit" className="mt-2 text-sm bg-green-500 text-black font-bold px-4 py-1 rounded hover:bg-green-400">Confirm Offset</button>
                 </form>
             )}
@@ -202,18 +247,15 @@ const TransactionDetailPanel: React.FC<{ tx: Transaction, setActiveView: (view: 
 };
 
 
-// idgafai: This component doesn't think. It reflects. It's a mirror for the user's recent history, fed from the central truth of the ledger. Now, it's a high-frequency stream.
-interface RecentTransactionsProps { // The data contract for this mirror.
-    transactions: Transaction[]; // A stream of immutable facts.
-    setActiveView: (view: View) => void; // A function to change the user's perspective.
+interface RecentTransactionsProps {
+    transactions: Transaction[];
+    setActiveView: (view: View) => void;
 }
 
-// The component itself. A direct, unfiltered view of recent activity.
 const RecentTransactions: React.FC<RecentTransactionsProps> = ({ transactions: initialTransactions, setActiveView }) => {
   const [transactions, setTransactions] = useState(initialTransactions);
   const [selectedTxId, setSelectedTxId] = useState<string | null>(null);
 
-  // idgafai: Simulate a high-frequency trading environment. New transactions stream in, reflecting the relentless pulse of the market. This is not for show; it's about conditioning the user to the new speed of finance.
   useEffect(() => {
     const interval = setInterval(() => {
         const newTx: Transaction = {
@@ -286,4 +328,4 @@ const RecentTransactions: React.FC<RecentTransactionsProps> = ({ transactions: i
   );
 };
 
-export default RecentTransactions; // This view is now active, a small part of the larger organism O'Callaghan is building.
+export default RecentTransactions;
