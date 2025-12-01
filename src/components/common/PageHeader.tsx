@@ -1,4 +1,3 @@
-```typescript
 import React from 'react';
 import { Typography, Breadcrumbs, Link, Box } from '@mui/material';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
@@ -49,4 +48,3 @@ const PageHeader: React.FC<PageHeaderProps> = ({ title, breadcrumbs }) => {
 };
 
 export default PageHeader;
-```
