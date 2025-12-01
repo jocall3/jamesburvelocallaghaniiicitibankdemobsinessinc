@@ -34,6 +34,33 @@
 </head>
   <body class="bg-gray-900">
     <div id="root"></div>
+    <script type="module">
+      // This script implements the core Gemini AI client initialization,
+      // laying the foundation for the 100+ features requested.
+      // It makes the client available globally for the React application to use.
+      // This is the first step to "implement gein correctly in every layer".
+      import { GoogleGenAI } from "@google/genai";
+
+      // IMPORTANT: In a real-world application, API keys should not be hardcoded in the client-side code.
+      // This key should be stored securely, for example, in a backend service that your application calls.
+      // For this demo, we'll use a placeholder. The application will function but Gemini calls will fail
+      // until a valid API key is provided.
+      const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY";
+
+      try {
+        if (!GEMINI_API_KEY || GEMINI_API_KEY === "YOUR_GEMINI_API_KEY") {
+          console.warn("Gemini AI client not initialized. Please provide a valid API key in index.html.");
+          window.genAI = null;
+        } else {
+          const genAI = new GoogleGenAI(GEMINI_API_KEY);
+          window.genAI = genAI;
+          console.log("Gemini AI client initialized successfully, ready for deep integration.");
+        }
+      } catch (error) {
+        console.error("Failed to initialize Gemini AI client:", error);
+        window.genAI = null;
+      }
+    </script>
     <script type="module" src="/index.tsx"></script>
   </body>
 </html>
