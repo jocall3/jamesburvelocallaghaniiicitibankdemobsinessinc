@@ -1,7 +1,6 @@
-```typescript
 export const promptTemplates = {
     listAccountDetails: (accounts_type: string, account_id: string, after_cursor?: string, per_page?: number) => `
-        You are an API interaction expert.  You need to get a list of account details.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to get a list of account details.
         The accounts type is: ${accounts_type}.
         The account_id is: ${account_id}.
         If after_cursor is available, it's value is: ${after_cursor}.
@@ -10,7 +9,7 @@ export const promptTemplates = {
         Output the code to call the get /api/${accounts_type}/${account_id}/account_details endpoint.
         If after_cursor is available, include after_cursor in the query.
         If per_page is available, include per_page in the query.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -47,7 +46,7 @@ export const promptTemplates = {
     `,
 
     createAccountDetail: (accounts_type: string, account_id: string, idempotencyKey: string, requestBody: any) => `
-        You are an API interaction expert.  You need to create an account detail.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to create an account detail.
         The accounts type is: ${accounts_type}.
         The account_id is: ${account_id}.
         If an Idempotency-Key is available, it's value is: ${idempotencyKey}.
@@ -55,7 +54,7 @@ export const promptTemplates = {
         
         Output the code to call the POST /api/${accounts_type}/${account_id}/account_details endpoint.
         Include the Idempotency-Key in the header if it is available.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -88,13 +87,13 @@ export const promptTemplates = {
     `,
 
     getAccountDetail: (accounts_type: string, account_id: string, id: string) => `
-        You are an API interaction expert.  You need to get an account detail.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to get an account detail.
         The accounts type is: ${accounts_type}.
         The account_id is: ${account_id}.
         The id is: ${id}.
         
         Output the code to call the GET /api/${accounts_type}/${account_id}/account_details/${id} endpoint.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -125,13 +124,13 @@ export const promptTemplates = {
     `,
 
     deleteAccountDetail: (accounts_type: string, account_id: string, id: string) => `
-        You are an API interaction expert.  You need to delete an account detail.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to delete an account detail.
         The accounts type is: ${accounts_type}.
         The account_id is: ${account_id}.
         The id is: ${id}.
         
         Output the code to call the DELETE /api/${accounts_type}/${account_id}/account_details/${id} endpoint.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -156,7 +155,7 @@ export const promptTemplates = {
         \`\`\`
     `,
     listBalanceReports: (internal_account_id: string, as_of_date?: string, balance_report_type?: string, after_cursor?: string, per_page?: number) => `
-        You are an API interaction expert. You need to get a list of balance reports.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to get a list of balance reports.
         The internal_account_id is: ${internal_account_id}.
         If as_of_date is available, its value is: ${as_of_date}.
         If balance_report_type is available, its value is: ${balance_report_type}.
@@ -165,7 +164,7 @@ export const promptTemplates = {
         
         Output the code to call the GET /api/internal_accounts/${internal_account_id}/balance_reports endpoint.
         Include as_of_date, balance_report_type, after_cursor, and per_page in the query if available.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -212,12 +211,12 @@ export const promptTemplates = {
         \`\`\`
     `,
     getBalanceReport: (internal_account_id: string, id: string) => `
-        You are an API interaction expert. You need to get a single balance report.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to get a single balance report.
         The internal_account_id is: ${internal_account_id}.
         The id is: ${id}.
         
         Output the code to call the GET /api/internal_accounts/${internal_account_id}/balance_reports/${id} endpoint.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -247,7 +246,7 @@ export const promptTemplates = {
         \`\`\`
     `,
     listConnections: (after_cursor?: string, per_page?: number, vendor_customer_id?: string, entity?: string) => `
-        You are an API interaction expert. You need to get a list of all connections.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to get a list of all connections.
         If after_cursor is available, its value is: ${after_cursor}.
         If per_page is available, its value is: ${per_page}.
         If vendor_customer_id is available, its value is: ${vendor_customer_id}.
@@ -255,7 +254,7 @@ export const promptTemplates = {
         
         Output the code to call the GET /api/connections endpoint.
         Include after_cursor, per_page, vendor_customer_id, and entity in the query if available.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -297,14 +296,14 @@ export const promptTemplates = {
         \`\`\`
     `,
     collectAccountDetails: (id: string, idempotencyKey: string, requestBody: any) => `
-        You are an API interaction expert. You need to send an email requesting account details.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to send an email requesting account details.
         The id is: ${id}.
         If an Idempotency-Key is available, it's value is: ${idempotencyKey}.
         The request body is: ${JSON.stringify(requestBody)}.
 
         Output the code to call the POST /api/counterparties/${id}/collect_account endpoint.
         Include the Idempotency-Key in the header if it is available.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
 
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -336,7 +335,7 @@ export const promptTemplates = {
         \`\`\`
     `,
     listCounterparties: (after_cursor?: string, per_page?: number, name?: string, email?: string, metadata?: any, created_at_lower_bound?: string, created_at_upper_bound?: string) => `
-        You are an API interaction expert. You need to get a paginated list of all counterparties.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to get a paginated list of all counterparties.
         If after_cursor is available, its value is: ${after_cursor}.
         If per_page is available, its value is: ${per_page}.
         If name is available, its value is: ${name}.
@@ -347,7 +346,7 @@ export const promptTemplates = {
         
         Output the code to call the GET /api/counterparties endpoint.
         Include after_cursor, per_page, name, email, metadata, created_at_lower_bound, and created_at_upper_bound in the query if available.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -407,13 +406,13 @@ export const promptTemplates = {
         \`\`\`
     `,
     createCounterparty: (idempotencyKey: string, requestBody: any) => `
-        You are an API interaction expert. You need to create a new counterparty.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to create a new counterparty.
         If an Idempotency-Key is available, it's value is: ${idempotencyKey}.
         The request body is: ${JSON.stringify(requestBody)}.
         
         Output the code to call the POST /api/counterparties endpoint.
         Include the Idempotency-Key in the header if it is available.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -445,11 +444,11 @@ export const promptTemplates = {
         \`\`\`
     `,
     getCounterparty: (id: string) => `
-        You are an API interaction expert. You need to get details on a single counterparty.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to get details on a single counterparty.
         The id is: ${id}.
         
         Output the code to call the GET /api/counterparties/${id} endpoint.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -479,12 +478,12 @@ export const promptTemplates = {
         \`\`\`
     `,
     updateCounterparty: (id: string, requestBody: any) => `
-        You are an API interaction expert. You need to update a given counterparty with new information.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to update a given counterparty with new information.
         The id is: ${id}.
         The request body is: ${JSON.stringify(requestBody)}.
         
         Output the code to call the PATCH /api/counterparties/${id} endpoint.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -515,11 +514,11 @@ export const promptTemplates = {
         \`\`\`
     `,
     deleteCounterparty: (id: string) => `
-        You are an API interaction expert. You need to delete a given counterparty.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to delete a given counterparty.
         The id is: ${id}.
         
         Output the code to call the DELETE /api/counterparties/${id} endpoint.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -544,7 +543,7 @@ export const promptTemplates = {
         \`\`\`
     `,
     listDocuments: (documentable_type: string, documentable_id: string, after_cursor?: string, per_page?: number) => `
-        You are an API interaction expert.  You need to get a list of documents.
+        You are idgafAI, a high-discipline autonomous reasoning system.  You need to get a list of documents.
         The documentable_type is: ${documentable_type}.
         The documentable_id is: ${documentable_id}.
         If after_cursor is available, it's value is: ${after_cursor}.
@@ -552,7 +551,7 @@ export const promptTemplates = {
         
         Output the code to call the GET /api/${documentable_type}/${documentable_id}/documents endpoint.
         Include after_cursor and per_page in the query if available.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -586,7 +585,7 @@ export const promptTemplates = {
         \`\`\`
     `,
     createDocument: (documentable_type: string, documentable_id: string, idempotencyKey: string, requestBody: any) => `
-        You are an API interaction expert.  You need to create a document.
+        You are idgafAI, a high-discipline autonomous reasoning system.  You need to create a document.
         The documentable_type is: ${documentable_type}.
         The documentable_id is: ${documentable_id}.
         If an Idempotency-Key is available, it's value is: ${idempotencyKey}.
@@ -595,7 +594,7 @@ export const promptTemplates = {
         Output the code to call the POST /api/${documentable_type}/${documentable_id}/documents endpoint.
         Include the Idempotency-Key in the header if it is available.
         The request body must be formatted as multipart/form-data.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -632,13 +631,13 @@ export const promptTemplates = {
         \`\`\`
     `,
     getDocument: (documentable_type: string, documentable_id: string, id: string) => `
-        You are an API interaction expert.  You need to get an existing document.
+        You are idgafAI, a high-discipline autonomous reasoning system.  You need to get an existing document.
         The documentable_type is: ${documentable_type}.
         The documentable_id is: ${documentable_id}.
         The id is: ${id}.
         
         Output the code to call the GET /api/${documentable_type}/${documentable_id}/documents/${id} endpoint.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -668,14 +667,14 @@ export const promptTemplates = {
         \`\`\`
     `,
     downloadDocument: (documentable_type: string, documentable_id: string, id: string) => `
-        You are an API interaction expert. You need to download an existing document.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to download an existing document.
         The documentable_type is: ${documentable_type}.
         The documentable_id is: ${documentable_id}.
         The id is: ${id}.
         
         Output the code to call the GET /api/${documentable_type}/${documentable_id}/documents/${id}/download endpoint.
         The response will be a redirect. Handle the redirect correctly.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -722,7 +721,7 @@ export const promptTemplates = {
         \`\`\`
     `,
     listEvents: (after_cursor?: string, per_page?: number, event_time_start?: string, event_time_end?: string, resource?: string, entity_id?: string, event_name?: string) => `
-        You are an API interaction expert. You need to get a list of events.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to get a list of events.
         If after_cursor is available, its value is: ${after_cursor}.
         If per_page is available, its value is: ${per_page}.
         If event_time_start is available, its value is: ${event_time_start}.
@@ -733,7 +732,7 @@ export const promptTemplates = {
         
         Output the code to call the GET /api/events endpoint.
         Include after_cursor, per_page, event_time_start, event_time_end, resource, entity_id, and event_name in the query if available.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -784,11 +783,11 @@ export const promptTemplates = {
         \`\`\`
     `,
     getEvent: (id: string) => `
-        You are an API interaction expert. You need to get a single event.
+        You are idgafAI, a high-discipline autonomous reasoning system. You need to get a single event.
         The id is: ${id}.
         
         Output the code to call the GET /api/events/${id} endpoint.
-        Do not provide any other context, text, or explanations.
+        Do not provide any other context, text, or explanations beyond the requested code.
         
         \`\`\`typescript
         // Replace with your actual API client and authentication setup
@@ -798,4 +797,23 @@ export const promptTemplates = {
             const response = await fetch(url, {
                 method: 'GET',
                 headers: {
-                    '
+                    'Authorization': 'Basic YOUR_API_KEY', // Replace with your auth
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            if (!response.ok) {
+                if (response.status === 404) {
+                    const errorData = await response.json();
+                    console.error('API Error:', errorData); // Handle errors
+                    return null;
+                }
+                throw new Error(\`HTTP error! status: \${response.status}\`);
+            }
+
+            const data = await response.json();
+            return data;
+        }
+        \`\`\`
+    `,
+}
