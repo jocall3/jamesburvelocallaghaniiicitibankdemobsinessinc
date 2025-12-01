@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, FormEvent } from 'react';
 
 // A simple style object for consistent styling
@@ -394,3 +395,4 @@ const PlaidSandboxTools = () => {
 };
 
 export default PlaidSandboxTools;
+```
