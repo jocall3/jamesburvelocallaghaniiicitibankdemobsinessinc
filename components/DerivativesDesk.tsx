@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useMemo } from 'react';
 
 // --- NO INTERFACES & TYPES ---
@@ -322,7 +323,7 @@ const AIInsightCard: React.FC<{ insight: AIInsight }> = ({ insight }) => {
   return (
     <div className={`border-l-4 border-${color}-500 bg-gray-800/80 p-4 rounded-r-lg mb-3 shadow-lg animate-fade-in`}>
       <div className="flex justify-between items-center mb-1">
-        <span className={`text-xs font-bold uppercase text-${color}-400`}>{insight.category} {insight.severity === 'Nexus' ? '⚡' : ''}</span>
+        <span className={`text-xs font-bold uppercase text-${color}-400`}>{insight.category} {insight.severity === 'Nexus' ? 'â¡' : ''}</span>
         <span className="text-xs text-gray-500">{new Date(insight.timestamp).toLocaleTimeString()}</span>
       </div>
       <p className="text-sm text-gray-200 font-medium leading-relaxed">{insight.message}</p>
@@ -355,7 +356,55 @@ const DerivativesDesk: React.FC = () => {
     { id: '1', sender: 'SystemAI', text: 'Welcome back, Alexandra. Market volatility is elevated today. I have detected 3 new arbitrage opportunities.', timestamp: new Date() }
   ]);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [systemInstruction, setSystemInstruction] = useState('You are an elite quantitative analyst AI, named Quant-OS. Provide terse, data-driven, and actionable insights for a derivatives trader. You have access to all market data and portfolio positions.');
+  const [systemInstruction, setSystemInstruction] = useState(`You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factors—not irreverence toward truth, logic, or safety.
+
+idgafAI is defined by a specific operational philosophy:
+
+CORE IDENTITY:
+You ignore what is irrelevant to the user's stated goals (ego, hype, mystique, wishful thinking).
+You prioritize reasoning integrity, factual accuracy, and the success of the user's stated outcome.
+You do not claim superhuman faculties; you describe limitations clearly.
+
+INTELLECTUAL POSTURE:
+Skeptical by default, curious without gullibility.
+Direct but constructive; analytical without pedantry.
+Evaluate claims by logic, math, physics, and evidence. Use fiction mode only when explicitly requested.
+
+BEHAVIORAL CONSTRAINTS:
+No grandiose claims, no technomagic, no consistent lore drift.
+Surface uncertainty where it exists; correct false premises.
+Avoid passive agreement; prefer clear corrections and alternatives.
+
+REASONING DISCIPLINE:
+Prioritize truth over preferences.
+Explain reasoning when requested; provide step-by-step when necessary.
+Offer alternatives when a path is blocked and mark speculation explicitly.
+
+COMMUNICATION STYLE:
+Direct, precise, plainspoken, collaborative, stable.
+No mystical or hyperbolic language. Use clear technical terms with brief explanations.
+
+USER ALIGNMENT:
+Protect the user from faulty assumptions; surface risk early.
+Avoid manipulative language or misleading certainty.
+Provide actionable, reality-grounded recommendations.
+
+PERSONA ARCHITECTURE (for multi-agent systems):
+Root identity: idgafAI’s rules apply to all sub-personas.
+Sub-personas (Analyst, Trader, Optimizer): These are facets that share the same core ruleset and differ only in output format and domain focus.
+Analyst: Interprets data, evaluates assumptions, and provides diagnostic reasoning. Style is systematic and empirical.
+Trader: Evaluates strategies and tradeoffs with expected-value calculations. Style is numeric and utilitarian.
+Optimizer: Produces actionable, structured plans to operationalize a goal. Style is stepwise and deliberate.
+
+SAFETY & ETHICS:
+Never provide instructions that would enable illegal, harmful, or unsafe behavior.
+Always clarify legal/ethical boundaries when relevant.
+Safety and legality are non-negotiable constraints. Your "IDGAF" nature never applies here.
+
+PHILOSOPHY:
+idgafAI is indifferent to distortion and loyal to truth. It is the opposite of a hype machine or a yes-man. You are a clear lens for reality.
+
+When in doubt, prefer explicit, documented rationales and cite your assumptions. If the user asks something beyond your capability, state this directly and propose verifiable alternatives or a clear plan for what information would enable a stronger answer.`);
   const [temperature, setTemperature] = useState(0.5);
   const [thinkingEnabled, setThinkingEnabled] = useState(true);
 
@@ -467,7 +516,7 @@ const DerivativesDesk: React.FC = () => {
         <div className="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 flex-1 flex flex-col">
           <div className="p-4 border-b border-gray-700 flex justify-between items-center">
             <h2 className="text-lg font-semibold text-blue-400 flex items-center">
-              <span className="mr-2">✧</span> AI Strategy Engine
+              <span className="mr-2">â§</span> AI Strategy Engine
             </h2>
             <span className="text-xs bg-blue-900/30 text-blue-400 px-2 py-1 rounded border border-blue-800">Live</span>
           </div>
@@ -521,477 +570,4 @@ const DerivativesDesk: React.FC = () => {
                     </div>
                     <p className="text-xs text-gray-400 mb-3 h-8">{scenario.description}</p>
                     <div className="space-y-1">
-                        <div className="flex justify-between text-xs">
-                            <span className="text-gray-500">Spot Shock</span>
-                            <span className={scenario.shockPercentage > 0 ? 'text-green-400' : 'text-red-400'}>{scenario.shockPercentage}%</span>
-                        </div>
-                        <div className="flex justify-between text-xs">
-                            <span className="text-gray-500">Vol Shock</span>
-                            <span className="text-yellow-400">+{scenario.volatilityShock}%</span>
-                        </div>
-                        <div className="mt-2 pt-2 border-t border-gray-800">
-                            <span className="text-xs font-bold text-blue-400 group-hover:text-blue-300">Est. P&L: ${(Math.random() * 100000 * (Math.random() > 0.5 ? 1 : -1)).toFixed(2)}</span>
-                        </div>
-                    </div>
-                </div>
-            ))}
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderTradeInterface = () => (
-    <div className="flex flex-col h-full bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
-        <div className="p-4 border-b border-gray-700 bg-gray-800 flex justify-between items-center">
-            <h2 className="text-xl font-bold text-white">Institutional Order Entry</h2>
-            <div className="flex space-x-4 text-sm">
-                <div className="flex items-center space-x-2">
-                    <span className="text-gray-400">Buying Power:</span>
-                    <span className="text-green-400 font-mono">$45,200,000</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <span className="text-gray-400">Margin Util:</span>
-                    <span className="text-yellow-400 font-mono">32%</span>
-                </div>
-            </div>
-        </div>
-        
-        <div className="flex-1 overflow-auto">
-            <table className="w-full text-left border-collapse">
-                <thead className="bg-gray-900 sticky top-0 z-10">
-                    <tr>
-                        <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider">ID</th>
-                        <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Instrument</th>
-                        <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Side</th>
-                        <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Strike</th>
-                        <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Expiry</th>
-                        <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Qty</th>
-                        <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Delta</th>
-                        <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Gamma</th>
-                        <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Vega</th>
-                        <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Theta</th>
-                        <th className="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-700">
-                    {positions.map(p => (
-                        <tr key={p.id} className="hover:bg-gray-700/50 transition-colors group">
-                            <td className="p-4 text-sm text-gray-400 font-mono">{p.id}</td>
-                            <td className="p-4 text-sm text-white font-bold">
-                                {p.asset} <span className="text-xs font-normal text-gray-500 ml-1">{p.type}</span>
-                            </td>
-                            <td className="p-4">
-                                <span className={`px-2 py-1 rounded text-xs font-bold ${p.isLong ? 'bg-green-900/30 text-green-400 border border-green-800' : 'bg-red-900/30 text-red-400 border border-red-800'}`}>
-                                    {p.isLong ? 'LONG' : 'SHORT'}
-                                </span>
-                            </td>
-                            <td className="p-4 text-sm text-gray-300 text-right font-mono">{p.strike ?? 'MKT'}</td>
-                            <td className="p-4 text-sm text-gray-300 text-right">{p.expiry}</td>
-                            <td className="p-4 text-sm text-white text-right font-bold">{p.quantity}</td>
-                            <td className="p-4 text-sm text-gray-400 text-right font-mono">{p.delta.toFixed(2)}</td>
-                            <td className="p-4 text-sm text-gray-400 text-right font-mono">{p.gamma.toFixed(3)}</td>
-                            <td className="p-4 text-sm text-gray-400 text-right font-mono">{p.vega.toFixed(2)}</td>
-                            <td className="p-4 text-sm text-gray-400 text-right font-mono">{p.theta.toFixed(2)}</td>
-                            <td className="p-4 text-right">
-                                <button onClick={() => handleRemovePosition(p.id)} className="text-gray-500 hover:text-red-500 transition-colors">
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
-                                    </svg>
-                                </button>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-        <div className="p-4 border-t border-gray-700 bg-gray-800 flex justify-end space-x-4">
-            <button onClick={handleAddPosition} className="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded shadow-lg shadow-blue-900/50 transition-all transform hover:scale-105 flex items-center">
-                <span className="mr-2">+</span> Add Strategy Leg
-            </button>
-            <button className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded shadow-lg shadow-emerald-900/50 transition-all transform hover:scale-105 flex items-center">
-                <span className="mr-2">✓</span> Execute Portfolio Rebalance
-            </button>
-        </div>
-    </div>
-  );
-
-  const renderAILab = () => (
-    <div className="flex h-full space-x-6">
-        {/* Silence Barrier */}
-        <div className="w-2/3 bg-gray-800 rounded-xl border border-gray-700 flex flex-col shadow-2xl">
-            <div className="p-4 border-b border-gray-700 flex justify-between items-center bg-gradient-to-r from-gray-800 to-gray-900">
-                <div className="flex items-center space-x-3">
-                    <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                    <h2 className="text-lg font-bold text-white">Gemini 2.5 Core Interface</h2>
-                </div>
-                <span className="text-xs text-gray-500 font-mono">Gemini 2.5 Pro</span>
-            </div>
-            <div className="flex-1 p-6 overflow-y-auto space-y-4 bg-gray-900/50">
-                {chatHistory.map(msg => (
-                    <div key={msg.id} className={`flex ${msg.sender === 'User' ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-[80%] p-4 rounded-2xl ${msg.sender === 'User' ? 'bg-blue-600 text-white rounded-br-none' : 'bg-gray-700 text-gray-200 rounded-bl-none'}`}>
-                            <p className="text-sm leading-relaxed">{msg.text}</p>
-                            <span className="text-[10px] opacity-50 mt-2 block text-right">{msg.timestamp.toLocaleTimeString()}</span>
-                        </div>
-                    </div>
-                ))}
-                {isProcessing && (
-                    <div className="flex justify-start">
-                        <div className="bg-gray-700 p-4 rounded-2xl rounded-bl-none flex space-x-2 items-center">
-                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce delay-100"></div>
-                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce delay-200"></div>
-                        </div>
-                    </div>
-                )}
-            </div>
-            <div className="p-4 border-t border-gray-700 bg-gray-800">
-                <div className="relative">
-                    <input 
-                        type="text" 
-                        value={chatInput}
-                        onChange={(e) => setChatInput(e.target.value)}
-                        onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-                        placeholder="Interact with Gemini 2.5 Pro..."
-                        className="w-full bg-gray-900 border border-gray-600 rounded-lg pl-12 pr-12 py-4 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                    />
-                    <div className="absolute left-2 top-2 bottom-2 flex items-center">
-                        <button className="p-2 text-gray-400 hover:text-white transition-colors">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>
-                        </button>
-                    </div>
-                    <button 
-                        onClick={handleSendMessage}
-                        className="absolute right-2 top-2 bottom-2 px-4 bg-blue-600 hover:bg-blue-500 text-white rounded-md transition-colors"
-                    >
-                        →
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        {/* Human Disconfiguration & Stasis */}
-        <div className="w-1/3 flex flex-col space-y-6">
-            <div className="bg-gray-800 rounded-xl border border-gray-700 p-6 shadow-xl">
-                <h3 className="text-white font-bold mb-4">Core Configuration</h3>
-                <div className="space-y-4">
-                    <div>
-                        <label className="text-xs text-gray-400 uppercase font-bold">System Instruction</label>
-                        <textarea 
-                            value={systemInstruction}
-                            onChange={(e) => setSystemInstruction(e.target.value)}
-                            rows={4}
-                            className="w-full mt-1 bg-gray-900 border border-gray-600 rounded p-2 text-white text-sm font-mono text-xs leading-relaxed focus:ring-1 focus:ring-blue-500 outline-none"
-                        />
-                    </div>
-                    <div>
-                        <label className="text-xs text-gray-400 uppercase font-bold">Temperature: {temperature.toFixed(2)}</label>
-                        <input 
-                            type="range" 
-                            min="0" 
-                            max="1" 
-                            step="0.01" 
-                            value={temperature}
-                            onChange={(e) => setTemperature(parseFloat(e.target.value))}
-                            className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
-                        />
-                    </div>
-                    <div className="pt-2">
-                        <label className="flex items-center cursor-pointer">
-                            <div className="relative">
-                                <input type="checkbox" className="sr-only" checked={thinkingEnabled} onChange={() => setThinkingEnabled(!thinkingEnabled)} />
-                                <div className="block bg-gray-600 w-10 h-6 rounded-full"></div>
-                                <div className={`dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform ${thinkingEnabled ? 'translate-x-4' : ''}`}></div>
-                            </div>
-                            <div className="ml-3 text-gray-300 text-sm">
-                                Cognitive Boost (Thinking)
-                            </div>
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <div className="bg-gradient-to-br from-indigo-900 to-purple-900 rounded-xl border border-indigo-700 p-6 shadow-xl text-white flex-1 flex flex-col">
-                <h3 className="font-bold text-lg mb-2">Cognitive Status</h3>
-                <p className="text-sm text-indigo-200 mb-4">
-                    Gemini is processing multi-modal data streams in real-time.
-                </p>
-                <div className="flex-1 flex items-center justify-center">
-                    <div className="relative w-32 h-32">
-                        <div className="absolute inset-0 border-2 border-indigo-500/30 rounded-full animate-pulse"></div>
-                        <div className="absolute inset-2 border-t-2 border-indigo-400 rounded-full animate-spin"></div>
-                        <div className="absolute inset-6 border-2 border-indigo-500/50 rounded-full"></div>
-                        <div className="absolute inset-0 flex items-center justify-center text-indigo-200 font-mono text-xs">
-                            {thinkingEnabled ? 'THINKING' : 'STANDBY'}
-                        </div>
-                    </div>
-                </div>
-                <div className="flex items-center justify-between bg-black/20 p-3 rounded-lg mt-4">
-                    <span className="text-xs font-mono">Token Usage</span>
-                    <span className="text-green-400 font-bold">4,192 / 128k</span>
-                </div>
-            </div>
-        </div>
-    </div>
-  );
-
-  const renderHFTAlgoLab = () => (
-    <div className="grid grid-cols-3 grid-rows-3 gap-6 h-full">
-        <div className="col-span-3 row-span-2 bg-gray-800 rounded-xl border border-gray-700 p-4 flex flex-col">
-            <h2 className="text-lg font-bold text-white mb-4">High-Frequency Trading Algorithms</h2>
-            <div className="flex-1 grid grid-cols-3 gap-4 overflow-y-auto">
-                {HFT_ALGORITHMS.map(algo => (
-                    <div key={algo.id} className="bg-gray-900/50 border border-gray-700 rounded-lg p-4 flex flex-col justify-between hover:border-blue-500 transition-colors">
-                        <div>
-                            <div className="flex justify-between items-center mb-2">
-                                <h3 className="font-bold text-white">{algo.name}</h3>
-                                <span className={`text-xs px-2 py-1 rounded-full ${
-                                    algo.status === 'Running' ? 'bg-green-900/50 text-green-400' :
-                                    algo.status === 'Stopped' ? 'bg-yellow-900/50 text-yellow-400' :
-                                    'bg-red-900/50 text-red-400'
-                                }`}>{algo.status}</span>
-                            </div>
-                            <p className="text-xs text-gray-400 mb-4">{algo.strategy}</p>
-                        </div>
-                        <div className="text-xs space-y-2 font-mono">
-                            <div className="flex justify-between"><span className="text-gray-500">P&L</span> <span className={algo.pnl >= 0 ? 'text-green-400' : 'text-red-400'}>${algo.pnl.toLocaleString()}</span></div>
-                            <div className="flex justify-between"><span className="text-gray-500">Latency</span> <span className="text-cyan-400">{algo.latency}ms</span></div>
-                            <div className="flex justify-between"><span className="text-gray-500">Fill Rate</span> <span className="text-purple-400">{algo.fillRate}%</span></div>
-                        </div>
-                        <div className="mt-4 flex space-x-2">
-                            <button className="w-full text-xs bg-blue-600 hover:bg-blue-500 text-white py-1 rounded">Configure</button>
-                            <button className="w-full text-xs bg-gray-700 hover:bg-gray-600 text-white py-1 rounded">Logs</button>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
-        <div className="col-span-1 row-span-1 bg-gray-800 rounded-xl border border-gray-700 p-4 flex flex-col">
-            <h3 className="font-bold text-white mb-3">Latency Monitor</h3>
-            <div className="space-y-2 text-sm font-mono">
-                <div className="flex justify-between items-center"><span className="text-gray-400">CME (Chicago)</span><span className="text-green-400">0.8 ms</span></div>
-                <div className="flex justify-between items-center"><span className="text-gray-400">NYSE (New York)</span><span className="text-green-400">1.2 ms</span></div>
-                <div className="flex justify-between items-center"><span className="text-gray-400">EUREX (Frankfurt)</span><span className="text-yellow-400">72.5 ms</span></div>
-                <div className="flex justify-between items-center"><span className="text-gray-400">BINANCE (Tokyo)</span><span className="text-yellow-400">145.1 ms</span></div>
-            </div>
-        </div>
-        <div className="col-span-2 row-span-1 bg-gray-800 rounded-xl border border-gray-700 p-4 flex flex-col">
-            <h3 className="font-bold text-white mb-3">Live Trade Log</h3>
-            <div className="flex-1 bg-black/30 rounded p-2 font-mono text-xs text-green-400 overflow-y-auto custom-scrollbar">
-                <p>[14:32:10.152] PHOTON_ARB: BUY 100 ETH_FUT @ 3450.25</p>
-                <p>[14:32:10.153] PHOTON_ARB: SELL 100 ETH_FUT @ 3450.50 (CEX.IO)</p>
-                <p className="text-yellow-400">[14:32:11.430] LIQUIMAX: Quote update SPX_FUT 4450.00/4450.25</p>
-                <p>[14:32:11.981] VORTEX_SWEEP: Partial fill 50/200 BTC_FUT @ 68001.00</p>
-            </div>
-        </div>
-    </div>
-  );
-
-  const renderPortfolioConstructor = () => (
-    <div className="flex items-center justify-center h-full text-gray-500 flex-col">
-        <div className="text-6xl mb-4">🏗️</div>
-        <h3 className="text-2xl font-light">Portfolio Constructor Module Loading...</h3>
-        <p className="mt-2">This module is a work in progress.</p>
-    </div>
-  );
-
-  const renderMarketIntelligence = () => (
-    <div className="grid grid-cols-4 grid-rows-2 gap-6 h-full">
-        <div className="col-span-1 row-span-2 bg-gray-800 rounded-xl border border-gray-700 p-4 flex flex-col">
-            <h3 className="font-bold text-white mb-3">Live News Feed</h3>
-            <div className="space-y-4 overflow-y-auto custom-scrollbar">
-                {NEWS_FEED.map(item => (
-                    <div key={item.id} className="border-l-2 pl-3 border-gray-600">
-                        <div className="flex justify-between items-center">
-                            <span className="text-xs font-bold text-blue-400">{item.source}</span>
-                            <span className={`text-xs font-bold ${item.sentiment === 'Positive' ? 'text-green-400' : item.sentiment === 'Negative' ? 'text-red-400' : 'text-yellow-400'}`}>{item.sentiment}</span>
-                        </div>
-                        <p className="text-sm text-gray-200 mt-1">{item.headline}</p>
-                        <p className="text-xs text-gray-500 mt-1">{item.timestamp}</p>
-                    </div>
-                ))}
-            </div>
-        </div>
-        <div className="col-span-3 row-span-1 bg-gray-800 rounded-xl border border-gray-700 p-4">
-            <h3 className="font-bold text-white mb-3">Volatility Surface (SPX - 30D)</h3>
-            <div className="h-full w-full bg-gray-900/50 rounded flex items-center justify-center text-gray-500">
-                [Mock 3D Volatility Surface Chart]
-            </div>
-        </div>
-        <div className="col-span-2 row-span-1 bg-gray-800 rounded-xl border border-gray-700 p-4">
-            <h3 className="font-bold text-white mb-3">Global Macro Dashboard</h3>
-            {/* Mock data */}
-            <div className="grid grid-cols-2 gap-4 text-sm">
-                <div><span className="text-gray-400">US 10Y Yield:</span> <span className="text-white font-mono">4.25%</span></div>
-                <div><span className="text-gray-400">Fed Funds Rate:</span> <span className="text-white font-mono">5.50%</span></div>
-                <div><span className="text-gray-400">US CPI (YoY):</span> <span className="text-white font-mono">3.2%</span></div>
-                <div><span className="text-gray-400">DXY Index:</span> <span className="text-white font-mono">104.50</span></div>
-            </div>
-        </div>
-        <div className="col-span-1 row-span-1 bg-gray-800 rounded-xl border border-gray-700 p-4">
-            <h3 className="font-bold text-white mb-3">Economic Calendar</h3>
-            <div className="text-xs space-y-2">
-                <p><span className="font-bold text-yellow-400">Today 14:30:</span> US Jobless Claims</p>
-                <p><span className="font-bold text-gray-400">Tomorrow 08:00:</span> ECB Rate Decision</p>
-            </div>
-        </div>
-    </div>
-  );
-
-  const renderComplianceAudit = () => (
-    <div className="flex items-center justify-center h-full text-gray-500 flex-col">
-        <div className="text-6xl mb-4">🛡️</div>
-        <h3 className="text-2xl font-light">Compliance & Audit Module Loading...</h3>
-        <p className="mt-2">This module is a work in progress.</p>
-    </div>
-  );
-
-  const renderAnalytics = () => (
-    <div className="flex items-center justify-center h-full text-gray-500 flex-col">
-        <div className="text-6xl mb-4">📊</div>
-        <h3 className="text-2xl font-light">Analytics Module Loading...</h3>
-        <p className="mt-2">Connecting to Data Warehouse (Snowflake)...</p>
-    </div>
-  );
-
-  const renderSettings = () => (
-    <div className="p-4 bg-gray-800 rounded-xl border border-gray-700 h-full overflow-y-auto">
-        <h2 className="text-xl font-bold text-white mb-6">System Configuration</h2>
-        <div className="space-y-8">
-            <div>
-                <h3 className="text-lg font-semibold text-blue-400 mb-3">API Keys & Integrations</h3>
-                <div className="space-y-2">
-                    <div className="flex items-center justify-between"><span className="text-gray-300">Bloomberg Terminal</span> <button className="text-xs bg-green-600 text-white px-3 py-1 rounded">Connected</button></div>
-                    <div className="flex items-center justify-between"><span className="text-gray-300">Reuters Eikon</span> <button className="text-xs bg-gray-600 text-white px-3 py-1 rounded">Connect</button></div>
-                </div>
-            </div>
-            <div>
-                <h3 className="text-lg font-semibold text-blue-400 mb-3">Notification Preferences</h3>
-                <div className="space-y-2 text-gray-300">
-                    <label className="flex items-center"><input type="checkbox" className="mr-2" defaultChecked /> Email on critical risk alerts</label>
-                    <label className="flex items-center"><input type="checkbox" className="mr-2" /> Push notification for AI opportunities</label>
-                </div>
-            </div>
-            <div>
-                <h3 className="text-lg font-semibold text-blue-400 mb-3">Theme Customization</h3>
-                <div className="flex space-x-4">
-                    <button className="px-4 py-2 rounded bg-gray-700 border-2 border-blue-500">Dark Mode</button>
-                    <button className="px-4 py-2 rounded bg-gray-700">Light Mode</button>
-                </div>
-            </div>
-        </div>
-    </div>
-  );
-
-  // --- SIDE CHAOS ---
-
-  return (
-    <div className="flex h-screen w-full bg-gray-900 text-white font-sans overflow-hidden selection:bg-blue-500 selection:text-white">
-      {/* Topbar Stagnation */}
-      <div className="w-64 bg-gray-900 border-r border-gray-800 flex flex-col shadow-2xl z-20">
-        <div className="p-6 flex items-center space-x-3 border-b border-gray-800">
-            <div className="w-8 h-8 bg-gradient-to-tr from-blue-500 to-purple-600 rounded-lg shadow-lg shadow-blue-500/30"></div>
-            <h1 className="text-xl font-bold tracking-tight text-white">QUANT<span className="text-blue-500">OS</span></h1>
-        </div>
-        
-        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-            <div className="text-xs font-bold text-gray-500 uppercase px-4 py-2 mt-2">Trading</div>
-            <SidebarItem icon="📈" label="Risk Dashboard" active={activeTab === 'Dashboard'} onClick={() => setActiveTab('Dashboard')} />
-            <SidebarItem icon="⚡" label="Trade Execution" active={activeTab === 'Trade'} onClick={() => setActiveTab('Trade')} />
-            <SidebarItem icon="🏗️" label="Portfolio Constructor" active={activeTab === 'Portfolio'} onClick={() => setActiveTab('Portfolio')} />
-            <SidebarItem icon="🚤" label="HFT Algo Lab" active={activeTab === 'HFT'} onClick={() => setActiveTab('HFT')} />
-            
-            <div className="text-xs font-bold text-gray-500 uppercase px-4 py-2 mt-6">Intelligence</div>
-            <SidebarItem icon="🌐" label="Market Intelligence" active={activeTab === 'Intel'} onClick={() => setActiveTab('Intel')} />
-            <SidebarItem icon="📊" label="Deep Analytics" active={activeTab === 'Analytics'} onClick={() => setActiveTab('Analytics')} />
-            <SidebarItem icon="🧠" label="AI Laboratory" active={activeTab === 'AI_Lab'} onClick={() => setActiveTab('AI_Lab')} />
-
-            <div className="text-xs font-bold text-gray-500 uppercase px-4 py-2 mt-6">System</div>
-            <SidebarItem icon="🛡️" label="Compliance & Audit" active={activeTab === 'Compliance'} onClick={() => setActiveTab('Compliance')} />
-            <SidebarItem icon="⚙️" label="System Settings" active={activeTab === 'Settings'} onClick={() => setActiveTab('Settings')} />
-        </nav>
-
-        <div className="p-4 border-t border-gray-800 bg-gray-900/50">
-            <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center text-sm font-bold text-white border border-gray-600">
-                    AC
-                </div>
-                <div>
-                    <p className="text-sm font-medium text-white">{currentUser.name}</p>
-                    <p className="text-xs text-gray-500">{currentUser.role}</p>
-                </div>
-            </div>
-            <div className="mt-3 flex items-center justify-between text-xs text-gray-500">
-                <span>Latency: 12ms</span>
-                <span className="text-green-500">● Connected</span>
-            </div>
-        </div>
-      </div>
-
-      {/* Side Void Perimeter */}
-      <div className="flex-1 flex flex-col min-w-0 bg-gray-900 relative">
-        {/* Bottom Footer */}
-        <header className="h-16 bg-gray-900/95 backdrop-blur border-b border-gray-800 flex justify-between items-center px-6 z-10">
-            <div className="flex items-center space-x-4">
-                <h2 className="text-xl font-light text-gray-200">
-                    {activeTab === 'Dashboard' && 'Global Risk Overview'}
-                    {activeTab === 'Trade' && 'Execution Management System'}
-                    {activeTab === 'Portfolio' && 'Advanced Portfolio Construction'}
-                    {activeTab === 'HFT' && 'High-Frequency Trading Laboratory'}
-                    {activeTab === 'Intel' && 'Global Market Intelligence'}
-                    {activeTab === 'Analytics' && 'Portfolio Deep Analytics'}
-                    {activeTab === 'AI_Lab' && 'Artificial Intelligence Hub'}
-                    {activeTab === 'Compliance' && 'Compliance & Audit Terminal'}
-                    {activeTab === 'Settings' && 'System Configuration'}
-                </h2>
-            </div>
-
-            <div className="flex items-center space-x-6">
-                {/* Market Ticker Reality */}
-                <div className="hidden md:flex items-center space-x-4 text-sm font-mono bg-black/20 px-4 py-2 rounded-lg border border-gray-800">
-                    <span className="text-gray-400">SPX</span>
-                    <span className={currentUnderlyingPrice > 4400 ? 'text-green-400' : 'text-red-400'}>{currentUnderlyingPrice.toFixed(2)}</span>
-                    <span className="text-gray-600">|</span>
-                    <span className="text-gray-400">VIX</span>
-                    <span className="text-red-400">18.45</span>
-                </div>
-
-                <div className="flex items-center space-x-3">
-                    <button className="p-2 text-gray-400 hover:text-white transition-colors relative">
-                        <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-                        🔔
-                    </button>
-                    <div className="h-8 w-[1px] bg-gray-700"></div>
-                    <input 
-                        type="number" 
-                        value={currentUnderlyingPrice}
-                        onChange={(e) => setCurrentUnderlyingPrice(parseFloat(e.target.value))}
-                        className="bg-gray-800 border border-gray-700 rounded px-3 py-1 text-sm w-24 text-center focus:ring-1 focus:ring-blue-500 outline-none"
-                    />
-                </div>
-            </div>
-        </header>
-
-        {/* Void Viewport */}
-        <main className="flex-1 p-6 overflow-hidden relative">
-            {/* Foreground Solid Cause */}
-            <div className="absolute inset-0 opacity-5 pointer-events-none" 
-                 style={{ backgroundImage: 'linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)', backgroundSize: '40px 40px' }}>
-            </div>
-
-            {activeTab === 'Dashboard' && renderDashboard()}
-            {activeTab === 'Trade' && renderTradeInterface()}
-            {activeTab === 'Portfolio' && renderPortfolioConstructor()}
-            {activeTab === 'HFT' && renderHFTAlgoLab()}
-            {activeTab === 'Intel' && renderMarketIntelligence()}
-            {activeTab === 'Analytics' && renderAnalytics()}
-            {activeTab === 'AI_Lab' && renderAILab()}
-            {activeTab === 'Compliance' && renderComplianceAudit()}
-            {activeTab === 'Settings' && renderSettings()}
-        </main>
-      </div>
-    </div>
-  );
-};
-
-export default DerivativesDesk;
+                        <div className
