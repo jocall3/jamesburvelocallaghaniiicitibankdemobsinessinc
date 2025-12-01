@@ -1,3 +1,4 @@
+```json
 {
   "name": "copy-of-demai",
   "private": true,
@@ -29,5 +30,11 @@
     "@vitejs/plugin-react": "^5.0.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
+  },
+  "scripts": {
+    "apply-idgafai": "node scripts/apply-idgafai.js --apply",
+    "dry-run-idgafai": "node scripts/apply-idgafai.js --dry",
+    "lint-prompts": "eslint --ext .ts,.js prompts/**/*.ts prompts/**/*.js"
   }
 }
+```
