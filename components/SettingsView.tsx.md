@@ -1,3 +1,4 @@
+---
 Thinking with Gemini 2.5
 2.5 Flash and Pro models have "thinking" enabled by default to enhance quality, which may take longer to run and increase token usage.
 
@@ -254,3 +255,4 @@ Structured output
 In some cases, you may need structured output, such as JSON. Refer to our structured output guide to learn how.
 
 What's next
+    ---
