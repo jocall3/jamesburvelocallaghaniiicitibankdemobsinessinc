@@ -1,4 +1,3 @@
-```typescript
 // src/ai/oracle/services/complianceAnalysisService.ts
 
 // --- Interfaces and Types ---
@@ -174,16 +173,29 @@ export class ComplianceAnalysisService {
     const amount = parseFloat(txInfo.IntrBkSttlmAmt?.Amt || txInfo.InstdAmt?.Amt || '0');
     const currency = txInfo.IntrBkSttlmAmt?.Ccy || txInfo.InstdAmt?.Ccy;
 
-    // 1. Structuring/Threshold Analysis
-    if (amount > 9500 && amount < 10000 && currency === 'USD') {
-      riskScore += 40;
-      findings.push({
-        riskLevel: 'Medium',
-        code: 'AML-TA-01',
-        description: 'Transaction amount is just below the typical reporting threshold.',
-        details: { field: 'IntrBkSttlmAmt', value: `${currency} ${amount}` },
-      });
+    // 1. Structuring/Threshold Analysis (Focusing on USD $10,000 threshold)
+    if (currency === 'USD') {
+        if (amount >= 9500 && amount < 10000) {
+            // Structuring attempt
+            riskScore += 40;
+            findings.push({
+                riskLevel: 'Medium',
+                code: 'AML-TA-01',
+                description: 'Transaction amount is just below the $10,000 reporting threshold. Potential structuring detected.',
+                details: { field: 'IntrBkSttlmAmt', value: `${currency} ${amount}` },
+            });
+        } else if (amount >= 10000) {
+            // High value transaction requiring mandatory reporting (CTR equivalent)
+            riskScore += 30;
+            findings.push({
+                riskLevel: 'Medium',
+                code: 'AML-TA-02',
+                description: 'High value transaction exceeding $10,000 USD reporting threshold.',
+                details: { field: 'IntrBkSttlmAmt', value: `${currency} ${amount}` },
+            });
+        }
     } else if (amount > 50000) {
+        // Large transaction in non-USD currency (arbitrary high threshold)
         riskScore += 25;
     }
 
@@ -410,4 +422,3 @@ export class ComplianceAnalysisService {
     return 'No significant compliance risks were detected.';
   }
 }
-```
