@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useMemo } from 'react';
 import { DataGrid, GridColDef, GridRenderCellParams, GridValueGetterParams } from '@mui/x-data-grid';
 import { Box, Chip, Typography } from '@mui/material';
@@ -170,3 +171,4 @@ const AccountStatementGrid: React.FC<AccountStatementGridProps> = ({ statementLi
 };
 
 export default AccountStatementGrid;
+```
