@@ -1,3 +1,4 @@
+```typescript
 import React, { useState, useEffect, useCallback } from 'react';
 import {
     Box,
@@ -124,7 +125,7 @@ const InternalAccountsView: React.FC = () => {
                     <TableBody>
                         {accounts.map((account) => (
                             <TableRow key={account.id} hover sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
-                                <TableCell>{account.name || '—'}</TableCell>
+                                <TableCell>{account.name || 'â'}</TableCell>
                                 <TableCell>{account.party_name}</TableCell>
                                 <TableCell>{account.currency}</TableCell>
                                 <TableCell>{account.connection.vendor_name}</TableCell>
@@ -229,3 +230,4 @@ const InternalAccountsView: React.FC = () => {
 };
 
 export default InternalAccountsView;
+```
