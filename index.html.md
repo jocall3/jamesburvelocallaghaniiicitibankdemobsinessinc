@@ -1,3 +1,5 @@
+```html
+---
 # The Story of `index.html`: The Vessel
 
 Before the soul of the application could be summoned, it needed a vessel. Before the grand play could begin, it needed a stage. `index.html` is that vessel, that stage. It is the physical form, the silent, sturdy container that gives the vibrant, dynamic world of Demo Bank a place to exist.
@@ -20,3 +22,5 @@ The `<body>` is simple, yet profound.
 -   **`<script type="module" src="/index.tsx"></script>`**: The final incantation. This is the command that summons the soul. It calls forth the "Genesis Block," `index.tsx`, and tells it, "Your stage is ready. Begin the creation."
 
 `index.html` is the unsung hero of the Demo Bank saga. It is the silent, perfectly prepared vessel that allows the powerful, dynamic soul of the application to have a home. It is the foundation upon which the entire universe is built.
+
+```
