@@ -3601,4 +3601,3 @@ export class DataSubjectRightsManager {
 
 export const dataSubjectRightsManager = DataSubjectRightsManager.getInstance();
 
-```
