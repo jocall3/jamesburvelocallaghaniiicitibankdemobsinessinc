@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useRef } from 'react';
 import {
     Bars3Icon,
@@ -309,4 +309,3 @@ const Header: React.FC<HeaderProps> = ({ user, onToggleSidebar }) => {
 };
 
 export default Header;
-```

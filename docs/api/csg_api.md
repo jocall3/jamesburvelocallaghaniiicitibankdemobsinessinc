@@ -28,11 +28,11 @@ Both must be provided as HTTP headers in every request:
 - `X-API-Key`: A secret API key provisioned for your application or service.
 
 **Example Headers:**
-```
+
 Content-Type: application/json
 X-Tenant-ID: citi-demo-business-inc-12345
 X-API-Key: agp_sk_live_xxxxxxxxxxxxxxxxxxxxxxxx
-```
+
 
 Failure to provide valid credentials will result in a `401 Unauthorized` response.
 
@@ -103,7 +103,7 @@ The CSG API uses standard HTTP status codes to indicate the success or failure o
 
 **Error Response Body:**
 
-```json
+
 {
   "error": {
     "code": "CRYPTO_POLICY_VIOLATION",
@@ -111,7 +111,7 @@ The CSG API uses standard HTTP status codes to indicate the success or failure o
     "correlationId": "cid-1698421893451"
   }
 }
-```
+
 
 ## 5. API Endpoints
 
@@ -127,7 +127,7 @@ Encrypts plaintext data and returns a structured `EncryptedDataEnvelope`.
 
 **Request Body:**
 
-```json
+
 {
   "plaintext": "VGhpcyBpcyBzZW5zaXRpdmUgY3VzdG9tZXIgZGF0YS4=",
   "encoding": "base64",
@@ -140,7 +140,7 @@ Encrypts plaintext data and returns a structured `EncryptedDataEnvelope`.
     "dataSubjectId": "ds-555-444"
   }
 }
-```
+
 - `plaintext` (string): The data to encrypt.
 - `encoding` (string): The encoding of the plaintext. Can be `utf8` (default) or `base64`.
 - `specificKeyId` (string, optional): Force the use of a specific encryption key. If omitted, AegisGuard™ selects the optimal key.
@@ -150,7 +150,7 @@ Encrypts plaintext data and returns a structured `EncryptedDataEnvelope`.
 
 Returns an [EncryptedDataEnvelope](#32-encrypted-data-envelope).
 
-```json
+
 {
   "version": "AegisGuard-V1.0",
   "keyId": "AGK-citi-demo-123-CONFIDENTIAL-MASTER",
@@ -165,7 +165,7 @@ Returns an [EncryptedDataEnvelope](#32-encrypted-data-envelope).
     "dataSensitivity": "Confidential"
   }
 }
-```
+
 
 ---
 
@@ -177,7 +177,7 @@ Decrypts an `EncryptedDataEnvelope` and returns the original plaintext.
 
 **Request Body:**
 
-```json
+
 {
   "envelope": {
     "version": "AegisGuard-V1.0",
@@ -195,18 +195,18 @@ Decrypts an `EncryptedDataEnvelope` and returns the original plaintext.
     "dataSubjectId": "ds-555-444"
   }
 }
-```
+
 - `envelope` (object): The `EncryptedDataEnvelope` to decrypt.
 - `expectedContext` (object): The [Cryptographic Context](#31-cryptographic-context) expected for this decryption operation.
 
 **Success Response (`200 OK`):**
 
-```json
+
 {
   "plaintext": "VGhpcyBpcyBzZW5zaXRpdmUgY3VzdG9tZXIgZGF0YS4=",
   "encoding": "base64"
 }
-```
+
 
 ---
 
@@ -220,7 +220,7 @@ Replaces sensitive data with a non-sensitive, unique token.
 
 **Request Body:**
 
-```json
+
 {
   "data": "4111-1111-1111-1111",
   "encoding": "utf8",
@@ -230,18 +230,18 @@ Replaces sensitive data with a non-sensitive, unique token.
     "dataSubjectId": "ds-555-444"
   }
 }
-```
+
 - `data` (string): The sensitive data to tokenize.
 - `encoding` (string): `utf8` or `base64`.
 - `context` (object): The required [Cryptographic Context](#31-cryptographic-context).
 
 **Success Response (`200 OK`):**
 
-```json
+
 {
   "token": "TKN-citi-demo-123-1092830198381290"
 }
-```
+
 
 ---
 
@@ -253,7 +253,7 @@ Retrieves the original sensitive data from a token.
 
 **Request Body:**
 
-```json
+
 {
   "token": "TKN-citi-demo-123-1092830198381290",
   "context": {
@@ -262,16 +262,16 @@ Retrieves the original sensitive data from a token.
     "transactionId": "txn-def-456"
   }
 }
-```
+
 
 **Success Response (`200 OK`):**
 
-```json
+
 {
   "data": "4111-1111-1111-1111",
   "encoding": "utf8"
 }
-```
+
 
 ---
 
@@ -285,7 +285,7 @@ Creates a new cryptographic key within the Key Vault.
 
 **Request Body:**
 
-```json
+
 {
   "alias": "EU-Customer-PII-Signing-Key-2024",
   "algorithm": "ECDSA",
@@ -298,7 +298,7 @@ Creates a new cryptographic key within the Key Vault.
     "compliance": "GDPR"
   }
 }
-```
+
 - `alias` (string): A human-readable name for the key.
 - `usagePolicy` (array of strings): Permissible operations (e.g., `ENCRYPT_ONLY`, `SIGN_ONLY`).
 - `storageLocation` (string): Where the key should be stored (e.g., `HSM`, `CLOUD_KMS`).
@@ -307,7 +307,7 @@ Creates a new cryptographic key within the Key Vault.
 
 Returns the full metadata for the newly created key.
 
-```json
+
 {
   "keyId": "AGK-citi-demo-123-1698423456789-1234",
   "alias": "EU-Customer-PII-Signing-Key-2024",
@@ -325,7 +325,7 @@ Returns the full metadata for the newly created key.
     "compliance": "GDPR"
   }
 }
-```
+
 
 ---
 

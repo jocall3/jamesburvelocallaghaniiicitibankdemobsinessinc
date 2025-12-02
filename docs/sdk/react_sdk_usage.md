@@ -24,13 +24,13 @@ The AegisGuard™ Pro React SDK is a client-side library that acts as a bridge b
 
 Install the AegisGuard React SDK using your preferred package manager.
 
-```bash
+
 # Using npm
 npm install @aegisguard/react-sdk
 
 # Using yarn
 yarn add @aegisguard/react-sdk
-```
+
 
 ---
 
@@ -38,7 +38,7 @@ yarn add @aegisguard/react-sdk
 
 To enable the SDK's features, you must wrap your application's root component with the `AegisGuardProvider`. This provider initializes the cryptographic engine and makes it available to all hooks and components within your application tree.
 
-```tsx
+
 // src/index.tsx or src/App.tsx
 import React from 'react';
 import ReactDOM from 'react-dom/client';
@@ -69,7 +69,7 @@ root.render(
     </AegisGuardProvider>
   </React.StrictMode>
 );
-```
+
 
 The `AegisGuardProvider` handles session initialization, authentication with the backend, and secure configuration loading.
 
@@ -83,7 +83,7 @@ The `CryptographicContext` is a vital piece of metadata that must accompany ever
 
 A typical context object looks like this:
 
-```ts
+
 import { CryptographicContext, DataSensitivityLevel } from '@aegisguard/core';
 
 const context: CryptographicContext = {
@@ -94,7 +94,7 @@ const context: CryptographicContext = {
   sensitivityOverride: DataSensitivityLevel.Confidential,
   // tenantId and applicationId are usually inferred from the provider config
 };
-```
+
 
 ### React Hooks for Crypto Operations
 
@@ -122,7 +122,7 @@ For common use cases, the SDK provides pre-built, secure React components that e
 
 The `useAegisGuard` hook lets you know if the SDK is ready and provides information about the current session.
 
-```tsx
+
 import { useAegisGuard } from '@aegisguard/react-sdk';
 
 function UserStatus() {
@@ -144,13 +144,13 @@ function UserStatus() {
 
   return <div>Security session is active for user: {currentUser?.id || 'Guest'}</div>;
 }
-```
+
 
 ### 5.2 Encrypting Data with `useEncryption`
 
 This hook simplifies the process of encrypting data. It manages the loading state and returns the `EncryptedDataEnvelope`.
 
-```tsx
+
 import React, { useState } from 'react';
 import { useEncryption } from '@aegisguard/react-sdk';
 import { CryptographicContext } from '@aegisguard/core';
@@ -199,13 +199,13 @@ function SecureNotes({ userId }) {
     </div>
   );
 }
-```
+
 
 ### 5.3 Decrypting Data with `useDecryption`
 
 The `useDecryption` hook handles the retrieval and decryption of an `EncryptedDataEnvelope`.
 
-```tsx
+
 import React, { useEffect } from 'react';
 import { useDecryption } from '@aegisguard/react-sdk';
 import { CryptographicContext, EncryptedDataEnvelope } from '@aegisguard/core';
@@ -234,13 +234,13 @@ function ViewSecureNote({ encryptedNote, userId }) {
     </div>
   );
 }
-```
+
 
 ### 5.4 Tokenizing Data with `useTokenizer`
 
 Use the `useTokenizer` hook for scenarios where you need to replace sensitive data with a non-sensitive token (e.g., for PCI compliance).
 
-```tsx
+
 import React, { useState } from 'react';
 import { useTokenizer } from '@aegisguard/react-sdk';
 import { CryptographicContext } from '@aegisguard/core';
@@ -278,7 +278,7 @@ function CreditCardForm({ userId }) {
     </form>
   );
 }
-```
+
 
 ---
 
@@ -288,7 +288,7 @@ function CreditCardForm({ userId }) {
 
 The `<SecureInput />` component is a drop-in replacement for `<input>` that handles encryption automatically.
 
-```tsx
+
 import React, { useState } from 'react';
 import { SecureInput } from '@aegisguard/react-sdk';
 import { EncryptedDataEnvelope } from '@aegisguard/core';
@@ -320,13 +320,13 @@ function UserProfileForm({ userId }) {
     </div>
   );
 }
-```
+
 
 ### 6.2 The `<TokenizedView />` Component
 
 This component safely displays a token and provides a user-initiated action to de-tokenize and view the original data.
 
-```tsx
+
 import React from 'react';
 import { TokenizedView } from '@aegisguard/react-sdk';
 
@@ -354,7 +354,7 @@ function TransactionDetails({ paymentToken, userId }) {
     </div>
   );
 }
-```
+
 
 ---
 
@@ -364,7 +364,7 @@ function TransactionDetails({ paymentToken, userId }) {
 
 For applications that need to manage their own keys, the `useKeyManager` hook provides an interface to the KeyVaultManager.
 
-```tsx
+
 import { useKeyManager } from '@aegisguard/react-sdk';
 import { KeyUsagePolicy, DataSensitivityLevel, KeyStorageLocation } from '@aegisguard/core';
 
@@ -399,13 +399,13 @@ function KeyManagementDashboard({ userId }) {
     </div>
   );
 }
-```
+
 
 ### 7.2 Digital Signatures with `useSigner`
 
 The `useSigner` hook simplifies data signing and verification.
 
-```tsx
+
 import { useSigner } from '@aegisguard/react-sdk';
 
 function DocumentSigner({ documentText, signingKeyId, userId }) {
@@ -427,7 +427,7 @@ function DocumentSigner({ documentText, signingKeyId, userId }) {
     </div>
   );
 }
-```
+
 
 ---
 
@@ -435,7 +435,7 @@ function DocumentSigner({ documentText, signingKeyId, userId }) {
 
 The AegisGuard SDK throws specific, typed errors to help you build robust applications. You should wrap your operational logic in `try...catch` blocks to handle these errors gracefully.
 
-```tsx
+
 import { useEncryption } from '@aegisguard/react-sdk';
 import { CryptographicPolicyError, DataIntegrityError } from '@aegisguard/core';
 
@@ -462,7 +462,7 @@ function ResilientEncryptionComponent() {
   };
   // ...
 }
-```
+
 
 ---
 

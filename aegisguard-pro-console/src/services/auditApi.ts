@@ -297,4 +297,3 @@ export class AuditLoggerService extends BaseService {
 
 // Export a singleton instance of the service
 export const auditLoggerService = AuditLoggerService.getInstance();
-```

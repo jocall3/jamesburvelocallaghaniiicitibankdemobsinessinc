@@ -452,4 +452,3 @@ export class AnomalyDetector {
 }
 
 export const anomalyDetector = AnomalyDetector.getInstance();
-```

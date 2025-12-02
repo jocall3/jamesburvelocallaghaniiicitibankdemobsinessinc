@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, Fragment } from 'react';
 import { BrowserRouter as Router, Routes, Route, NavLink, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

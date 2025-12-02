@@ -217,4 +217,3 @@ const ConsentManagementView: React.FC = () => {
 
 // --- Re-exporting the main view ---
 export default ConsentManagementView;
-```

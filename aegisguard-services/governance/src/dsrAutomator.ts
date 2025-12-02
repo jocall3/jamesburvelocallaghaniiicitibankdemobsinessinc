@@ -510,4 +510,3 @@ export class DSRAutomatorService {
 
 // Export the singleton instance
 export const dsrAutomatorService = DSRAutomatorService.getInstance();
-```
