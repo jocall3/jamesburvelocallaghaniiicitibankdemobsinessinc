@@ -63,6 +63,23 @@ export const View = {
   GlobalSupplyChain: 'Global Supply Chain',
   TaxOptimization: 'Tax Optimization',
 
+  // Advanced & Specialized Domains
+  SupplyChainFinance: 'Supply Chain Finance',
+  GlobalTreasury: 'Global Treasury',
+  AIDueDiligence: 'AI Due Diligence',
+  DecentralizedIdentity: 'Decentralized Identity',
+  CarbonMarketplace: 'Carbon Marketplace',
+  BiometricAuth: 'Biometric Auth',
+  NeuralAnalytics: 'Neural Analytics',
+  DAOGovernance: 'DAO Governance',
+  SyntheticAssets: 'Synthetic Assets',
+  GeopoliticalRisk: 'Geopolitical Risk',
+  Exocortex: 'Exocortex',
+  LongevityFund: 'Longevity Fund',
+  CapTable: 'Cap Table',
+  SmartContractAuditor: 'Smart Contract Auditor',
+  AITwin: 'AI Twin',
+
   // Platform & Services
   CardPrograms: 'Card Programs', // Marqeta
   CardCustomization: 'Card Customization',
