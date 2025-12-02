@@ -1,4 +1,3 @@
-
 // components//DashboardView.tsx
 import React, { useState, useEffect, useMemo, useCallback, useReducer, createContext, useContext } from 'react';
 import { View } from '../types';
@@ -10,7 +9,7 @@ import InvestmentPortfolio from './InvestmentPortfolio';
 import AIInsights from './AIInsights';
 import ImpactTracker from './ImpactTracker';
 import WealthTimeline from './WealthTimeline';
-code $__fish_config_dir/config.fish
+
 // --- START OF EXPANDED CODE ---
 
 // SECTION 1: ADVANCED TYPES & INTERFACES
