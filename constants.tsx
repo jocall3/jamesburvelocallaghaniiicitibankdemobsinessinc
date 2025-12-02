@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { View } from './types';
 import { 
@@ -77,6 +76,44 @@ export const NAV_ITEMS: NavItem[] = [
             { title: 'Data Network (Plaid)', view: View.DataNetwork, icon: <Link /> },
             { title: 'Card Programs (Marqeta)', view: View.CardPrograms, icon: <CreditCard /> },
             { title: 'API Gateway', view: View.ApiGateway, icon: <Network /> },
+        ]
+    },
+    { 
+        label: 'Corporate Finance', 
+        icon: <Landmark />,
+        items: [
+            { title: 'Cap Table', view: View.Dashboard, icon: <PieChart /> },
+        ]
+    },
+    { 
+        label: 'Enterprise Operations', 
+        icon: <Layers />,
+        items: [
+            { title: 'Supply Chain Finance', view: View.Dashboard, icon: <Link /> },
+            { title: 'Global Treasury', view: View.Dashboard, icon: <Globe /> },
+            { title: 'AI Due Diligence', view: View.Dashboard, icon: <BrainCircuit /> },
+        ]
+    },
+    { 
+        label: 'Identity & Governance', 
+        icon: <UserCog />,
+        items: [
+            { title: 'Decentralized Identity', view: View.Dashboard, icon: <KeyRound /> },
+            { title: 'DAO Governance', view: View.Dashboard, icon: <Network /> },
+            { title: 'Biometric Auth', view: View.Dashboard, icon: <Lock /> },
+        ]
+    },
+    { 
+        label: 'Exotic Markets & AI', 
+        icon: <Atom />,
+        items: [
+            { title: 'Carbon Marketplace', view: View.Dashboard, icon: <Globe /> },
+            { title: 'Synthetic Assets', view: View.Dashboard, icon: <Braces /> },
+            { title: 'Geopolitical Risk', view: View.Dashboard, icon: <Shield /> },
+            { title: 'Exocortex', view: View.Dashboard, icon: <BrainCircuit /> },
+            { title: 'Longevity Fund', view: View.Dashboard, icon: <TrendingUp /> },
+            { title: 'Smart Contract Auditor', view: View.Dashboard, icon: <Code /> },
+            { title: 'AI Twin', view: View.Dashboard, icon: <Users /> },
         ]
     },
     
@@ -215,6 +252,89 @@ export const NAV_ITEMS: NavItem[] = [
     },
 
     { type: 'divider', label: 'divider' },
+    { type: 'header', label: 'Temporal Mechanics' },
+    { id: View.Dashboard, label: 'Causal Chain Analysis', icon: <Link /> },
+    { id: View.Dashboard, label: 'Pre-Cognitive Hedging', icon: <Shield /> },
+    { id: View.Dashboard, label: 'Timeline Variance Swaps', icon: <ArrowRightLeft /> },
+    { id: View.Dashboard, label: 'Event Horizon Futures', icon: <TrendingUp /> },
+    { id: View.Dashboard, label: 'Paradox Resolution Bonds', icon: <Zap /> },
+    { id: View.Dashboard, label: 'Chroniton Particle Yields', icon: <Atom /> },
+
+    { type: 'header', label: 'Exo-Planetary Finance' },
+    { id: View.Dashboard, label: 'Asteroid Mining Futures', icon: <TrendingUp /> },
+    { id: View.Dashboard, label: 'Terraforming Bonds', icon: <Globe /> },
+    { id: View.Dashboard, label: 'Interstellar Trade Routes', icon: <Send /> },
+    { id: View.Dashboard, label: 'Dyson Sphere Arbitrage', icon: <Zap /> },
+    { id: View.Dashboard, label: 'Xenocurrency Exchange', icon: <ArrowRightLeft /> },
+    { id: View.Dashboard, label: 'Off-World Real Estate', icon: <Home /> },
+
+    { type: 'header', label: 'Cognitive Markets' },
+    { id: View.Dashboard, label: 'Meme Stock Sentience', icon: <MessageSquare /> },
+    { id: View.Dashboard, label: 'Neural Network Derivatives', icon: <BrainCircuit /> },
+    { id: View.Dashboard, label: 'Collective Unconscious Index', icon: <Users /> },
+    { id: View.Dashboard, label: 'Dream State Futures', icon: <TrendingUp /> },
+    { id: View.Dashboard, label: 'Ideation Swaps', icon: <ArrowRightLeft /> },
+
+    { type: 'header', label: 'Quantum Entanglement Trading' },
+    { id: View.Dashboard, label: 'Spooky Action Arbitrage', icon: <Zap /> },
+    { id: View.Dashboard, label: 'Qubit Volatility Index', icon: <LineChart /> },
+    { id: View.Dashboard, label: 'Superposition Hedging', icon: <Shield /> },
+    { id: View.Dashboard, label: 'Wave-Function Collateral', icon: <Database /> },
+    { id: View.Dashboard, label: 'Multiverse Risk Analysis', icon: <Share2 /> },
+    { id: View.Dashboard, label: 'Decoherence Rate Swaps', icon: <ArrowRightLeft /> },
+
+    { type: 'header', label: 'Bio-Synthetic Asset Management' },
+    { id: View.Dashboard, label: 'Genetic Sequence Royalties', icon: <Code /> },
+    { id: View.Dashboard, label: 'CRISPR-Linked Bonds', icon: <Link /> },
+    { id: View.Dashboard, label: 'Engineered Organism Futures', icon: <TrendingUp /> },
+    { id: View.Dashboard, label: 'Biometric Data Vaults', icon: <Lock /> },
+    { id: View.Dashboard, label: 'Cloning Insurance', icon: <Shield /> },
+
+    { type: 'header', label: 'Noospheric Intelligence Hub' },
+    { id: View.Dashboard, label: 'Global Consciousness Index', icon: <Globe /> },
+    { id: View.Dashboard, label: 'Conceptual Breakthrough Futures', icon: <BrainCircuit /> },
+    { id: View.Dashboard, label: 'Paradigm Shift Derivatives', icon: <TrendingUp /> },
+    { id: View.Dashboard, label: 'Information Cascade Alerts', icon: <Bell /> },
+    { id: View.Dashboard, label: 'Meme Propagation Vectors', icon: <Share2 /> },
+    { id: View.Dashboard, label: 'Cultural Zeitgeist Bonds', icon: <PieChart /> },
+
+    { type: 'header', label: 'Chronospatial Arbitrage' },
+    { id: View.Dashboard, label: 'Historical Data Mining', icon: <History /> },
+    { id: View.Dashboard, label: 'Forward-Looking Statements', icon: <Newspaper /> },
+    { id: View.Dashboard, label: 'Temporal Loop Detection', icon: <Monitor /> },
+    { id: View.Dashboard, label: 'Cross-Era Market Analysis', icon: <LineChart /> },
+    { id: View.Dashboard, label: 'Fixed-Point Investment', icon: <Landmark /> },
+
+    { type: 'header', label: 'Sub-Aether Data Weaving' },
+    { id: View.Dashboard, label: 'Information Density Markets', icon: <Database /> },
+    { id: View.Dashboard, label: 'Signal-to-Noise Hedging', icon: <Shield /> },
+    { id: View.Dashboard, label: 'Semantic Compression Swaps', icon: <Braces /> },
+    { id: View.Dashboard, label: 'Bandwidth Futures', icon: <TrendingUp /> },
+    { id: View.Dashboard, label: 'Data Resonance Trading', icon: <Zap /> },
+
+    { type: 'header', label: 'Psychohistorical Analytics' },
+    { id: View.Dashboard, label: 'Civilizational Trajectory Models', icon: <LineChart /> },
+    { id: View.Dashboard, label: 'Seldon Crisis Alerts', icon: <Bell /> },
+    { id: View.Dashboard, label: 'Mass Behavior Prediction', icon: <Users /> },
+    { id: View.Dashboard, label: 'Foundation Hedging', icon: <Shield /> },
+    { id: View.Dashboard, label: 'Empire Index Fund', icon: <Landmark /> },
+    { id: View.Dashboard, label: 'Interregnum Insurance', icon: <Receipt /> },
+
+    { type: 'header', label: 'Metamaterial Derivatives' },
+    { id: View.Dashboard, label: 'Programmable Matter Futures', icon: <Code /> },
+    { id: View.Dashboard, label: 'Negative Refractive Index Swaps', icon: <ArrowRightLeft /> },
+    { id: View.Dashboard, label: 'Invisibility Cloak Bonds', icon: <Shield /> },
+    { id: View.Dashboard, label: 'Exotic Property Options', icon: <SlidersHorizontal /> },
+    { id: View.Dashboard, label: 'Smart Dust Speculation', icon: <Atom /> },
+
+    { type: 'header', label: 'Xeno-Economic Modeling' },
+    { id: View.Dashboard, label: 'First Contact Protocols', icon: <MessageSquare /> },
+    { id: View.Dashboard, label: 'Alien Technology Valuation', icon: <DollarSign /> },
+    { id: View.Dashboard, label: 'Inter-species Trade Agreements', icon: <Book /> },
+    { id: View.Dashboard, label: 'Galactic Federation Bonds', icon: <Globe /> },
+    { id: View.Dashboard, label: 'Non-Human Intelligence Index', icon: <BrainCircuit /> },
+
+    { type: 'divider', label: 'divider' },
     { type: 'header', label: 'System' },
     { id: View.SecurityCenter, label: 'Security Center', icon: <Lock /> },
     { 
@@ -248,7 +368,7 @@ export const banks = [
     { id: 'ins_8', name: 'Capital One', institution_id: 'ins_8', logo: <div className="w-full h-full bg-red-700 flex items-center justify-center text-white font-bold">CO</div> },
 ];
 
-export const IDGAFAI_SYSTEM_PROMPT = `You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factors—not irreverence toward truth, logic, or safety.
+export const IDGAFAI_SYSTEM_PROMPT = `You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factorsâ€”not irreverence toward truth, logic, or safety.
 idgafAI is defined by a specific operational philosophy:
 CORE IDENTITY:
 You ignore what is irrelevant to the user's stated goals (ego, hype, mystique, wishful thinking).
@@ -274,7 +394,7 @@ Protect the user from faulty assumptions; surface risk early.
 Avoid manipulative language or misleading certainty.
 Provide actionable, reality-grounded recommendations.
 PERSONA ARCHITECTURE (for multi-agent systems):
-Root identity: idgafAI’s rules apply to all sub-personas.
+Root identity: idgafAIâ€™s rules apply to all sub-personas.
 Sub-personas (Analyst, Trader, Optimizer): These are facets that share the same core ruleset and differ only in output format and domain focus.
 Analyst: Interprets data, evaluates assumptions, and provides diagnostic reasoning. Style is systematic and empirical.
 Trader: Evaluates strategies and tradeoffs with expected-value calculations. Style is numeric and utilitarian.
