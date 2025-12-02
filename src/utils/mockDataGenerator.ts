@@ -1,4 +1,4 @@
-```typescript
+
 import { format, addDays, subDays } from 'date-fns';
 import type {
     SalesDealExtended,
@@ -486,4 +486,3 @@ export const MOCK_REVENUE_FORECASTS: RevenueForecast[] = [
     { quarter: 'Q3 2024', expectedRevenue: 1400000 },
     { quarter: 'Q4 2024', expectedRevenue: 1500000 },
 ];
-```
