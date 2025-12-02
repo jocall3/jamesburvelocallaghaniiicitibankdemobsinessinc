@@ -1,4 +1,4 @@
-```typescript
+
 import * as AI from './AIContext';
 
 // This is the object that the context provider will pass to the actions.
@@ -357,4 +357,3 @@ export const searchKnowledgeBaseAction = async (
 
 // ... This would continue for all 100+ methods defined in IAIContext.
 // The provided examples cover the pattern for implementing the rest.
-```

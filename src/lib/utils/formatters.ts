@@ -1,4 +1,4 @@
-```typescript
+
 import type {
     AuditLogEntry,
     PerformanceMetric,
@@ -332,4 +332,3 @@ export const truncateText = (text: string, maxLength: number = 100): string => {
     }
     return text.substring(0, maxLength) + '…';
 };
-```

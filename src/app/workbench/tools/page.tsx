@@ -1,4 +1,4 @@
-```tsx
+
 'use client';
 
 import React, { useState, useCallback, useContext, useEffect, FC } from 'react';
@@ -369,4 +369,3 @@ export default function ToolsPage() {
         </AIContextProvider>
     );
 }
-```

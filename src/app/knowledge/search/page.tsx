@@ -1,4 +1,4 @@
-```typescript
+
 "use client";
 
 import React, { useState, useCallback, useMemo, useRef, useEffect, useContext } from 'react';
@@ -386,4 +386,3 @@ interface OpenAIError extends Error {
     statusText?: string;
     data?: any;
 }
-```

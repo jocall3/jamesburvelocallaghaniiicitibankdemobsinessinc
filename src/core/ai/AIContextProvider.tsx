@@ -1,4 +1,4 @@
-```typescript
+
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useReducer, useRef } from 'react';
 
 // region: Core Types and Enums
@@ -3363,4 +3363,3 @@ export const AIContextProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     return <AIContext.Provider value={value}>{children}</AIContext.Provider>;
 };
-```

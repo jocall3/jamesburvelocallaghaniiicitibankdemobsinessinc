@@ -1,4 +1,4 @@
-```typescript
+
 // src/types/ai-augmented.d.ts
 
 /**
@@ -254,4 +254,3 @@ declare module 'ai-augmented-types' {
 
     // endregion: Fully Augmented Application Context Type
 }
-```

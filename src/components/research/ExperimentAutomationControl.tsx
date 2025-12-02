@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Card from '../../Card'; // Assuming Card is in the parent directory
 import { ExportedModal, ExportedTable, Pagination, generatePaginationControls, formatDate } from '../data/AIContext'; // Assuming these utilities/components are exported from AIContext or a common UI file
@@ -398,4 +398,3 @@ const ExperimentAutomationControl: React.FC = () => {
 };
 
 export default ExperimentAutomationControl;
-```

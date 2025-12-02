@@ -342,4 +342,3 @@ const StreamsDashboardPage: React.FC = () => {
 };
 
 export default StreamsDashboardPage;
-```

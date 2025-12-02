@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useContext, useMemo, useCallback } from 'react';
 import { AIContext } from '../../context/AIContext';
 
@@ -257,4 +257,3 @@ const EthicsReviewBoard: React.FC = () => {
 };
 
 export default EthicsReviewBoard;
-```

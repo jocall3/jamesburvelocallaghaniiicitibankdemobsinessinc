@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useMemo, useState, useEffect } from 'react';
 import { Card } from '../../../Card'; // Assuming Card component is available
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
@@ -94,4 +94,3 @@ const SimulationResultsPanel: React.FC<SimulationResultsPanelProps> = ({ simulat
         </Card>
     );
 };
-```

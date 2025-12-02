@@ -1,4 +1,4 @@
-```typescript
+
 import { CognitiveLoad } from '../context/AIContextProvider';
 
 // region: Type Definitions
@@ -400,4 +400,3 @@ export const createTheme = (
  */
 export const defaultTheme = createTheme('dark');
 // endregion: Theme Creator and Exports
-```

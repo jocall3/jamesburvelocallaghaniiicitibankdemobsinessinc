@@ -1,4 +1,4 @@
-```typescript
+
 import React, from 'react';
 import { AIContext, IAIContext, Recommendation, AgentStatus, AITask } from '../../context/AIContextProvider';
 
@@ -325,4 +325,3 @@ export const SystemNotificationCenter: React.FC = () => {
         </>
     );
 };
-```

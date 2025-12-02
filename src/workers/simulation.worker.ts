@@ -419,4 +419,3 @@ postMessage({ type: 'status', logMessage: 'Worker initialized and ready.' });
 
 // Example of how worker messages are received:
 // worker.onmessage = (event) => { console.log('Message from worker:', event.data); };
-```

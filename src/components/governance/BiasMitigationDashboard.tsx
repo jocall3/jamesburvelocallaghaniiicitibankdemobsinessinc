@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useContext, useState, useMemo, useCallback } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, Cell } from 'recharts';
 import { AIContext, BiasDetectionReport, AIModelConfig, KnowledgeBaseEntry } from '../../context/AIContext';
@@ -298,4 +298,3 @@ export const BiasMitigationDashboard: React.FC = () => {
         </div>
     );
 };
-```

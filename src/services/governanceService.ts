@@ -1,4 +1,4 @@
-```typescript
+
 import {
     IAIContext,
     SecurityPolicy,
@@ -208,4 +208,3 @@ export class GovernanceService {
 export const createGovernanceService = (context: IAIContext): GovernanceService => {
     return new GovernanceService(context);
 };
-```

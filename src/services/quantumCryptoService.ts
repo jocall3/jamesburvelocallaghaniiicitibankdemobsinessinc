@@ -1,4 +1,4 @@
-```typescript
+
 import { setTimeout } from "timers/promises";
 
 // region: Core Types and Interfaces
@@ -346,4 +346,3 @@ export const quantumCryptoService = new QuantumCryptoService();
 
 // Optional: Initialize mock data immediately
 // quantumCryptoService.initializeMockChannels();
-```

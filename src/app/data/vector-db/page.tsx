@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useMemo, useCallback } from 'react';
 import { useAIContext, AIContextState } from '@/context/AIContext'; 
 import { PerformanceMetric, AuditLogEntry, EthicalGuideline, DigitalTwinSensorData } from '@/context/AIContext'; // Importing necessary types
@@ -288,4 +288,3 @@ const VectorDbManagementPage: React.FC = () => {
 };
 
 export default VectorDbManagementPage;
-```

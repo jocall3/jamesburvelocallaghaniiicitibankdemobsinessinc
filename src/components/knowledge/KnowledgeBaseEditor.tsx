@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useEffect, useCallback, useRef, useContext } from 'react';
 import {
     Card,
@@ -622,4 +622,3 @@ export const KnowledgeBaseView: React.FC<KnowledgeBaseViewProps> = () => {
 //         </div>
 //     );
 // };
-```

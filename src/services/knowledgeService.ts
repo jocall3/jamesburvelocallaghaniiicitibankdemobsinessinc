@@ -1,4 +1,4 @@
-```typescript
+
 import { useContext, useCallback } from 'react';
 import { AIContext, KnowledgeBaseEntry, KnowledgeGraphNode, KnowledgeGraphEdge, VectorDatabaseIndices, SemanticSearchOptions } from './AIContext'; // Assuming AIContext is in the same directory or accessible path
 
@@ -133,4 +133,3 @@ export const useKnowledgeService = () => {
         // Potentially add setters or modifiers if needed, e.g., addNodeToGraph, addEdgeToGraph
     };
 };
-```

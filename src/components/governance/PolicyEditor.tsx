@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useContext, useCallback, useMemo } from 'react';
 import {
     AIContext,
@@ -537,4 +537,3 @@ const PolicyEditor: React.FC = () => {
 };
 
 export default PolicyEditor;
-```

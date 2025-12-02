@@ -620,4 +620,3 @@ const FrameworkModeler: React.FC = () => {
 };
 
 export default FrameworkModeler;
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useContext, useCallback, useMemo, useEffect } from 'react';
 import { AIContext, AIContextState, AgentState, AITask, QuantumCircuitJob, DigitalTwinSensorData, FederatedLearningNodeStatus, AIModelConfig, ToolDescriptor, AIModelType, AgentStatus, SimulationConfig } from './AIContext'; // Assuming AIContext is defined here
 import { Card, Input, Button, Select, Checkbox, Toggle } from './UIComponents'; // Mock UI components
@@ -479,4 +479,3 @@ const SimulationSandbox: React.FC = () => {
 };
 
 export default SimulationSandbox;
-```

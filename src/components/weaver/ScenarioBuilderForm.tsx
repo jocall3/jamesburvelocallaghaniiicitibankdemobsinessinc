@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useCallback, useEffect, useMemo, useContext } from 'react';
 import {
     AIContext, AIContextState, AgentState, AgentStatus, AIModelConfig,
@@ -467,4 +467,3 @@ const ScenarioBuilderForm: React.FC = () => {
         </div>
     );
 };
-```

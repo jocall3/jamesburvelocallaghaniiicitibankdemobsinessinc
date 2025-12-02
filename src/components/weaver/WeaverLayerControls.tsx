@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useState, useCallback, useMemo } from 'react';
 
 // Define a type for a single data layer
@@ -150,4 +150,3 @@ const WeaverLayerControls: React.FC<WeaverLayerControlsProps> = ({
 };
 
 export default WeaverLayerControls;
-```
