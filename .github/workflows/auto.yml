@@ -1,3 +1,4 @@
+---
 # .github/workflows/gemini-autofix.yml
 
 name: AI-Powered Self-Healing Workflow
@@ -17,11 +18,6 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
-        with:
-          # Use a personal access token (PAT) to allow the workflow to trigger subsequent runs
-          # Create a PAT with `repo` scope and add it as a secret named WORKFLOW_PAT
-          # This is necessary because the default GITHUB_TOKEN doesn't trigger new workflow runs.
-          token: ${{ secrets.WORKFLOW_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -144,7 +140,7 @@ jobs:
                 try {
                   const payload = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] });
                   console.log("[AI] Sending request to Gemini...");
-                  const result = execSync(`curl -s -H "Content-Type: application/json" -d @- "${url}"`, { input: payload });
+                  const result = execSync(`curl -s -H "Content-Type: application/json" -d '${payload}' "${url}"`);
                   const response = JSON.parse(result.toString());
 
                   const correctedCode = response.candidates[0].content.parts[0].text.trim();
@@ -202,3 +198,5 @@ jobs:
           fi
 
           echo "ðŸŽ‰ All errors resolved successfully!"
+
+        ---
