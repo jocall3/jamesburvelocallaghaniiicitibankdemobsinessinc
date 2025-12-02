@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 
 // --- DATA MODELS AND INTERFACES ---
@@ -294,7 +293,6 @@ const PrivateEquityLounge: React.FC = () => {
         const thinkingMsg: ChatMessage = { id: Date.now() + 1, sender: 'System_AI', text: "Thinking...", timestamp: new Date(), isThinking: true };
         setChatHistory(prev => [...prev, thinkingMsg]);
 
-        // Simulate AI processing - replace with actual API call
         setTimeout(() => {
             let responseText = "I am processing that request against our global market database and proprietary fund data.";
             if (userMsg.text.toLowerCase().includes('valuation')) {
@@ -425,4 +423,359 @@ const PrivateEquityLounge: React.FC = () => {
                             <div><span style={styles.portfolioMetricLabel}>CAC</span><span style={styles.portfolioMetricValue}>${p.cac.toLocaleString()}</span></div>
                         </div>
                         <div style={styles.sparkline}>
-                            {p.trendData.map((d, i) => <div key={i} style={{...styles.sparklineBar,
+                            {p.trendData.map((d, i) => <div key={i} style={{...styles.sparklineBar, height: `${d * 10}%`}}></div>)}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+
+    const renderCapTable = () => (
+        <div style={styles.contentFadeIn}>
+            <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>Capitalization Table</h1><p style={styles.pageSubtitle}>Immutable ledger of equity ownership and dilution modeling.</p></div><div style={styles.headerActions}><button style={styles.actionButton}>Export CSV</button><button style={styles.primaryButton} onClick={() => setIsOptionModalOpen(true)}>Issue New Options</button></div></header>
+            <div style={styles.tableContainer}><div style={styles.tableHeader}><div style={{ flex: 3 }}>Stakeholder Entity</div><div style={{ flex: 1 }}>Class</div><div style={{ flex: 1, textAlign: 'right' }}>Shares</div><div style={{ flex: 1, textAlign: 'right' }}>Ownership</div><div style={{ flex: 1, textAlign: 'right' }}>Vested</div><div style={{ flex: 1, textAlign: 'center' }}>Voting</div><div style={{ flex: 2, textAlign: 'right' }}>Cost Basis</div></div>{stakeholders.map(s => <div key={s.id} style={styles.tableRow}><div style={{ flex: 3, fontWeight: 600, color: '#fff' }}>{s.name}</div><div style={{ flex: 1 }}><span style={{...styles.badge, backgroundColor: s.type === 'Investor' ? 'rgba(0, 170, 255, 0.2)' : 'rgba(255, 255, 255, 0.1)', color: s.type === 'Investor' ? '#00aaff' : '#ccc'}}>{s.type}</span></div><div style={{ flex: 1, textAlign: 'right', fontFamily: 'monospace' }}>{s.shares.toLocaleString()}</div><div style={{ flex: 1, textAlign: 'right', fontFamily: 'monospace', color: '#00ff9d' }}>{s.equityPercentage.toFixed(2)}%</div><div style={{ flex: 1, textAlign: 'right' }}><div style={styles.progressBar}><div style={{ ...styles.progressFill, width: `${s.vested}%` }}></div></div><span style={{ fontSize: 10, color: '#777' }}>{s.vested}%</span></div><div style={{ flex: 1, textAlign: 'center' }}>{s.votingRights ? '✓' : '-'}</div><div style={{ flex: 2, textAlign: 'right', fontFamily: 'monospace' }}>${s.basis.toLocaleString()}</div></div>)}<div style={styles.tableFooter}><div style={{ flex: 3 }}>TOTAL OUTSTANDING</div><div style={{ flex: 1 }}></div><div style={{ flex: 1, textAlign: 'right' }}>{totalShares.toLocaleString()}</div><div style={{ flex: 1, textAlign: 'right' }}>100.00%</div><div style={{ flex: 4 }}></div></div></div>
+            {isOptionModalOpen && <div style={styles.modalBackdrop}><div style={styles.modalContent}><h2 style={styles.modalTitle}>Issue New Equity Grant</h2><form onSubmit={handleIssueOptions}><div style={styles.inputGroup}><label style={styles.label}>Grantee Name</label><input name="grantee" type="text" style={styles.modalInput} required /></div><div style={styles.inputGroup}><label style={styles.label}>Number of Shares</label><input name="shares" type="number" style={styles.modalInput} required /></div><div style={styles.modalActions}><button type="button" style={styles.actionButton} onClick={() => setIsOptionModalOpen(false)}>Cancel</button><button type="submit" style={styles.primaryButton}>Confirm Grant</button></div></form></div></div>}
+        </div>
+    );
+
+    const renderLiquidity = () => (
+        <div style={styles.contentFadeIn}><header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>Liquidity & Waterfall Analysis</h1><p style={styles.pageSubtitle}>Advanced exit scenario modeling and distribution logic.</p></div></header><div style={styles.splitLayout}><div style={styles.controlPanel}><h3 style={styles.panelTitle}>Scenario Parameters</h3><div style={styles.inputGroup}><label style={styles.label}>Target Exit Valuation</label><div style={styles.inputWrapper}><span style={styles.inputPrefix}>$</span><input type="number" value={exitValuation} onChange={(e) => setExitValuation(Number(e.target.value))} style={styles.input} /></div><input type="range" min="10000000" max="1000000000" step="1000000" value={exitValuation} onChange={(e) => setExitValuation(Number(e.target.value))} style={styles.rangeInput}/></div><div style={styles.inputGroup}><label style={styles.label}>Time to Exit (Months)</label><div style={styles.inputWrapper}><input type="number" value={exitDate} onChange={(e) => setExitDate(Number(e.target.value))} style={styles.input} /><span style={styles.inputSuffix}>Months</span></div><input type="range" min="6" max="120" value={exitDate} onChange={(e) => setExitDate(Number(e.target.value))} style={styles.rangeInput}/></div><div style={styles.infoBox}><h4 style={{margin: '0 0 10px 0', color: '#00aaff'}}>AI Projection</h4><p style={{fontSize: 13, lineHeight: 1.5, color: '#ccc'}}>Based on current burn rate and market conditions, an exit in {exitDate} months requires a CAGR of 45% to justify a ${exitValuation.toLocaleString()} valuation. Probability: 62%.</p></div></div><div style={styles.resultsPanel}><h3 style={styles.panelTitle}>Distribution Waterfall</h3>{exitScenarios && (<div style={styles.waterfallGrid}><div style={styles.waterfallCard}><div style={styles.waterfallLabel}>Gross Exit Value</div><div style={styles.waterfallValue}>${exitScenarios.grossReturn.toLocaleString()}</div></div><div style={styles.waterfallCard}><div style={styles.waterfallLabel}>Investor Proceeds</div><div style={styles.waterfallValue}>${exitScenarios.investorReturn.toLocaleString(undefined, {maximumFractionDigits: 0})}</div><div style={styles.waterfallSub}>45% Ownership</div></div><div style={styles.waterfallCard}><div style={styles.waterfallLabel}>Net Multiple (MOIC)</div><div style={{...styles.waterfallValue, color: exitScenarios.multiple > 3 ? '#00ff9d' : '#fff'}}>{exitScenarios.multiple.toFixed(2)}x</div></div><div style={styles.waterfallCard}><div style={styles.waterfallLabel}>Internal Rate of Return (IRR)</div><div style={{...styles.waterfallValue, color: exitScenarios.irr > 25 ? '#00ff9d' : '#fff'}}>{exitScenarios.irr.toFixed(1)}%</div></div></div>)}<div style={styles.chartPlaceholder}><div style={{display: 'flex', alignItems: 'flex-end', height: '100%', gap: 20, padding: '0 20px'}}><div style={{width: '20%', height: '30%', backgroundColor: '#333', borderRadius: '4px 4px 0 0', position: 'relative'}}><span style={styles.barLabel}>Pref</span></div><div style={{width: '20%', height: '50%', backgroundColor: '#444', borderRadius: '4px 4px 0 0', position: 'relative'}}><span style={styles.barLabel}>Debt</span></div><div style={{width: '20%', height: '80%', backgroundColor: '#00aaff', borderRadius: '4px 4px 0 0', position: 'relative'}}><span style={styles.barLabel}>Common</span></div><div style={{width: '20%', height: '100%', backgroundColor: '#00ff9d', borderRadius: '4px 4px 0 0', position: 'relative'}}><span style={styles.barLabel}>Total</span></div></div></div></div></div></div>
+    );
+
+    const renderDealFlow = () => {
+        const stages: Deal['stage'][] = ['Sourcing', 'Diligence', 'Term Sheet', 'Closing', 'Passed'];
+        return (
+            <div style={styles.contentFadeIn}>
+                <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>Deal Flow Pipeline</h1><p style={styles.pageSubtitle}>Manage and track investment opportunities.</p></div><div style={styles.headerActions}><button style={styles.primaryButton}>Add New Deal</button></div></header>
+                <div style={styles.kanbanBoard}>
+                    {stages.map(stage => (
+                        <div key={stage} style={styles.kanbanColumn}>
+                            <h3 style={styles.kanbanColumnTitle}>{stage}</h3>
+                            <div style={styles.kanbanColumnContent}>
+                                {deals.filter(d => d.stage === stage).map(deal => (
+                                    <div key={deal.id} style={styles.kanbanCard}>
+                                        <div style={styles.kanbanCardHeader}>
+                                            <h4 style={styles.kanbanCardTitle}>{deal.name}</h4>
+                                            <span style={styles.aiFitScore}>{deal.aiFitScore}% Fit</span>
+                                        </div>
+                                        <p style={styles.kanbanCardDetail}>Potential: ${deal.potential}M</p>
+                                        <div style={styles.kanbanCardFooter}><span style={styles.kanbanCardLead}>{deal.lead}</span><span style={styles.tag}>{deal.source}</span></div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+    };
+
+    const renderDataRoom = () => (
+        <div style={styles.contentFadeIn}>
+            <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>Secure Data Room</h1><p style={styles.pageSubtitle}>Encrypted repository for due diligence and governance.</p></div><div style={styles.headerActions}><button style={styles.primaryButton}>Upload Document</button></div></header>
+            <div style={styles.dataRoomContainer}>
+                {documents.map(doc => (
+                    <div key={doc.id} style={styles.docCard}>
+                        <div style={styles.docCardHeader}>
+                            <div style={styles.docIcon}>📄</div>
+                            <h4 style={styles.docName}>{doc.name}</h4>
+                            <span style={{...styles.statusBadge, backgroundColor: doc.status === 'Verified' ? 'rgba(0, 255, 157, 0.1)' : doc.status === 'Flagged' ? 'rgba(255, 77, 77, 0.1)' : 'rgba(255, 170, 0, 0.1)', color: doc.status === 'Verified' ? '#00ff9d' : doc.status === 'Flagged' ? '#ff4d4d' : '#ffaa00'}}>{doc.status}</span>
+                        </div>
+                        <div style={styles.docDetailsGrid}>
+                            <span>Type: {doc.type}</span><span>Size: {doc.size}</span><span>Version: {doc.version}</span><span>Access: <span style={styles.tag}>{doc.accessLevel}</span></span>
+                        </div>
+                        <p style={styles.docAiSummary}><strong>AI Summary:</strong> {doc.aiSummary}</p>
+                        <div style={styles.keyClauses}><p><strong>Key Clauses:</strong></p><ul>{doc.keyClauses.map((c, i) => <li key={i}>{c}</li>)}</ul></div>
+                        <div style={styles.docFooter}>
+                            <span>Uploaded: {doc.uploadDate}</span><span>Last Accessed: {doc.lastAccessed}</span>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+
+    const renderCompliance = () => (
+        <div style={styles.contentFadeIn}>
+            <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>Compliance & Governance</h1><p style={styles.pageSubtitle}>Automated tracking of regulatory and reporting obligations.</p></div></header>
+            <div style={styles.tableContainer}><div style={styles.tableHeader}><div style={{ flex: 3 }}>Task</div><div style={{ flex: 1 }}>Due Date</div><div style={{ flex: 1 }}>Priority</div><div style={{ flex: 1 }}>Owner</div><div style={{ flex: 1, textAlign: 'right' }}>Status</div></div>{complianceTasks.map(task => <div key={task.id} style={styles.tableRow}><div style={{ flex: 3, color: '#fff' }}>{task.title}</div><div style={{ flex: 1, color: task.status === 'Overdue' ? '#ff4d4d' : '#ddd' }}>{task.dueDate}</div><div style={{ flex: 1 }}><span style={{...styles.badge, backgroundColor: task.priority === 'High' ? 'rgba(255,77,77,0.2)' : 'rgba(255,170,0,0.2)', color: task.priority === 'High' ? '#ff4d4d' : '#ffaa00'}}>{task.priority}</span></div><div style={{ flex: 1 }}>{task.owner}</div><div style={{ flex: 1, textAlign: 'right' }}><span style={{...styles.statusBadge, backgroundColor: task.status === 'Completed' ? 'rgba(0, 255, 157, 0.1)' : task.status === 'In Progress' ? 'rgba(0, 170, 255, 0.1)' : task.status === 'Overdue' ? 'rgba(255, 77, 77, 0.1)' : 'rgba(255, 255, 255, 0.1)', color: task.status === 'Completed' ? '#00ff9d' : task.status === 'In Progress' ? '#00aaff' : task.status === 'Overdue' ? '#ff4d4d' : '#ccc'}}>{task.status}</span></div></div>)}</div>
+        </div>
+    );
+
+    const renderMarketIntel = () => (
+        <div style={styles.contentFadeIn}>
+            <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>Market Intelligence</h1><p style={styles.pageSubtitle}>Real-time signals and analysis from global markets.</p></div></header>
+            <div style={styles.marketIntelContainer}>
+                {marketSignals.map(signal => (
+                    <div key={signal.id} style={styles.signalCard}>
+                        <div style={{...styles.signalImpact, backgroundColor: signal.impact === 'Positive' ? '#00ff9d' : signal.impact === 'Negative' ? '#ff4d4d' : '#888'}}></div>
+                        <div style={styles.signalContent}>
+                            <div style={styles.signalHeader}>
+                                <span style={styles.signalSource}>{signal.source}</span>
+                                <span style={styles.signalTime}>{signal.timestamp}</span>
+                            </div>
+                            <p style={styles.signalHeadline}>{signal.headline}</p>
+                        </div>
+                        <div style={styles.signalRelevance}>
+                            <span>{signal.relevance}%</span>
+                            <small>Relevance</small>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+
+    const renderRiskMatrix = () => (
+        <div style={styles.contentFadeIn}>
+            <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>Global Risk Matrix</h1><p style={styles.pageSubtitle}>Probabilistic assessment of portfolio-wide risks.</p></div></header>
+            <div style={styles.riskMatrixContainer}>
+                <div style={styles.riskMatrix}>
+                    {riskFactors.map(risk => {
+                        const color = `rgba(255, 77, 77, ${risk.probability * (risk.impact / 5)})`;
+                        return (
+                            <div key={risk.id} style={{...styles.riskCell, left: `${risk.probability * 100}%`, bottom: `${(risk.impact - 1) * 25}%`, backgroundColor: color}} title={`${risk.category}: ${risk.description}`}></div>
+                        );
+                    })}
+                </div>
+                <div style={styles.riskAxisY}><span>High Impact</span><span>Low Impact</span></div>
+                <div style={styles.riskAxisX}><span>Low Probability</span><span>High Probability</span></div>
+            </div>
+        </div>
+    );
+
+    const renderESG = () => (
+        <div style={styles.contentFadeIn}>
+            <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>ESG Overview</h1><p style={styles.pageSubtitle}>Environmental, Social, and Governance performance.</p></div></header>
+            <div style={styles.esgGrid}>
+                {portfolio.map(p => {
+                    const esg = esgMetrics.find(e => e.companyId === p.id);
+                    if (!esg) return null;
+                    return (
+                        <div key={p.id} style={styles.esgCard}>
+                            <h3 style={styles.portfolioCardTitle}>{p.name}</h3>
+                            <div style={styles.esgScores}>
+                                <div style={styles.esgScoreItem}>
+                                    <span style={styles.esgScoreValue}>{esg.environmental.score}</span>
+                                    <span style={styles.esgScoreLabel}>Environmental</span>
+                                </div>
+                                <div style={styles.esgScoreItem}>
+                                    <span style={styles.esgScoreValue}>{esg.social.score}</span>
+                                    <span style={styles.esgScoreLabel}>Social</span>
+                                </div>
+                                <div style={styles.esgScoreItem}>
+                                    <span style={styles.esgScoreValue}>{esg.governance.score}</span>
+                                    <span style={styles.esgScoreLabel}>Governance</span>
+                                </div>
+                            </div>
+                            <p style={styles.esgSummary}><strong>Overall Score: {esg.overallScore}</strong>. {esg.environmental.details} {esg.social.details}</p>
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+
+    const renderAIAdvisor = () => (
+        <div style={styles.contentFadeIn}><div style={styles.chatContainer}><div style={styles.chatSidebar}><h3 style={styles.panelTitle}>Active Agents</h3><div style={styles.agentCard}><div style={styles.agentAvatar}>FN</div><div><div style={styles.agentName}>Financial Analyst</div><div style={styles.agentStatus}>Online • Processing</div></div></div><div style={{...styles.agentCard, opacity: 0.5}}><div style={styles.agentAvatar}>LG</div><div><div style={styles.agentName}>Legal Compliance</div><div style={styles.agentStatus}>Idle</div></div></div><div style={{...styles.agentCard, opacity: 0.5}}><div style={styles.agentAvatar}>MK</div><div><div style={styles.agentName}>Market Sentiment</div><div style={styles.agentStatus}>Idle</div></div></div></div><div style={styles.chatMain}><div style={styles.chatHeader}><h3>NEXUS Strategic Advisor</h3><span style={styles.chatSubtitle}>Powered by Gemini 2.5 Pro</span></div><div style={styles.chatHistory}>{chatHistory.map(msg => <div key={msg.id} style={msg.sender === 'User' ? styles.msgUser : styles.msgSystem}><div style={msg.isThinking ? styles.msgThinking : styles.msgBubble}>{msg.text}</div><div style={styles.msgTime}>{msg.timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div></div>)}</div><div style={styles.chatInputArea}><input type="text" placeholder="Ask about valuation, risks, or exit scenarios..." style={styles.chatInput} value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()} /><button style={styles.sendButton} onClick={handleSendMessage}>SEND COMMAND</button></div></div></div></div>
+    );
+
+    const renderSettings = () => (
+        <div style={styles.contentFadeIn}>
+            <header style={styles.pageHeader}><div><h1 style={styles.pageTitle}>Settings</h1><p style={styles.pageSubtitle}>Configure your NEXUS OS environment.</p></div></header>
+            <div style={styles.settingsGrid}>
+                <div style={styles.dashboardPanel}><h3 style={styles.panelTitle}>Notifications</h3><div style={styles.settingRow}><label>Email Alerts for Critical Insights</label><div style={styles.toggleSwitch}><input type="checkbox" id="toggle1" defaultChecked /><label htmlFor="toggle1"></label></div></div><div style={styles.settingRow}><label>Push Notifications for Deal Flow</label><div style={styles.toggleSwitch}><input type="checkbox" id="toggle2" /><label htmlFor="toggle2"></label></div></div></div>
+                <div style={styles.dashboardPanel}><h3 style={styles.panelTitle}>Theme</h3><div style={styles.settingRow}><label>Interface Mode</label><div style={styles.themeSelector}><button style={styles.themeButtonActive}>Dark</button><button style={styles.themeButton}>Light</button></div></div></div>
+            </div>
+        </div>
+    );
+
+    return (
+        <div style={styles.appContainer}>
+            {renderSidebar()}
+            <main style={styles.mainContent}>
+                {activeTab === 'Dashboard' && renderDashboard()}
+                {activeTab === 'FundPerformance' && renderFundPerformance()}
+                {activeTab === 'Portfolio' && renderPortfolio()}
+                {activeTab === 'CapTable' && renderCapTable()}
+                {activeTab === 'Liquidity' && renderLiquidity()}
+                {activeTab === 'DealFlow' && renderDealFlow()}
+                {activeTab === 'DataRoom' && renderDataRoom()}
+                {activeTab === 'Compliance' && renderCompliance()}
+                {activeTab === 'MarketIntel' && renderMarketIntel()}
+                {activeTab === 'RiskMatrix' && renderRiskMatrix()}
+                {activeTab === 'ESG' && renderESG()}
+                {activeTab === 'AI_Advisor' && renderAIAdvisor()}
+                {activeTab === 'Settings' && renderSettings()}
+            </main>
+        </div>
+    );
+};
+
+// --- STYLES ---
+
+const styles: { [key: string]: React.CSSProperties } = {
+    appContainer: { display: 'flex', minHeight: '100vh', backgroundColor: '#05050a', color: '#e0e0e0', fontFamily: '"Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif', overflow: 'hidden' },
+    sidebar: { width: '260px', backgroundColor: '#0a0a12', borderRight: '1px solid #1f1f2e', display: 'flex', flexDirection: 'column', padding: '20px', zIndex: 10 },
+    logoArea: { display: 'flex', alignItems: 'center', marginBottom: 40, gap: 12 },
+    logoCircle: { width: 36, height: 36, borderRadius: '50%', backgroundColor: '#00aaff', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: 14, boxShadow: '0 0 15px rgba(0, 170, 255, 0.4)' },
+    logoText: { fontSize: 20, fontWeight: 700, letterSpacing: '1px', margin: 0, color: '#fff' },
+    nav: { display: 'flex', flexDirection: 'column', gap: 4, flex: 1, overflowY: 'auto' },
+    navButton: { textAlign: 'left', padding: '10px 16px', backgroundColor: 'transparent', border: 'none', color: '#888', cursor: 'pointer', borderRadius: 6, fontSize: 14, fontWeight: 500, transition: 'all 0.2s' },
+    navButtonActive: { textAlign: 'left', padding: '10px 16px', backgroundColor: 'rgba(0, 170, 255, 0.1)', border: 'none', color: '#00aaff', cursor: 'pointer', borderRadius: 6, fontSize: 14, fontWeight: 600, borderLeft: '3px solid #00aaff' },
+    sidebarFooter: { borderTop: '1px solid #1f1f2e', paddingTop: 20 },
+    statusIndicator: { fontSize: 11, color: '#00ff9d', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 15, textTransform: 'uppercase', letterSpacing: '0.5px' },
+    statusDot: { width: 6, height: 6, borderRadius: '50%', backgroundColor: '#00ff9d', boxShadow: '0 0 8px #00ff9d' },
+    userProfile: { display: 'flex', alignItems: 'center', gap: 10 },
+    avatar: { width: 32, height: 32, borderRadius: '50%', backgroundColor: '#333', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 'bold' },
+    userInfo: { display: 'flex', flexDirection: 'column' },
+    userName: { fontSize: 13, fontWeight: 600, color: '#fff' },
+    userRole: { fontSize: 11, color: '#666' },
+    mainContent: { flex: 1, padding: '40px', overflowY: 'auto', backgroundColor: '#05050a', backgroundImage: 'radial-gradient(circle at 50% 0%, #111122 0%, #05050a 60%)' },
+    contentFadeIn: { animation: 'fadeIn 0.4s ease-out' },
+    pageHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 40 },
+    pageTitle: { fontSize: 28, fontWeight: 700, margin: '0 0 8px 0', color: '#fff' },
+    pageSubtitle: { fontSize: 14, color: '#888', margin: 0 },
+    headerActions: { display: 'flex', gap: 12 },
+    primaryButton: { backgroundColor: '#00aaff', color: '#000', border: 'none', padding: '10px 20px', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: 13, boxShadow: '0 4px 12px rgba(0, 170, 255, 0.3)' },
+    actionButton: { backgroundColor: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid #333', padding: '10px 20px', borderRadius: 6, fontWeight: 500, cursor: 'pointer', fontSize: 13 },
+    kpiGrid: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, marginBottom: 30 },
+    kpiCard: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, padding: 20, position: 'relative', overflow: 'hidden' },
+    kpiLabel: { fontSize: 12, color: '#888', textTransform: 'uppercase', letterSpacing: '0.5px' },
+    kpiValueRow: { display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 8 },
+    kpiValue: { fontSize: 24, fontWeight: 700, color: '#fff' },
+    kpiDelta: { fontSize: 12, fontWeight: 600 },
+    miniChart: { display: 'flex', alignItems: 'flex-end', gap: 4, height: 30, marginTop: 15, opacity: 0.5 },
+    chartBar: { flex: 1, backgroundColor: '#333', borderRadius: '2px 2px 0 0' },
+    dashboardGrid: { display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 20 },
+    dashboardPanel: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, padding: 25, minHeight: 300 },
+    panelTitle: { fontSize: 16, fontWeight: 600, color: '#fff', marginBottom: 20, borderBottom: '1px solid #222', paddingBottom: 15 },
+    insightList: { display: 'flex', flexDirection: 'column', gap: 15 },
+    insightItem: { display: 'flex', gap: 15, padding: 15, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 8, borderLeft: '1px solid #333' },
+    severityIndicator: { width: 4, borderRadius: 4, backgroundColor: '#00aaff' },
+    insightContent: { flex: 1 },
+    insightHeader: { display: 'flex', justifyContent: 'space-between', marginBottom: 6 },
+    insightCategory: { fontSize: 11, fontWeight: 700, color: '#fff', textTransform: 'uppercase' },
+    insightTime: { fontSize: 11, color: '#666' },
+    insightMessage: { fontSize: 13, color: '#ccc', margin: 0, lineHeight: 1.4 },
+    chartPlaceholder: { height: 200, position: 'relative', marginTop: 20 },
+    chartGridLines: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' },
+    gridLine: { height: 1, backgroundColor: '#222', width: '100%' },
+    chartBarsContainer: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+    chartBarLarge: { position: 'absolute', bottom: 0, width: '12%', backgroundColor: '#333', borderRadius: '4px 4px 0 0', transition: 'height 0.5s ease' },
+    chartLabels: { position: 'absolute', bottom: -25, left: 0, right: 0, display: 'flex', justifyContent: 'space-between', padding: '0 10%', fontSize: 11, color: '#666' },
+    tableContainer: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, overflow: 'hidden' },
+    tableHeader: { display: 'flex', padding: '15px 20px', backgroundColor: '#161624', borderBottom: '1px solid #222', fontSize: 12, fontWeight: 600, color: '#888', textTransform: 'uppercase' },
+    tableRow: { display: 'flex', padding: '15px 20px', borderBottom: '1px solid #1f1f2e', alignItems: 'center', fontSize: 13, color: '#ddd', transition: 'background-color 0.1s' },
+    tableFooter: { display: 'flex', padding: '15px 20px', backgroundColor: '#161624', fontSize: 12, fontWeight: 700, color: '#fff', letterSpacing: '1px' },
+    badge: { padding: '4px 8px', borderRadius: 4, fontSize: 10, fontWeight: 600, textTransform: 'uppercase' },
+    progressBar: { height: 4, backgroundColor: '#333', borderRadius: 2, width: '100%', marginBottom: 4 },
+    progressFill: { height: '100%', backgroundColor: '#00ff9d', borderRadius: 2 },
+    splitLayout: { display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 20 },
+    controlPanel: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, padding: 25 },
+    resultsPanel: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, padding: 25 },
+    inputGroup: { marginBottom: 25 },
+    label: { display: 'block', fontSize: 12, color: '#888', marginBottom: 8 },
+    inputWrapper: { display: 'flex', alignItems: 'center', backgroundColor: '#0a0a12', border: '1px solid #333', borderRadius: 6, padding: '0 12px', marginBottom: 10 },
+    input: { backgroundColor: 'transparent', border: 'none', color: '#fff', padding: '12px 0', fontSize: 16, width: '100%', outline: 'none', fontWeight: 600 },
+    inputPrefix: { color: '#666', marginRight: 5 },
+    inputSuffix: { color: '#666', fontSize: 12 },
+    rangeInput: { width: '100%', accentColor: '#00aaff' },
+    infoBox: { backgroundColor: 'rgba(0, 170, 255, 0.05)', border: '1px solid rgba(0, 170, 255, 0.1)', borderRadius: 8, padding: 15, marginTop: 20 },
+    waterfallGrid: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 15, marginBottom: 30 },
+    waterfallCard: { backgroundColor: '#1a1a26', padding: 15, borderRadius: 8, textAlign: 'center' },
+    waterfallLabel: { fontSize: 11, color: '#888', marginBottom: 5 },
+    waterfallValue: { fontSize: 18, fontWeight: 700, color: '#fff' },
+    waterfallSub: { fontSize: 10, color: '#666', marginTop: 4 },
+    barLabel: { position: 'absolute', bottom: -25, width: '100%', textAlign: 'center', fontSize: 11, color: '#888' },
+    docIcon: { fontSize: 18 },
+    tag: { backgroundColor: '#222', color: '#aaa', padding: '2px 8px', borderRadius: 4, fontSize: 11 },
+    statusBadge: { padding: '4px 8px', borderRadius: 4, fontSize: 10, fontWeight: 600 },
+    chatContainer: { display: 'flex', height: 'calc(100vh - 140px)', backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, overflow: 'hidden' },
+    chatSidebar: { width: 250, backgroundColor: '#161624', borderRight: '1px solid #222', padding: 20 },
+    agentCard: { display: 'flex', alignItems: 'center', gap: 10, padding: 10, backgroundColor: '#1f1f2e', borderRadius: 8, marginBottom: 10, cursor: 'pointer' },
+    agentAvatar: { width: 32, height: 32, borderRadius: '50%', backgroundColor: '#00aaff', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 'bold' },
+    agentName: { fontSize: 12, fontWeight: 600, color: '#fff' },
+    agentStatus: { fontSize: 10, color: '#00ff9d' },
+    chatMain: { flex: 1, display: 'flex', flexDirection: 'column' },
+    chatHeader: { padding: '15px 20px', borderBottom: '1px solid #222', backgroundColor: '#161624' },
+    chatSubtitle: { fontSize: 11, color: '#00aaff', textTransform: 'uppercase', letterSpacing: '0.5px' },
+    chatHistory: { flex: 1, padding: 20, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 15 },
+    msgUser: { alignSelf: 'flex-end', maxWidth: '70%' },
+    msgSystem: { alignSelf: 'flex-start', maxWidth: '70%' },
+    msgBubble: { padding: '12px 16px', borderRadius: 8, backgroundColor: '#222', color: '#ddd', fontSize: 14, lineHeight: 1.5, border: '1px solid #333' },
+    msgThinking: { padding: '12px 16px', borderRadius: 8, backgroundColor: 'transparent', color: '#888', fontSize: 14, fontStyle: 'italic', border: '1px solid #222' },
+    msgTime: { fontSize: 10, color: '#555', marginTop: 4, textAlign: 'right' },
+    chatInputArea: { padding: 20, borderTop: '1px solid #222', display: 'flex', gap: 10, backgroundColor: '#161624' },
+    chatInput: { flex: 1, backgroundColor: '#0a0a12', border: '1px solid #333', borderRadius: 6, padding: '12px', color: '#fff', outline: 'none' },
+    sendButton: { backgroundColor: '#00aaff', color: '#000', border: 'none', borderRadius: 6, padding: '0 20px', fontWeight: 700, fontSize: 12, cursor: 'pointer' },
+    portfolioGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: 20 },
+    portfolioCard: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, padding: 20 },
+    portfolioCardHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+    portfolioCardTitle: { margin: 0, fontSize: 16, color: '#fff' },
+    healthIndicator: { padding: '3px 8px', borderRadius: 12, fontSize: 10, fontWeight: 600, color: '#000' },
+    portfolioCardSector: { margin: '0 0 15px 0', fontSize: 12, color: '#888' },
+    portfolioMetricGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 15 },
+    portfolioMetricLabel: { fontSize: 11, color: '#888', display: 'block' },
+    portfolioMetricValue: { fontSize: 14, color: '#fff', fontWeight: 600 },
+    sparkline: { height: 40, display: 'flex', alignItems: 'flex-end', gap: 2 },
+    sparklineBar: { flex: 1, backgroundColor: 'rgba(0, 170, 255, 0.5)', borderRadius: '1px 1px 0 0', transition: 'height 0.5s ease' },
+    modalBackdrop: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 },
+    modalContent: { backgroundColor: '#11111a', padding: 30, borderRadius: 12, border: '1px solid #222', width: 400 },
+    modalTitle: { marginTop: 0, color: '#fff' },
+    modalInput: { width: '100%', backgroundColor: '#0a0a12', border: '1px solid #333', borderRadius: 6, padding: '12px', color: '#fff', outline: 'none', boxSizing: 'border-box' },
+    modalActions: { display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 30 },
+    kanbanBoard: { display: 'flex', gap: 20, overflowX: 'auto', paddingBottom: 10 },
+    kanbanColumn: { flex: '0 0 280px', backgroundColor: '#0a0a12', borderRadius: 8, padding: 10 },
+    kanbanColumnTitle: { fontSize: 14, color: '#888', textTransform: 'uppercase', padding: '0 10px 10px', borderBottom: '1px solid #222', margin: '0 0 10px 0' },
+    kanbanColumnContent: { display: 'flex', flexDirection: 'column', gap: 10, height: 'calc(100vh - 300px)', overflowY: 'auto' },
+    kanbanCard: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 6, padding: 15 },
+    kanbanCardHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
+    kanbanCardTitle: { margin: 0, fontSize: 14, color: '#fff' },
+    aiFitScore: { fontSize: 11, color: '#00ff9d', fontWeight: 600 },
+    kanbanCardDetail: { margin: '8px 0', fontSize: 12, color: '#ccc' },
+    kanbanCardFooter: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 },
+    kanbanCardLead: { fontSize: 10, backgroundColor: '#333', padding: '2px 6px', borderRadius: 4, color: '#aaa' },
+    dataRoomContainer: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 },
+    docCard: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, padding: 20 },
+    docCardHeader: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 15 },
+    docName: { margin: 0, flex: 1, color: '#fff', fontSize: 14 },
+    docDetailsGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 12, color: '#888', marginBottom: 15 },
+    docAiSummary: { fontSize: 13, color: '#ccc', margin: '0 0 15px 0', padding: 10, backgroundColor: 'rgba(0,170,255,0.05)', borderRadius: 4, borderLeft: '2px solid #00aaff' },
+    keyClauses: { fontSize: 12, color: '#aaa' },
+    docFooter: { display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#666', borderTop: '1px solid #222', paddingTop: 10, marginTop: 15 },
+    settingsGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 },
+    settingRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px 0', borderBottom: '1px solid #222' },
+    toggleSwitch: { position: 'relative', display: 'inline-block', width: 40, height: 20 },
+    themeSelector: { display: 'flex', border: '1px solid #333', borderRadius: 6, overflow: 'hidden' },
+    themeButton: { padding: '6px 12px', backgroundColor: 'transparent', border: 'none', color: '#888', cursor: 'pointer' },
+    themeButtonActive: { padding: '6px 12px', backgroundColor: '#333', border: 'none', color: '#fff', cursor: 'pointer' },
+    fundPerfGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 },
+    fundPerfCard: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, padding: 25 },
+    fundPerfValue: { fontSize: 32, fontWeight: 700, color: '#00aaff', margin: '10px 0' },
+    fundPerfDesc: { fontSize: 13, color: '#888', margin: 0 },
+    marketIntelContainer: { display: 'flex', flexDirection: 'column', gap: 15 },
+    signalCard: { display: 'flex', backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 8, overflow: 'hidden' },
+    signalImpact: { width: 5 },
+    signalContent: { flex: 1, padding: 15 },
+    signalHeader: { display: 'flex', justifyContent: 'space-between', marginBottom: 8 },
+    signalSource: { fontSize: 12, fontWeight: 600, color: '#fff' },
+    signalTime: { fontSize: 11, color: '#666' },
+    signalHeadline: { margin: 0, fontSize: 14, color: '#ccc' },
+    signalRelevance: { width: 80, backgroundColor: '#161624', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontSize: 18, fontWeight: 700, color: '#00aaff' },
+    riskMatrixContainer: { height: 500, backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, position: 'relative', padding: '40px' },
+    riskMatrix: { position: 'absolute', top: 40, right: 40, bottom: 40, left: 40, backgroundImage: 'linear-gradient(#222 1px, transparent 1px), linear-gradient(to right, #222 1px, transparent 1px)', backgroundSize: '25% 25%' },
+    riskCell: { position: 'absolute', width: 20, height: 20, borderRadius: '50%', transform: 'translate(-50%, 50%)', border: '2px solid rgba(255,255,255,0.5)' },
+    riskAxisY: { position: 'absolute', top: 40, left: 5, bottom: 40, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', fontSize: 11, color: '#666' },
+    riskAxisX: { position: 'absolute', bottom: 5, left: 40, right: 40, display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#666' },
+    esgGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: 20 },
+    esgCard: { backgroundColor: '#11111a', border: '1px solid #222', borderRadius: 12, padding: 20 },
+    esgScores: { display: 'flex', justifyContent: 'space-around', margin: '20px 0' },
+    esgScoreItem: { textAlign: 'center' },
+    esgScoreValue: { fontSize: 24, fontWeight: 700, color: '#00ff9d' },
+    esgScoreLabel: { fontSize: 11, color: '#888' },
+    esgSummary: { fontSize: 13, color: '#ccc', lineHeight: 1.5 },
+};
+
+export default PrivateEquityLounge;

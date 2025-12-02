@@ -3,7 +3,7 @@ import { DataContext } from '../context/DataContext';
 import { APIStatus } from '../types';
 import Card from './Card';
 import { ResponsiveContainer, AreaChart, Area, Tooltip as RechartsTooltip, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend, PieChart, Pie, Cell, RadialBarChart, RadialBar } from 'recharts';
-import { GoogleGenerativeAI, ChatSession } from "@google/generative-ai";
+import { GenAI, ChatSession } from "@google/genai";
 
 function SettingsIcon(props: React.SVGProps<SVGSVGElement>) {
     return (

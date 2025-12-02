@@ -1,5 +1,5 @@
 
-import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai";
+import { GoogleGenAI, HarmCategory, HarmBlockThreshold } from "@google/genai";
 import { Stripe } from "stripe";
 
 export class PlatoStripeAgent {
@@ -9,8 +9,8 @@ export class PlatoStripeAgent {
 
     constructor(apiKey: string, stripeSecretKey: string) {
         this.apiKey = apiKey;
-        const genAI = new GoogleGenerativeAI(apiKey);
-        this.model = genAI.getGenerativeModel({ model: "gemini-pro" });
+        const genAI = new GoogleGenAI(apiKey);
+        this.model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
         this.stripeClient = new Stripe(stripeSecretKey, {
             apiVersion: '2023-10-16', // Replace with your desired Stripe API version
         });

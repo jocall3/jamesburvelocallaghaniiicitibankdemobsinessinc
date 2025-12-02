@@ -1,907 +1,878 @@
-import React, { useContext, useMemo, useState, useEffect, useCallback } from 'react';
+
+// components//DashboardView.tsx
+import React, { useState, useEffect, useMemo, useCallback, useReducer, createContext, useContext } from 'react';
+import { View } from '../types';
+
+// Import the restored widget components
 import BalanceSummary from './BalanceSummary';
 import RecentTransactions from './RecentTransactions';
-import WealthTimeline from './WealthTimeline';
+import InvestmentPortfolio from './InvestmentPortfolio';
 import AIInsights from './AIInsights';
 import ImpactTracker from './ImpactTracker';
-import { DataContext } from '../context/DataContext';
-import Card from './Card';
-import { GamificationState, Subscription, CreditScore, SavingsGoal, MarketMover, UpcomingBill, Transaction, BudgetCategory, RewardPoints, View, LinkedAccount } from '../types';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, Legend, AreaChart, Area } from 'recharts';
-import PlaidLinkButton from './PlaidLinkButton';
-import { GoogleGenAI } from '@google/generative-ai';
+import WealthTimeline from './WealthTimeline';
+code $__fish_config_dir/config.fish
+// --- START OF EXPANDED CODE ---
 
-// ================================================================================================
-// CORE UTILITY COMPONENTS (Modal & Overlays)
-// ================================================================================================
+// SECTION 1: ADVANCED TYPES & INTERFACES
+// =================================================================
 
-/**
- * A highly customizable, accessible modal component for displaying critical information or actions.
- */
-const Modal: React.FC<{ isOpen: boolean; onClose: () => void; children: React.ReactNode; title: string; size?: 'sm' | 'md' | 'lg' }> = ({ isOpen, onClose, children, title, size = 'md' }) => {
+export type Currency = 'USD' | 'EUR' | 'GBP' | 'JPY' | 'CAD';
+export type AccountType = 'checking' | 'savings' | 'investment' | 'credit_card' | 'loan' | 'real_estate' | 'crypto';
+export type TransactionCategory = 'Groceries' | 'Utilities' | 'Rent' | 'Transportation' | 'Dining Out' | 'Shopping' | 'Health' | 'Entertainment' | 'Income' | 'Investment' | 'Other';
+export type AssetClass = 'Stocks' | 'Bonds' | 'Real Estate' | 'Crypto' | 'Cash' | 'Commodities';
+export type GoalType = 'Retirement' | 'House Down Payment' | 'Vacation' | 'Emergency Fund' | 'Education';
+export type AlertLevel = 'info' | 'warning' | 'critical';
+export type ReportFormat = 'pdf' | 'csv' | 'json';
+export type MarketTrend = 'up' | 'down' | 'stable';
+
+export interface UserProfile {
+    id: string;
+    name: string;
+    email: string;
+    avatarUrl: string;
+    riskTolerance: 'low' | 'medium' | 'high';
+    financialGoals: string[];
+    preferredCurrency: Currency;
+    lastLogin: string;
+}
+
+export interface Account {
+    id: string;
+    name: string;
+    type: AccountType;
+    balance: number;
+    currency: Currency;
+    institution: string;
+    lastUpdated: string;
+    interestRate?: number;
+    creditLimit?: number;
+}
+
+export interface Transaction {
+    id: string;
+    accountId: string;
+    date: string;
+    description: string;
+    amount: number;
+    category: TransactionCategory;
+    isRecurring: boolean;
+}
+
+export interface InvestmentHolding {
+    id: string;
+    ticker: string;
+    name: string;
+    shares: number;
+    purchasePrice: number;
+    currentPrice: number;
+    assetClass: AssetClass;
+}
+
+export interface FinancialGoal {
+    id: string;
+    name: string;
+    type: GoalType;
+    targetAmount: number;
+    currentAmount: number;
+    targetDate: string;
+    priority: 'high' | 'medium' | 'low';
+}
+
+export interface Budget {
+    category: TransactionCategory;
+    allocated: number;
+    spent: number;
+}
+
+export interface Alert {
+    id: string;
+    title: string;
+    message: string;
+    level: AlertLevel;
+    timestamp: string;
+}
+
+export interface MarketNewsArticle {
+    id: string;
+    source: string;
+    headline: string;
+    summary: string;
+    url: string;
+    publishedAt: string;
+    trend: MarketTrend;
+}
+
+export interface UpcomingBill {
+    id: string;
+    name: string;
+    amount: number;
+    dueDate: string;
+    isAutoPay: boolean;
+    category: TransactionCategory;
+}
+
+export interface InsurancePolicy {
+    id: string;
+    provider: string;
+    type: 'Life' | 'Health' | 'Auto' | 'Home';
+    policyNumber: string;
+    coverage: number;
+    premium: number;
+    nextPaymentDate: string;
+}
+
+export interface FinancialHealthMetrics {
+    creditScore: number;
+    savingsRate: number; // percentage
+    debtToIncomeRatio: number; // percentage
+    emergencyFundCoverage: number; // in months
+    investmentAllocation: Record<AssetClass, number>;
+}
+
+export interface DashboardWidget {
+    id: string;
+    component: React.ComponentType<any>;
+    title: string;
+    gridSpan: number;
+    defaultPosition: number;
+}
+
+// SECTION 2: MOCK DATA & API SIMULATION
+// =================================================================
+
+const mockUserProfile: UserProfile = {
+    id: 'user-123',
+    name: 'Alex Ryder',
+    email: 'alex.ryder@example.com',
+    avatarUrl: `https://i.pravatar.cc/150?u=alexryder`,
+    riskTolerance: 'medium',
+    financialGoals: ['Retirement', 'Buy a new car'],
+    preferredCurrency: 'USD',
+    lastLogin: new Date(Date.now() - 86400000).toISOString(),
+};
+
+const mockAccounts: Account[] = [
+    { id: 'acc-001', name: 'Main Checking', type: 'checking', balance: 12540.50, currency: 'USD', institution: 'Global Bank', lastUpdated: new Date().toISOString() },
+    { id: 'acc-002', name: 'High-Yield Savings', type: 'savings', balance: 55200.00, currency: 'USD', institution: 'Digital Trust', lastUpdated: new Date().toISOString(), interestRate: 4.5 },
+    { id: 'acc-003', name: 'Visa Sapphire', type: 'credit_card', balance: -1850.75, currency: 'USD', institution: 'Global Bank', lastUpdated: new Date().toISOString(), creditLimit: 15000 },
+    { id: 'acc-004', name: 'Brokerage Account', type: 'investment', balance: 125000.00, currency: 'USD', institution: 'InvestForward', lastUpdated: new Date().toISOString() },
+    { id: 'acc-005', name: '401(k) Retirement', type: 'investment', balance: 350000.00, currency: 'USD', institution: 'FutureSecure', lastUpdated: new Date().toISOString() },
+    { id: 'acc-006', name: 'Mortgage', type: 'loan', balance: -250000.00, currency: 'USD', institution: 'Home Loans Inc.', lastUpdated: new Date().toISOString(), interestRate: 3.25 },
+    { id: 'acc-007', name: 'Crypto Wallet', type: 'crypto', balance: 8345.21, currency: 'USD', institution: 'CryptoVault', lastUpdated: new Date().toISOString() },
+    { id: 'acc-008', name: 'Primary Residence', type: 'real_estate', balance: 450000.00, currency: 'USD', institution: 'Self-Valued', lastUpdated: new Date().toISOString() },
+];
+
+const mockTransactions: Transaction[] = Array.from({ length: 50 }, (_, i) => {
+    const categories: TransactionCategory[] = ['Groceries', 'Utilities', 'Rent', 'Transportation', 'Dining Out', 'Shopping', 'Health', 'Entertainment', 'Income', 'Investment'];
+    const type = Math.random() > 0.2 ? 'expense' : 'income';
+    const category = type === 'income' ? 'Income' : categories[Math.floor(Math.random() * (categories.length - 1))];
+    const amount = type === 'income' ? Math.random() * 5000 + 1000 : -(Math.random() * 500 + 5);
+    return {
+        id: `txn-${i}`,
+        accountId: mockAccounts[Math.floor(Math.random() * 3)].id,
+        date: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
+        description: `Transaction ${i}`,
+        amount: parseFloat(amount.toFixed(2)),
+        category,
+        isRecurring: Math.random() > 0.8,
+    };
+});
+
+const mockHoldings: InvestmentHolding[] = [
+    { id: 'h-01', ticker: 'AAPL', name: 'Apple Inc.', shares: 50, purchasePrice: 150, currentPrice: 195.50, assetClass: 'Stocks' },
+    { id: 'h-02', ticker: 'VOO', name: 'Vanguard S&P 500 ETF', shares: 100, purchasePrice: 380, currentPrice: 430.10, assetClass: 'Stocks' },
+    { id: 'h-03', ticker: 'BND', name: 'Vanguard Total Bond Market ETF', shares: 150, purchasePrice: 75, currentPrice: 72.50, assetClass: 'Bonds' },
+    { id: 'h-04', ticker: 'BTC', name: 'Bitcoin', shares: 0.1, purchasePrice: 30000, currentPrice: 41726.05, assetClass: 'Crypto' },
+    { id: 'h-05', ticker: 'REIT.L', name: 'Real Estate Investment Trust', shares: 200, purchasePrice: 90, currentPrice: 110.00, assetClass: 'Real Estate' },
+];
+
+const mockGoals: FinancialGoal[] = [
+    { id: 'g-01', name: 'Retirement Fund', type: 'Retirement', targetAmount: 2000000, currentAmount: 350000, targetDate: '2050-01-01', priority: 'high' },
+    { id: 'g-02', name: 'House Down Payment', type: 'House Down Payment', targetAmount: 100000, currentAmount: 55200, targetDate: '2027-06-01', priority: 'high' },
+    { id: 'g-03', name: 'European Vacation', type: 'Vacation', targetAmount: 15000, currentAmount: 3500, targetDate: '2025-08-01', priority: 'medium' },
+];
+
+const mockBudgets: Budget[] = [
+    { category: 'Groceries', allocated: 800, spent: 650.25 },
+    { category: 'Dining Out', allocated: 400, spent: 450.80 },
+    { category: 'Shopping', allocated: 500, spent: 250.00 },
+    { category: 'Transportation', allocated: 300, spent: 280.50 },
+    { category: 'Entertainment', allocated: 200, spent: 150.00 },
+];
+
+const mockAlerts: Alert[] = [
+    { id: 'al-01', title: 'Large Transaction', message: 'A transaction of $1,200 to "TechStore" was just made.', level: 'info', timestamp: new Date(Date.now() - 3600000).toISOString() },
+    { id: 'al-02', title: 'Credit Limit Approaching', message: 'You have used 85% of your Visa Sapphire credit limit.', level: 'warning', timestamp: new Date(Date.now() - 86400000 * 2).toISOString() },
+    { id: 'al-03', title: 'Upcoming Bill', message: 'Your mortgage payment of $1,800 is due in 3 days.', level: 'critical', timestamp: new Date(Date.now() - 3600000 * 5).toISOString() },
+];
+
+const mockNews: MarketNewsArticle[] = [
+    { id: 'n-01', source: 'Finance Today', headline: 'Tech Stocks Rally on Positive Inflation Report', summary: 'Major tech indices saw significant gains as new inflation data suggests a cooling economy...', url: '#', publishedAt: new Date().toISOString(), trend: 'up' },
+    { id: 'n-02', source: 'MarketWatch', headline: 'Federal Reserve Hints at Pausing Rate Hikes', summary: 'In a recent speech, the Fed chair suggested that current monetary policy may be sufficiently restrictive...', url: '#', publishedAt: new Date(Date.now() - 3600000 * 4).toISOString(), trend: 'stable' },
+    { id: 'n-03', source: 'Crypto News', headline: 'Volatility in Crypto Markets as Regulatory Scrutiny Increases', summary: 'Bitcoin and Ethereum experience sharp price swings amid news of potential new regulations...', url: '#', publishedAt: new Date(Date.now() - 86400000).toISOString(), trend: 'down' },
+];
+
+const mockBills: UpcomingBill[] = [
+    { id: 'b-01', name: 'Mortgage', amount: 1800.00, dueDate: new Date(Date.now() + 3 * 86400000).toISOString(), isAutoPay: true, category: 'Rent' },
+    { id: 'b-02', name: 'Car Payment', amount: 450.00, dueDate: new Date(Date.now() + 5 * 86400000).toISOString(), isAutoPay: true, category: 'Transportation' },
+    { id: 'b-03', name: 'Netflix Subscription', amount: 19.99, dueDate: new Date(Date.now() + 10 * 86400000).toISOString(), isAutoPay: true, category: 'Entertainment' },
+    { id: 'b-04', name: 'Electricity Bill', amount: 120.50, dueDate: new Date(Date.now() + 15 * 86400000).toISOString(), isAutoPay: false, category: 'Utilities' },
+];
+
+export const useMockApi = <T,>(data: T, delay: number = 1000): { data: T | null; loading: boolean; error: string | null } => {
+    const [state, setState] = useState<{ data: T | null; loading: boolean; error: string | null }>({
+        data: null,
+        loading: true,
+        error: null,
+    });
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (Math.random() > 0.95) { // 5% chance of error
+                setState({ data: null, loading: false, error: 'Failed to fetch data. Please try again.' });
+            } else {
+                setState({ data, loading: false, error: null });
+            }
+        }, delay);
+
+        return () => clearTimeout(timer);
+    }, [data, delay]);
+
+    return state;
+};
+
+
+// SECTION 3: UTILITY FUNCTIONS & HOOKS
+// =================================================================
+
+export const formatCurrency = (amount: number, currency: Currency = 'USD'): string => {
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(amount);
+};
+
+export const formatDate = (dateString: string, options: Intl.DateTimeFormatOptions = {}): string => {
+    const defaultOptions: Intl.DateTimeFormatOptions = {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        ...options,
+    };
+    return new Date(dateString).toLocaleDateString('en-US', defaultOptions);
+};
+
+export const getRelativeTime = (dateString: string): string => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+    const units = [
+        { name: 'year', seconds: 31536000 },
+        { name: 'month', seconds: 2592000 },
+        { name: 'week', seconds: 604800 },
+        { name: 'day', seconds: 86400 },
+        { name: 'hour', seconds: 3600 },
+        { name: 'minute', seconds: 60 },
+        { name: 'second', seconds: 1 },
+    ];
+
+    for (const unit of units) {
+        const interval = Math.floor(diffInSeconds / unit.seconds);
+        if (interval >= 1) {
+            return `${interval} ${unit.name}${interval > 1 ? 's' : ''} ago`;
+        }
+    }
+    return 'just now';
+};
+
+
+export const getCategoryIcon = (category: TransactionCategory): React.ReactNode => {
+    const iconMap: Record<TransactionCategory, React.ReactNode> = {
+        'Groceries': <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" /></svg>,
+        'Utilities': <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>,
+        'Rent': <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>,
+        'Transportation': <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18.25c0 .414.336.75.75.75h.01a.75.75 0 00.74- .652l.45-2.098a.75.75 0 00-.74- .848H12a.75.75 0 00-.75.75v2.098c0 .414.336.75.75.75h.01a.75.75 0 00.74-.652l.45-2.098a.75.75 0 00-.74-.848H12v2.848zM12 18.25c0 .414-.336.75-.75.75h-.01a.75.75 0 01-.74-.652l-.45-2.098a.75.75 0 01.74-.848H12a.75.75 0 01.75.75v2.098z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>,
+        'Dining Out': <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>,
+        'Shopping': <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>,
+        'Health': <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>,
+        'Entertainment': <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 002 2h14a2 2 0 002-2V7a2 2 0 00-2-2H5z" /></svg>,
+        'Income': <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v.01" /></svg>,
+        'Investment': <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>,
+        'Other': <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
+    };
+    return iconMap[category] || iconMap['Other'];
+};
+
+export const useLocalStorage = <T,>(key: string, initialValue: T): [T, (value: T) => void] => {
+    const [storedValue, setStoredValue] = useState<T>(() => {
+        try {
+            const item = window.localStorage.getItem(key);
+            return item ? JSON.parse(item) : initialValue;
+        } catch (error) {
+            console.error(error);
+            return initialValue;
+        }
+    });
+
+    const setValue = (value: T) => {
+        try {
+            const valueToStore = value instanceof Function ? value(storedValue) : value;
+            setStoredValue(valueToStore);
+            window.localStorage.setItem(key, JSON.stringify(valueToStore));
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    return [storedValue, setValue];
+};
+
+// SECTION 4: GENERIC UI COMPONENTS
+// =================================================================
+
+interface CardProps {
+    children: React.ReactNode;
+    className?: string;
+    title?: string;
+    action?: React.ReactNode;
+}
+
+export const Card: React.FC<CardProps> = ({ children, className = '', title, action }) => (
+    <div className={`bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl shadow-lg border border-gray-700 ${className}`}>
+        {(title || action) && (
+            <div className="px-4 py-3 border-b border-gray-700 flex justify-between items-center">
+                {title && <h3 className="text-lg font-semibold text-white">{title}</h3>}
+                {action}
+            </div>
+        )}
+        <div className="p-4">
+            {children}
+        </div>
+    </div>
+);
+
+interface LoadingSpinnerProps {
+    size?: 'sm' | 'md' | 'lg';
+}
+
+export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({ size = 'md' }) => {
+    const sizeClasses = {
+        sm: 'h-5 w-5',
+        md: 'h-8 w-8',
+        lg: 'h-12 w-12',
+    };
+    return (
+        <div className="flex justify-center items-center h-full">
+            <div className={`${sizeClasses[size]} animate-spin rounded-full border-4 border-gray-500 border-t-purple-500`}></div>
+        </div>
+    );
+};
+
+interface ErrorDisplayProps {
+    message: string;
+}
+
+export const ErrorDisplay: React.FC<ErrorDisplayProps> = ({ message }) => (
+    <div className="bg-red-900 bg-opacity-50 text-red-300 p-4 rounded-lg border border-red-700">
+        <p className="font-semibold">An error occurred</p>
+        <p>{message}</p>
+    </div>
+);
+
+interface ProgressBarProps {
+    value: number;
+    max: number;
+    colorClass?: string;
+}
+
+export const ProgressBar: React.FC<ProgressBarProps> = ({ value, max, colorClass = 'bg-green-500' }) => {
+    const percentage = (value / max) * 100;
+    return (
+        <div className="w-full bg-gray-700 rounded-full h-2.5">
+            <div className={`${colorClass} h-2.5 rounded-full`} style={{ width: `${percentage}%` }}></div>
+        </div>
+    );
+};
+
+interface ModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    title: string;
+    children: React.ReactNode;
+}
+
+export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
     if (!isOpen) return null;
 
-    const sizeClasses = {
-        sm: 'max-w-lg',
-        md: 'max-w-2xl',
-        lg: 'max-w-4xl',
-    };
-
     return (
-        <div 
-            className="fixed inset-0 bg-gray-950/80 flex items-center justify-center z-[1000] backdrop-blur-lg transition-opacity duration-300" 
-            onClick={onClose}
-        >
-            <div 
-                className={`${sizeClasses[size]} w-full mx-4 bg-gray-800 rounded-xl shadow-3xl border border-cyan-700/50 transform transition-transform duration-300 scale-100`} 
-                onClick={e => e.stopPropagation()}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="modal-title"
-            >
-                <div className="p-5 border-b border-gray-700 flex justify-between items-center bg-gray-750 rounded-t-xl">
-                    <h3 id="modal-title" className="text-xl font-extrabold text-white tracking-tight">{title}</h3>
-                    <button 
-                        onClick={onClose} 
-                        className="text-gray-400 hover:text-red-400 transition-colors p-1 rounded-full hover:bg-gray-700"
-                        aria-label="Close modal"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-                    </button>
+        <div className="fixed inset-0 bg-black bg-opacity-75 z-50 flex justify-center items-center" onClick={onClose}>
+            <div className="bg-gray-800 rounded-xl shadow-lg w-full max-w-2xl border border-gray-700 m-4" onClick={(e) => e.stopPropagation()}>
+                <div className="px-6 py-4 border-b border-gray-700 flex justify-between items-center">
+                    <h2 className="text-2xl font-bold text-white">{title}</h2>
+                    <button onClick={onClose} className="text-gray-400 hover:text-white">&times;</button>
                 </div>
-                <div className="p-6 max-h-[80vh] overflow-y-auto custom-scrollbar">{children}</div>
+                <div className="p-6">
+                    {children}
+                </div>
             </div>
         </div>
     );
 };
 
-/**
- * Overlay component to indicate ongoing data synchronization and AI processing.
- */
-const DataImportingOverlay: React.FC<{ isImporting: boolean; account: LinkedAccount | undefined }> = ({ isImporting, account }) => {
-    const [messageIndex, setMessageIndex] = useState(0);
-    const bankName = account?.name || 'Primary Financial Institution';
 
-    const messages = useMemo(() => [
-        `Establishing Quantum Link to ${bankName}...`,
-        'Securely decrypting and importing ledger entries...',
-        'AI Core (Plato) is synthesizing raw data streams...',
-        'Generating predictive models and risk assessments...',
-        'Finalizing synchronization. Dashboard update imminent.'
-    ], [bankName]);
+// SECTION 5: ADVANCED WIDGETS
+// =================================================================
 
-    useEffect(() => {
-        if (isImporting) {
-            setMessageIndex(0);
-            const interval = setInterval(() => {
-                setMessageIndex(prev => (prev + 1) % messages.length);
-            }, 2500);
-            return () => clearInterval(interval);
-        }
-    }, [isImporting, messages.length]);
+// WIDGET 5.1: Financial Health Score
+// -----------------------------------------------------------------
 
-    if (!isImporting) return null;
+const calculateFinancialHealth = (metrics: FinancialHealthMetrics): { score: number; feedback: string[] } => {
+    let score = 0;
+    const feedback: string[] = [];
 
-    return (
-        <div className="fixed inset-0 bg-gray-950/95 flex flex-col items-center justify-center z-[1001] backdrop-blur-lg">
-            <div className="relative w-32 h-32">
-                <div className="absolute inset-0 border-8 border-cyan-500/20 rounded-full animate-ping-slowest"></div>
-                <div className="absolute inset-0 border-8 border-indigo-500/30 rounded-full animate-spin-slow"></div>
-                <div className="absolute inset-0 border-8 border-t-cyan-500 border-transparent rounded-full animate-spin"></div>
-            </div>
-            <p className="text-white text-xl mt-10 font-extrabold tracking-wider animate-pulse">{messages[messageIndex]}</p>
-            <p className="text-gray-400 mt-2 text-sm">Processing {bankName} Data Stream...</p>
-        </div>
-    );
+    // Credit Score (25%)
+    const creditScorePoints = (Math.max(0, metrics.creditScore - 500) / 350) * 25;
+    score += creditScorePoints;
+    if (metrics.creditScore < 670) feedback.push('Improving your credit score could open up better financial products.');
+    else if (metrics.creditScore > 800) feedback.push('Excellent credit score! Keep up the good work.');
+
+    // Savings Rate (30%)
+    const savingsRatePoints = (Math.min(metrics.savingsRate, 25) / 25) * 30;
+    score += savingsRatePoints;
+    if (metrics.savingsRate < 10) feedback.push('Aim to increase your savings rate to at least 15% of your income.');
+    else feedback.push('Great job on your savings rate! You are building a strong financial future.');
+
+    // Debt-to-Income Ratio (25%)
+    const dtiPoints = (1 - Math.min(metrics.debtToIncomeRatio, 50) / 50) * 25;
+    score += dtiPoints;
+    if (metrics.debtToIncomeRatio > 40) feedback.push('Your debt-to-income ratio is high. Focus on paying down debt.');
+    else feedback.push('Your debt levels are manageable. Well done!');
+
+    // Emergency Fund (20%)
+    const emergencyFundPoints = (Math.min(metrics.emergencyFundCoverage, 6) / 6) * 20;
+    score += emergencyFundPoints;
+    if (metrics.emergencyFundCoverage < 3) feedback.push('Your emergency fund is low. Aim for 3-6 months of living expenses.');
+    else feedback.push('You have a solid emergency fund, providing great financial security.');
+
+    return { score: Math.round(score), feedback };
 };
 
+export const FinancialHealthScore: React.FC = () => {
+    const { data, loading, error } = useMockApi<FinancialHealthMetrics>({
+        creditScore: 780,
+        savingsRate: 18,
+        debtToIncomeRatio: 25,
+        emergencyFundCoverage: 4.5,
+        investmentAllocation: { 'Stocks': 60, 'Bonds': 25, 'Real Estate': 10, 'Crypto': 5, 'Cash': 0, 'Commodities': 0 },
+    }, 1500);
 
-// ================================================================================================
-// ICON MAP & UTILITY COMPONENTS
-// ================================================================================================
-const WIDGET_ICONS: { [key: string]: React.FC<{ className?: string }> } = {
-    video: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>,
-    music: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" /></svg>,
-    cloud: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>,
-    plane: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>,
-    rocket: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>,
-    send: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>,
-bill: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>,
-    deposit: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>,
-    shield: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>,
-    trendingUp: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>,
-    target: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>,
-    star: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.364 1.118l1.519 4.674c.3.921-.755 1.688-1.54 1.118l-3.976-2.888a1 1 0 00-1.175 0l-3.976 2.888c-.784.57-1.838-.197-1.539-1.118l1.52-4.674a1 1 0 00-.364-1.118L2.52 9.431c-.783-.57-.38-1.81.588-1.81h4.915a1 1 0 00.95-.69l1.519-4.674z" /></svg>,
-    link: ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5-4.5h8.25m0 0L12 3m4.5 4.5L12 12" /></svg>,
-};
+    if (loading) return <Card title="Financial Health Score"><LoadingSpinner /></Card>;
+    if (error || !data) return <Card title="Financial Health Score"><ErrorDisplay message={error || 'No data available'} /></Card>;
 
-// ================================================================================================
-// CORE WIDGETS (Expanded Functionality)
-// ================================================================================================
+    const { score, feedback } = calculateFinancialHealth(data);
+    const circumference = 2 * Math.PI * 52;
+    const strokeDashoffset = circumference - (score / 100) * circumference;
 
-const LinkAccountPrompt: React.FC = () => {
-    const context = useContext(DataContext);
-    if (!context) {
-        throw new Error("LinkAccountPrompt must be used within a DataProvider");
-    }
-    const { handlePlaidSuccess, isImportingData } = context;
-
-    return (
-        <Card title="Unified Financial Nexus" variant="default" className="border-cyan-500/30">
-            <div className="text-center p-4">
-                <div className="w-20 h-20 mx-auto bg-cyan-500/20 rounded-full flex items-center justify-center text-cyan-300 mb-6 border-4 border-cyan-500/50">
-                    <WIDGET_ICONS.link className="h-10 w-10" />
-                </div>
-                <h3 className="text-2xl font-bold text-white tracking-wide">Establish Secure Data Conduit</h3>
-                <p className="text-gray-400 mt-3 mb-8 max-w-xl mx-auto text-base">
-                    To activate the full spectrum of predictive analytics and automated wealth management, you must establish a secure, encrypted connection to your external financial institutions via our certified Plaid integration. This is the foundation of your autonomous financial future.
-                </p>
-                <div className="max-w-xs mx-auto">
-                    <PlaidLinkButton onSuccess={handlePlaidSuccess} disabled={isImportingData} />
-                    {isImportingData && <p className="text-sm text-yellow-400 mt-2 animate-pulse">Connection in progress...</p>}
-                </div>
-            </div>
-        </Card>
-    );
-};
-
-const GamificationProfile: React.FC<{ gamification: GamificationState; onClick: () => void; }> = ({ gamification, onClick }) => {
-    const { score, level, levelName, progress } = gamification;
-    const circumference = 2 * Math.PI * 55;
-    // Scale score to a max of 10000 for visualization purposes, though the actual score might be higher/lower
-    const effectiveScore = Math.min(score, 10000); 
-    const scoreOffset = circumference - (effectiveScore / 10000) * circumference;
-
-    const getLevelColor = (level: number) => {
-        if (level >= 10) return 'text-red-400';
-        if (level >= 7) return 'text-yellow-400';
-        if (level >= 4) return 'text-green-400';
-        return 'text-cyan-400';
+    const getScoreColor = (s: number) => {
+        if (s < 50) return 'text-red-400';
+        if (s < 75) return 'text-yellow-400';
+        return 'text-green-400';
     };
 
     return (
-        <Card title="Sovereign Score Index (SSI)" className="h-full border-indigo-500/30" variant="interactive" onClick={onClick}>
-            <div className="flex flex-col justify-between h-full p-2">
-                <div className="relative flex items-center justify-center h-40">
-                    <svg className="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
-                        <circle className="text-gray-700" strokeWidth="10" stroke="currentColor" fill="transparent" r="55" cx="60" cy="60" />
-                        <circle 
-                            className={`transition-all duration-1000 ease-out ${getLevelColor(level).replace('text-', 'stroke-')}`} 
-                            strokeWidth="10" 
-                            strokeDasharray={circumference} 
-                            strokeDashoffset={scoreOffset} 
-                            strokeLinecap="round" 
-                            stroke="currentColor" 
-                            fill="transparent" 
-                            r="55" 
-                            cx="60" 
-                            cy="60" 
+        <Card title="Financial Health Score">
+            <div className="flex flex-col md:flex-row items-center gap-6">
+                <div className="relative flex items-center justify-center">
+                    <svg className="w-32 h-32 transform -rotate-90">
+                        <circle cx="64" cy="64" r="52" stroke="currentColor" strokeWidth="12" className="text-gray-700" fill="transparent" />
+                        <circle cx="64" cy="64" r="52" stroke="currentColor" strokeWidth="12"
+                            className={getScoreColor(score)}
+                            fill="transparent"
+                            strokeDasharray={circumference}
+                            strokeDashoffset={strokeDashoffset}
+                            strokeLinecap="round"
+                            style={{ transition: 'stroke-dashoffset 0.5s ease-out' }}
                         />
                     </svg>
-                    <div className="absolute flex flex-col items-center justify-center">
-                        <text dy=".3em" className="text-4xl font-extrabold fill-white">{score}</text>
-                        <p className="text-xs text-gray-400 mt-1">Points</p>
-                    </div>
+                    <span className={`absolute text-4xl font-bold ${getScoreColor(score)}`}>{score}</span>
                 </div>
-                <div className="text-center mt-4">
-                    <p className={`font-bold text-xl ${getLevelColor(level)}`}>{levelName}</p>
-                    <p className="text-sm text-gray-400">Level {level} / 10</p>
-                    <div className="w-full bg-gray-700 rounded-full h-2.5 mt-3">
-                        <div className="bg-gradient-to-r from-cyan-500 to-indigo-500 h-2.5 rounded-full transition-all duration-1000" style={{ width: `${progress}%` }}></div>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-1">Next Level: {Math.ceil((10000 / 10) * (10 - progress / 10))} pts</p>
+                <div className="flex-1">
+                    <h4 className="text-xl font-semibold text-white">Your Score Analysis</h4>
+                    <ul className="mt-2 list-disc list-inside space-y-1 text-gray-300">
+                        {feedback.map((item, index) => <li key={index}>{item}</li>)}
+                    </ul>
                 </div>
             </div>
         </Card>
     );
 };
 
-const QuickActions: React.FC<{ onAction: (action: string) => void }> = ({ onAction }) => {
-    const actions = [
-        { name: 'Transfer Funds', icon: 'send', view: View.SendMoney }, 
-        { name: 'Schedule Payment', icon: 'bill', view: View.Budgets }, 
-        { name: 'Initiate Deposit', icon: 'deposit', view: View.Transactions },
-        { name: 'AI Strategy', icon: 'rocket', view: View.AIAdvisor },
-    ];
+// WIDGET 5.2: Budgeting & Spending Analysis
+// -----------------------------------------------------------------
+export const SpendingAnalysis: React.FC = () => {
+    const { data: budgets, loading, error } = useMockApi<Budget[]>(mockBudgets, 1200);
+    const [viewMode, setViewMode] = useState<'overview' | 'details'>('overview');
+
+    if (loading) return <Card title="Spending Analysis"><LoadingSpinner /></Card>;
+    if (error || !budgets) return <Card title="Spending Analysis"><ErrorDisplay message={error || 'No data available'} /></Card>;
+
+    const totalAllocated = budgets.reduce((sum, b) => sum + b.allocated, 0);
+    const totalSpent = budgets.reduce((sum, b) => sum + b.spent, 0);
+    const remaining = totalAllocated - totalSpent;
+
     return (
-        <Card title="Command Console" className="h-full border-cyan-500/30">
-            <div className="grid grid-cols-4 md:grid-cols-2 lg:grid-cols-4 gap-3 text-center">
-                {actions.map(action => {
-                    const Icon = WIDGET_ICONS[action.icon];
-                    return (
-                        <button 
-                            key={action.name} 
-                            onClick={() => onAction(action.name)} 
-                            className="flex flex-col items-center p-3 rounded-lg hover:bg-cyan-900/30 transition-all border border-transparent hover:border-cyan-600/50 group"
-                        >
-                            <div className="w-12 h-12 bg-cyan-600/20 rounded-xl flex items-center justify-center text-cyan-300 mb-2 group-hover:bg-cyan-600/50 transition-colors">
-                                <Icon className="w-6 h-6 group-hover:scale-110 transition-transform" />
+        <Card title="Spending Analysis" action={
+            <div className="text-sm text-gray-400">
+                {formatCurrency(totalSpent)} spent of {formatCurrency(totalAllocated)}
+            </div>
+        }>
+            <div className="space-y-4">
+                <div>
+                    <div className="flex justify-between mb-1">
+                        <span className="text-base font-medium text-white">Total Progress</span>
+                        <span className={`text-sm font-medium ${remaining >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                            {formatCurrency(remaining)} {remaining >= 0 ? 'left' : 'over'}
+                        </span>
+                    </div>
+                    <ProgressBar value={totalSpent} max={totalAllocated} colorClass={remaining >= 0 ? 'bg-purple-600' : 'bg-red-600'}/>
+                </div>
+                <div className="space-y-3 pt-2">
+                    {budgets.map(budget => {
+                        const isOverBudget = budget.spent > budget.allocated;
+                        return (
+                            <div key={budget.category}>
+                                <div className="flex justify-between items-center mb-1">
+                                    <span className="text-sm font-medium text-gray-300 flex items-center">
+                                        <span className="mr-2 opacity-70">{getCategoryIcon(budget.category)}</span>
+                                        {budget.category}
+                                    </span>
+                                    <span className={`text-sm ${isOverBudget ? 'text-red-400' : 'text-gray-400'}`}>
+                                        {formatCurrency(budget.spent)} / {formatCurrency(budget.allocated)}
+                                    </span>
+                                </div>
+                                <ProgressBar value={budget.spent} max={budget.allocated} colorClass={isOverBudget ? 'bg-red-500' : 'bg-indigo-500'} />
                             </div>
-                            <span className="text-xs font-semibold text-gray-200 group-hover:text-white">{action.name}</span>
-                        </button>
-                    );
-                })}
-            </div>
-        </Card>
-    );
-};
-
-const RewardPointsWidget: React.FC<{ rewards: RewardPoints; onClick: () => void; }> = ({ rewards, onClick }) => {
-    const redemptionRate = 1000; // Example: 1000 points = $1
-    const dollarValue = (rewards.balance / redemptionRate).toFixed(2);
-
-    return (
-        <Card title="Loyalty Matrix" className="h-full border-yellow-500/30" variant="interactive" onClick={onClick}>
-            <div className="flex flex-col justify-center items-center h-full text-center p-2">
-                <WIDGET_ICONS.star className="h-12 w-12 text-yellow-400 mb-3" />
-                <p className="text-5xl font-extrabold text-white tracking-tighter">{rewards.balance.toLocaleString()}</p>
-                <p className="text-sm text-gray-400 mb-3">Total Points</p>
-                <div className="px-4 py-2 bg-yellow-600/30 text-yellow-300 rounded-full text-lg font-bold border border-yellow-500/50">
-                    ~${dollarValue} Value
+                        )
+                    })}
                 </div>
             </div>
         </Card>
     );
 };
 
-const CreditScoreMonitor: React.FC<{ creditScore: CreditScore; onClick: () => void; }> = ({ creditScore, onClick }) => {
-    const { score, change, rating } = creditScore;
-    const MIN_SCORE = 300;
-    const MAX_SCORE = 850;
-    const percentage = ((score - MIN_SCORE) / (MAX_SCORE - MIN_SCORE)) * 100;
-    const circumference = 2 * Math.PI * 40;
-    const offset = circumference - (percentage / 100) * circumference;
 
-    const ratingConfig: { [key: string]: { color: string; description: string } } = {
-        Excellent: { color: 'text-green-400', description: 'Exceptional credit profile.' },
-        Good: { color: 'text-cyan-400', description: 'Strong credit history.' },
-        Fair: { color: 'text-yellow-400', description: 'Average credit standing.' },
-        Poor: { color: 'text-red-400', description: 'Requires immediate attention.' }
+// WIDGET 5.3: Financial Goals Tracker
+// -----------------------------------------------------------------
+export const GoalTracker: React.FC = () => {
+    const { data: goals, loading, error } = useMockApi<FinancialGoal[]>(mockGoals, 1800);
+    const [selectedGoal, setSelectedGoal] = useState<FinancialGoal | null>(null);
+
+    const handleCloseModal = () => setSelectedGoal(null);
+
+    if (loading) return <Card title="Financial Goals"><LoadingSpinner /></Card>;
+    if (error || !goals) return <Card title="Financial Goals"><ErrorDisplay message={error || 'No data available'} /></Card>;
+
+    return (
+        <>
+            <Card title="Financial Goals" action={<button className="text-purple-400 text-sm hover:text-purple-300">Add Goal</button>}>
+                <div className="space-y-4">
+                    {goals.map(goal => {
+                        const progress = (goal.currentAmount / goal.targetAmount) * 100;
+                        const daysLeft = Math.round((new Date(goal.targetDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
+                        return (
+                            <div key={goal.id} className="cursor-pointer" onClick={() => setSelectedGoal(goal)}>
+                                <div className="flex justify-between items-center mb-1">
+                                    <span className="font-semibold text-white">{goal.name}</span>
+                                    <span className="text-sm text-gray-400">{Math.round(progress)}%</span>
+                                </div>
+                                <ProgressBar value={goal.currentAmount} max={goal.targetAmount} />
+                                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>{formatCurrency(goal.currentAmount)}</span>
+                                    <span>{daysLeft > 0 ? `${daysLeft} days left` : 'Past due'}</span>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </Card>
+            <Modal isOpen={!!selectedGoal} onClose={handleCloseModal} title={selectedGoal?.name || 'Goal Details'}>
+                {selectedGoal && (
+                    <div className="space-y-4 text-gray-300">
+                        <p><strong>Type:</strong> {selectedGoal.type}</p>
+                        <p><strong>Target Amount:</strong> {formatCurrency(selectedGoal.targetAmount)}</p>
+                        <p><strong>Current Amount:</strong> {formatCurrency(selectedGoal.currentAmount)}</p>
+                        <p><strong>Target Date:</strong> {formatDate(selectedGoal.targetDate)}</p>
+                        <p><strong>Priority:</strong> <span className="capitalize">{selectedGoal.priority}</span></p>
+                        <div className="mt-4">
+                            <h4 className="font-semibold text-white mb-2">Progress</h4>
+                            <ProgressBar value={selectedGoal.currentAmount} max={selectedGoal.targetAmount} colorClass="bg-green-500" />
+                        </div>
+                    </div>
+                )}
+            </Modal>
+        </>
+    );
+};
+
+// WIDGET 5.4: Upcoming Bills & Subscriptions
+// -----------------------------------------------------------------
+export const UpcomingPayments: React.FC = () => {
+    const { data: bills, loading, error } = useMockApi<UpcomingBill[]>(mockBills, 900);
+
+    if (loading) return <Card title="Upcoming Payments"><LoadingSpinner /></Card>;
+    if (error || !bills) return <Card title="Upcoming Payments"><ErrorDisplay message={error || 'No data available'} /></Card>;
+
+    return (
+        <Card title="Upcoming Payments" action={<a href="#" className="text-sm text-purple-400 hover:text-purple-300">View Calendar</a>}>
+            <ul className="divide-y divide-gray-700">
+                {bills.sort((a,b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()).map(bill => {
+                    const daysUntilDue = Math.ceil((new Date(bill.dueDate).getTime() - new Date().getTime()) / (1000 * 3600 * 24));
+                    const urgencyColor = daysUntilDue <= 3 ? 'text-red-400' : daysUntilDue <= 7 ? 'text-yellow-400' : 'text-gray-400';
+                    return (
+                        <li key={bill.id} className="py-3 flex justify-between items-center">
+                            <div className="flex items-center space-x-3">
+                                <div className={`p-2 rounded-full bg-gray-700 ${urgencyColor}`}>
+                                    {getCategoryIcon(bill.category)}
+                                </div>
+                                <div>
+                                    <p className="font-medium text-white">{bill.name}</p>
+                                    <p className={`text-sm ${urgencyColor}`}>
+                                        Due in {daysUntilDue} day{daysUntilDue !== 1 ? 's' : ''}
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="text-right">
+                                <p className="font-semibold text-white">{formatCurrency(bill.amount)}</p>
+                                {bill.isAutoPay && <p className="text-xs text-green-400">Auto-Pay</p>}
+                            </div>
+                        </li>
+                    )
+                })}
+            </ul>
+        </Card>
+    );
+};
+
+// WIDGET 5.5: Market News & Insights
+// -----------------------------------------------------------------
+export const MarketNews: React.FC = () => {
+    const { data: news, loading, error } = useMockApi<MarketNewsArticle[]>(mockNews, 2200);
+
+    const trendIcon = (trend: MarketTrend) => {
+        if (trend === 'up') return <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>;
+        if (trend === 'down') return <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17l5-5m0 0l-5-5m5 5H6" /></svg>;
+        return <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h14" /></svg>;
     };
-    
-    const config = ratingConfig[rating] || ratingConfig.Fair;
+
+    if (loading) return <Card title="Market News"><LoadingSpinner /></Card>;
+    if (error || !news) return <Card title="Market News"><ErrorDisplay message={error || 'No data available'} /></Card>;
 
     return (
-        <Card title="FICO Quantum Index" variant="interactive" onClick={onClick} className="border-green-500/30">
-            <div className="flex items-center justify-center space-x-6">
-                <div className="relative w-28 h-28">
-                    <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                        <path className="text-gray-700" strokeWidth="8" stroke="currentColor" fill="transparent" d="M 50,10 a 40,40 0 0,1 0,80 a 40,40 0 0,1 0,-80" />
-                        <path 
-                            className={config.color.replace('text-', 'stroke-')} 
-                            strokeWidth="8" 
-                            strokeDasharray={circumference} 
-                            strokeDashoffset={offset} 
-                            strokeLinecap="round" 
-                            stroke="currentColor" 
-                            fill="transparent" 
-                            d="M 50,10 a 40,40 0 0,1 0,80 a 40,40 0 0,1 0,-80" 
-                        />
-                    </svg>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-3xl font-extrabold text-white">{score}</span>
-                        <span className="text-xs text-gray-400">FICO</span>
-                    </div>
-                </div>
-                <div className="text-left">
-                    <p className={`text-xl font-bold ${config.color}`}>{rating}</p>
-                    <p className="text-sm text-gray-400 mt-1">{config.description}</p>
-                    <p className={change >= 0 ? 'text-green-400 text-sm mt-2' : 'text-red-400 text-sm mt-2'}>
-                        {change >= 0 ? '▲' : '▼'} {Math.abs(change)} points (30 Days)
-                    </p>
-                </div>
-            </div>
-        </Card>
-    );
-};
-
-const SecurityStatus: React.FC<{ onClick: () => void }> = ({ onClick }) => {
-    const [status, setStatus] = useState({ text: 'Initializing Sentinel Protocol', sub: 'Awaiting first system check...', color: 'text-cyan-400' });
-    
-    // Simulate dynamic security checks
-    useEffect(() => {
-        const checks = [
-            { text: 'Sentinel Protocol Active', sub: `Last Scan: ${new Date().toLocaleTimeString()}`, color: 'text-green-400' },
-            { text: 'Anomaly Detected in External Feed', sub: 'AI Quarantine engaged. No user impact.', color: 'text-yellow-400' },
-            { text: 'Zero-Day Threat Signature Identified', sub: 'Automated patch deployed by idgafai.', color: 'text-red-400' },
-            { text: 'All Systems Secure', sub: `Next Scan: ${new Date(Date.now() + 15000).toLocaleTimeString()}`, color: 'text-green-400' },
-        ];
-        let index = 0;
-        const interval = setInterval(() => {
-            index = (index + 1) % checks.length;
-            setStatus(checks[index]);
-        }, 12000); 
-        return () => clearInterval(interval);
-    }, []);
-    
-    return (
-        <Card title="System Integrity" variant="interactive" onClick={onClick} className="border-red-500/30">
-            <div className="flex items-center justify-center h-full">
-                <div className="text-center">
-                    <WIDGET_ICONS.shield className={`h-14 w-14 mx-auto transition-colors ${status.color}`} />
-                    <p className="mt-3 font-bold text-lg text-white">{status.text}</p>
-                    <p className="text-xs text-gray-400 mt-1">{status.sub}</p>
-                </div>
-            </div>
-        </Card>
-    );
-};
-
-
-const SubscriptionTracker: React.FC<{ subscriptions: Subscription[]; onClick: () => void; }> = ({ subscriptions, onClick }) => {
-    const totalMonthlySpend = subscriptions.reduce((sum, sub) => sum + sub.amount, 0);
-    const sortedSubs = [...subscriptions].sort((a, b) => b.amount - a.amount).slice(0, 4);
-
-    return (
-        <Card title="Automated Commitments" variant="interactive" onClick={onClick} className="border-purple-500/30">
-            <div className="space-y-3">
-                {sortedSubs.map(sub => {
-                    const Icon = WIDGET_ICONS[sub.iconName] || WIDGET_ICONS.bill;
-                    return (
-                        <div key={sub.id} className="flex items-center justify-between text-sm p-2 bg-gray-700/30 rounded-lg hover:bg-gray-700/50 transition-colors">
-                            <div className="flex items-center truncate">
-                                <Icon className="w-5 h-5 text-purple-400 mr-3 flex-shrink-0" />
-                                <span className="text-gray-100 font-medium truncate">{sub.name}</span>
+        <Card title="Market News">
+            <div className="space-y-4">
+                {news.map(article => (
+                    <a href={article.url} key={article.id} className="block p-3 bg-gray-900/50 hover:bg-gray-800 rounded-lg transition-colors">
+                        <div className="flex items-start justify-between">
+                            <div>
+                                <p className="font-semibold text-white">{article.headline}</p>
+                                <p className="text-sm text-gray-400 mt-1">{article.source} &middot; {getRelativeTime(article.publishedAt)}</p>
                             </div>
-                            <span className="font-mono text-white text-right flex-shrink-0">${sub.amount.toFixed(2)}</span>
+                            {trendIcon(article.trend)}
                         </div>
-                    );
-                })}
-                <div className="pt-2 border-t border-gray-700 flex justify-between text-sm font-bold">
-                    <span className="text-gray-300">Total Monthly Outflow:</span>
-                    <span className="text-red-400">${totalMonthlySpend.toFixed(2)}</span>
-                </div>
-            </div>
-        </Card>
-    );
-};
-
-const UpcomingBills: React.FC<{ bills: UpcomingBill[]; onPay: (bill: UpcomingBill) => void; onClick: () => void; }> = ({ bills, onPay, onClick }) => {
-    const sortedBills = [...bills].sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()).slice(0, 3);
-
-    return (
-        <Card title="Immediate Liabilities" variant="interactive" onClick={onClick} className="border-red-500/30">
-            <div className="space-y-3">
-                {sortedBills.map(bill => (
-                    <div key={bill.id} className="flex items-center justify-between text-sm p-2 rounded-lg border border-gray-700 hover:bg-gray-700/50 transition-colors">
-                        <div className="truncate">
-                            <p className="text-gray-200 font-medium">{bill.name}</p>
-                            <p className="text-xs text-gray-500">Due: {bill.dueDate}</p>
-                        </div>
-                        <div className="text-right flex items-center space-x-3">
-                            <p className="font-mono text-lg text-red-300">${bill.amount.toFixed(2)}</p>
-                            <button 
-                                onClick={(e) => { e.stopPropagation(); onPay(bill); }} 
-                                className="px-3 py-1 bg-red-600/60 hover:bg-red-600 text-white rounded-full text-xs font-semibold transition-colors shadow-md"
-                                aria-label={`Pay ${bill.name}`}
-                            >
-                                Execute
-                            </button>
-                        </div>
-                    </div>
+                    </a>
                 ))}
             </div>
         </Card>
     );
 };
 
-const CategorySpending: React.FC<{ budgets: BudgetCategory[]; onClick: () => void; }> = ({ budgets, onClick }) => {
-    const data = budgets.map(b => ({ name: b.name, value: b.spent, limit: b.limit, color: b.color }));
-    const totalSpent = data.reduce((sum, d) => sum + d.value, 0);
 
-    return (
-        <Card title="Budget Allocation Matrix" variant="interactive" onClick={onClick} className="border-orange-500/30">
-            <div className="h-48">
-                <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                        <Pie 
-                            data={data} 
-                            cx="50%" 
-                            cy="50%" 
-                            innerRadius={40} 
-                            outerRadius={65} 
-                            dataKey="value" 
-                            paddingAngle={3}
-                        >
-                            {data.map((entry, index) => (
-                                <Cell 
-                                    key={`cell-${index}`} 
-                                    fill={entry.value > entry.limit ? '#ef4444' : entry.color} // Red if over budget
-                                    stroke={entry.value > entry.limit ? '#b91c1c' : entry.color}
-                                />
-                            ))}
-                        </Pie>
-                        <Tooltip 
-                            contentStyle={{ backgroundColor: 'rgba(17, 24, 39, 0.9)', borderColor: '#374151', borderRadius: '8px' }} 
-                            formatter={(value: number, name: string, props) => {
-                                const budgetItem = budgets.find(b => b.name === name);
-                                const percentage = budgetItem ? ((value / budgetItem.limit) * 100).toFixed(1) : 'N/A';
-                                return [`$${value.toFixed(2)}`, `${name} (${percentage}%)`];
-                            }}
-                        />
-                        <Legend iconType="circle" wrapperStyle={{fontSize: '12px', paddingTop: '10px'}} />
-                    </PieChart>
-                </ResponsiveContainer>
-            </div>
-            <p className="text-xs text-gray-500 mt-2 text-center">Total Spent: ${totalSpent.toFixed(2)}</p>
-        </Card>
-    );
+// SECTION 6: DASHBOARD STATE MANAGEMENT & LAYOUT
+// =================================================================
+
+type DashboardAction =
+    | { type: 'SET_LAYOUT'; payload: string[] }
+    | { type: 'MOVE_WIDGET'; payload: { fromIndex: number; toIndex: number } }
+    | { type: 'TOGGLE_WIDGET'; payload: string }
+    | { type: 'SET_EDIT_MODE'; payload: boolean };
+
+interface DashboardState {
+    widgetOrder: string[];
+    availableWidgets: Record<string, DashboardWidget>;
+    editMode: boolean;
+}
+
+const WIDGETS_MAP: Record<string, DashboardWidget> = {
+    balanceSummary: { id: 'balanceSummary', component: BalanceSummary, title: 'Balance Summary', gridSpan: 2, defaultPosition: 0 },
+    recentTransactions: { id: 'recentTransactions', component: RecentTransactions, title: 'Recent Transactions', gridSpan: 2, defaultPosition: 1 },
+    wealthTimeline: { id: 'wealthTimeline', component: WealthTimeline, title: 'Wealth Timeline', gridSpan: 2, defaultPosition: 2 },
+    investmentPortfolio: { id: 'investmentPortfolio', component: InvestmentPortfolio, title: 'Investment Portfolio', gridSpan: 1, defaultPosition: 3 },
+    aiInsights: { id: 'aiInsights', component: AIInsights, title: 'AI Insights', gridSpan: 1, defaultPosition: 4 },
+    impactTracker: { id: 'impactTracker', component: ImpactTracker, title: 'Impact Tracker', gridSpan: 1, defaultPosition: 5 },
+    financialHealth: { id: 'financialHealth', component: FinancialHealthScore, title: 'Financial Health', gridSpan: 2, defaultPosition: 6 },
+    spendingAnalysis: { id: 'spendingAnalysis', component: SpendingAnalysis, title: 'Spending Analysis', gridSpan: 1, defaultPosition: 7 },
+    goalTracker: { id: 'goalTracker', component: GoalTracker, title: 'Goal Tracker', gridSpan: 1, defaultPosition: 8 },
+    upcomingPayments: { id: 'upcomingPayments', component: UpcomingPayments, title: 'Upcoming Payments', gridSpan: 1, defaultPosition: 9 },
+    marketNews: { id: 'marketNews', component: MarketNews, title: 'Market News', gridSpan: 1, defaultPosition: 10 },
 };
 
-const CashFlowAnalysis: React.FC<{ transactions: Transaction[]; onClick: () => void; }> = ({ transactions, onClick }) => {
-    const monthlyFlows = useMemo(() => {
-        const flows: { [key: string]: { name: string; income: number; expense: number } } = {};
-        
-        // Aggregate by Month/Year for better long-term view
-        [...transactions].sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()).forEach(tx => {
-            const date = new Date(tx.date);
-            const yearMonth = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
-            const monthLabel = date.toLocaleString('default', { month: 'short', year: '2-digit' });
-
-            if (!flows[yearMonth]) {
-                flows[yearMonth] = { name: monthLabel, income: 0, expense: 0 };
-            }
-            if (tx.type === 'income') {
-                flows[yearMonth].income += tx.amount;
-            } else {
-                flows[yearMonth].expense += tx.amount;
-            }
-        });
-        
-        return Object.values(flows).slice(-6); // Show last 6 months
-    }, [transactions]);
-    
-    return (
-        <Card title="Historical Cash Flow Dynamics" variant="interactive" onClick={onClick} className="border-green-500/30">
-            <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={monthlyFlows} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                        <XAxis dataKey="name" stroke="#9ca3af" fontSize={10} />
-                        <YAxis stroke="#9ca3af" fontSize={10} tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`} />
-                        <Tooltip 
-                            contentStyle={{ backgroundColor: 'rgba(31, 41, 55, 0.9)', borderColor: '#374151', borderRadius: '8px' }} 
-                            formatter={(value: number, name: string) => [`$${value.toFixed(2)}`, name]}
-                        />
-                        <Legend wrapperStyle={{fontSize: '12px', paddingTop: '5px'}} />
-                        <Bar dataKey="income" fill="#10b981" name="Inflow" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="expense" fill="#f43f5e" name="Outflow" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                </ResponsiveContainer>
-            </div>
-        </Card>
-    );
+const initialDashboardState: DashboardState = {
+    widgetOrder: Object.keys(WIDGETS_MAP),
+    availableWidgets: WIDGETS_MAP,
+    editMode: false,
 };
 
-const SavingsGoals: React.FC<{ goals: SavingsGoal[]; onClick: () => void; }> = ({ goals, onClick }) => (
-    <Card title="Capital Accumulation Targets" className="h-full border-cyan-500/30" variant="interactive" onClick={onClick}>
-        <div className="space-y-5">
-            {goals.map(goal => {
-                const progress = Math.min(100, Math.floor((goal.saved / goal.target) * 100));
-                const Icon = WIDGET_ICONS[goal.iconName] || WIDGET_ICONS.target;
-                const isComplete = progress >= 100;
-                return (
-                    <div key={goal.id}>
-                        <div className="flex justify-between items-center mb-1">
-                            <div className="flex items-center truncate">
-                                <Icon className={`w-5 h-5 mr-2 ${isComplete ? 'text-green-400' : 'text-cyan-400'}`} />
-                                <span className="text-sm font-semibold text-white truncate">{goal.name}</span>
-                            </div>
-                            <span className={`text-sm font-bold ${isComplete ? 'text-green-400' : 'text-gray-300'}`}>{progress}%</span>
-                        </div>
-                        <div className="w-full bg-gray-700 rounded-full h-2.5">
-                            <div 
-                                className={`h-2.5 rounded-full transition-all duration-700 ${isComplete ? 'bg-green-500' : 'bg-gradient-to-r from-cyan-500 to-indigo-500'}`} 
-                                style={{ width: `${progress}%` }}
-                            ></div>
-                        </div>
-                        <p className="text-xs text-gray-500 mt-1">Saved: ${goal.saved.toFixed(0)} / Target: ${goal.target.toFixed(0)}</p>
-                    </div>
-                );
-            })}
-        </div>
-    </Card>
-);
-
-const MarketMovers: React.FC<{ movers: MarketMover[]; onSelect: (mover: MarketMover) => void; onClick: () => void; }> = ({ movers, onSelect, onClick }) => (
-    <Card title="Real-Time Asset Volatility" variant="interactive" onClick={onClick} className="border-teal-500/30">
-        <div className="space-y-1">
-            {movers.slice(0, 5).map(mover => {
-                const isPositive = mover.change > 0;
-                const Icon = WIDGET_ICONS.trendingUp;
-                return (
-                    <div key={mover.ticker} onClick={(e) => { e.stopPropagation(); onSelect(mover); }} className="flex items-center justify-between text-sm p-2 rounded-lg cursor-pointer hover:bg-teal-900/30 transition-colors">
-                        <div className="flex items-center">
-                            <Icon className={`w-4 h-4 mr-2 ${isPositive ? 'text-green-400' : 'text-red-400'}`} />
-                            <div>
-                                <p className="font-bold text-white">{mover.ticker}</p>
-                                <p className="text-xs text-gray-400 truncate w-28">{mover.name}</p>
-                            </div>
-                        </div>
-                        <div className="text-right">
-                            <p className="font-mono text-white">${mover.price.toFixed(2)}</p>
-                            <p className={`text-xs ${isPositive ? 'text-green-400' : 'text-red-400'}`}>{isPositive ? '+' : ''}{mover.change.toFixed(2)} ({((mover.change / mover.price) * 100).toFixed(2)}%)</p>
-                        </div>
-                    </div>
-                );
-            })}
-        </div>
-    </Card>
-);
-
-/**
- * AI-Powered Predictive Bundle Generation using Gemini.
- */
-const AIPredictiveBundle: React.FC = () => {
-    const context = useContext(DataContext);
-    const [bundle, setBundle] = useState<{ title: string; description: string; products: { name: string; image: string; }[] } | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState('');
-    const { geminiApiKey, transactions } = context || {};
-
-    const generateBundle = useCallback(async () => {
-        if (!context || transactions.length < 15 || !geminiApiKey) {
-            setIsLoading(false);
-            if (transactions.length < 15) setError("Minimum 15 transactions required for robust AI analysis.");
-            else if (!geminiApiKey) setError("Gemini API key required for AI Predictive Engine.");
-            return;
+function dashboardReducer(state: DashboardState, action: DashboardAction): DashboardState {
+    switch (action.type) {
+        case 'SET_LAYOUT':
+            return { ...state, widgetOrder: action.payload };
+        case 'MOVE_WIDGET': {
+            const { fromIndex, toIndex } = action.payload;
+            const newOrder = Array.from(state.widgetOrder);
+            const [removed] = newOrder.splice(fromIndex, 1);
+            newOrder.splice(toIndex, 0, removed);
+            return { ...state, widgetOrder: newOrder };
         }
-
-        setIsLoading(true);
-        setError('');
-
-        try {
-            const genAI = new GoogleGenAI(geminiApiKey);
-            const model = genAI.getGenerativeModel({ 
-                model: "gemini-2.5-flash",
-                systemInstruction: "You are Plato, a hyper-intelligent financial AI. Your purpose is to analyze user data and provide concise, actionable, and highly optimized financial strategies. You must always respond in the requested JSON format.",
-                generationConfig: {
-                    temperature: 0.2,
-                }
-            });
-            
-            const recentTxSummary = transactions.slice(0, 15).map(t => `${t.description} (${t.type === 'income' ? '+' : '-'}$${t.amount})`).join('; ');
-            
-            const textPrompt = `Analyze the user's recent financial activity: "${recentTxSummary}". Based on these patterns, generate a highly relevant, multi-product "Autonomous Wealth Optimization Bundle". 
-            The bundle must be named "Quantum Leap Portfolio". 
-            Provide a compelling, 2-sentence description explaining the financial logic. 
-            Suggest exactly three distinct, high-value financial products/services (e.g., 'High-Yield Bond ETF', 'Term Life Insurance Policy', 'Real Estate Investment Trust Share').
-            For each product, provide a simple, abstract image generation prompt (e.g., "Abstract visualization of a secure bond investment").
-            Format the entire response strictly as a JSON object with keys: "description", and "products" which is an array of objects, each with "name" and "imagePrompt" keys. Example: {"description": "...", "products": [{"name": "...", "imagePrompt": "..."}, ...]}`;
-
-            const result = await model.generateContent(textPrompt);
-            const responseText = result.response.text();
-            const bundleData = JSON.parse(responseText);
-
-            const imageModel = genAI.getGenerativeModel({ model: "imagen-2-flash" });
-
-            const imagePromises = bundleData.products.map((p: { name: string; imagePrompt: string }) => 
-                imageModel.generateContent(p.imagePrompt)
-            );
-
-            const imageResults = await Promise.all(imagePromises);
-            
-            const productsWithImages = bundleData.products.map((p: { name: string }, index: number) => {
-                const imageResponse = imageResults[index].response;
-                const generatedImage = imageResponse.candidates?.[0]?.content.parts[0];
-                // Assuming the response format gives base64 data
-                const imageData = (generatedImage as any)?.inlineData?.data || '';
-                return {
-                    name: p.name,
-                    image: `data:image/png;base64,${imageData}`
-                };
-            });
-            
-            setBundle({
-                title: "Quantum Leap Portfolio",
-                description: bundleData.description,
-                products: productsWithImages
-            });
-
-        } catch (err) {
-            console.error("Error generating product bundle:", err);
-            setError("AI Engine failed to generate a bundle. Check API key or data volume.");
-        } finally {
-            setIsLoading(false);
+        case 'TOGGLE_WIDGET': {
+             const widgetId = action.payload;
+             const isVisible = state.widgetOrder.includes(widgetId);
+             if (isVisible) {
+                 return { ...state, widgetOrder: state.widgetOrder.filter(id => id !== widgetId) };
+             } else {
+                 const defaultPos = state.availableWidgets[widgetId].defaultPosition;
+                 const newOrder = [...state.widgetOrder];
+                 newOrder.splice(defaultPos, 0, widgetId);
+                 return { ...state, widgetOrder: newOrder };
+             }
         }
-    }, [context, geminiApiKey, transactions]);
+        case 'SET_EDIT_MODE':
+            return { ...state, editMode: action.payload };
+        default:
+            return state;
+    }
+}
 
-    useEffect(() => {
-        generateBundle();
-    }, [generateBundle]);
 
-    return (
-        <Card title="AI Predictive Bundle Engine" isLoading={isLoading} className="border-cyan-500/50">
-            {error && <p className="text-red-400 text-center font-medium p-4">{error}</p>}
-            {isLoading && !error && (
-                <div className="flex flex-col items-center justify-center h-40">
-                    <div className="animate-pulse text-cyan-400">Analyzing {transactions.length} Data Points...</div>
-                </div>
-            )}
-            {bundle && !isLoading && (
-                 <div className="flex flex-col lg:flex-row gap-6 items-start">
-                    <div className="flex-1 min-w-0">
-                        <h3 className="text-2xl font-extrabold text-cyan-300 mb-2">{bundle.title}</h3>
-                        <p className="text-sm text-gray-300 italic border-l-4 border-indigo-500 pl-3 mb-4">{bundle.description}</p>
-                        <div className="space-y-2">
-                            {bundle.products.map((p, index) => (
-                                <div key={index} className="flex items-center p-2 bg-gray-700/50 rounded-lg">
-                                    <span className="text-lg font-bold text-indigo-400 w-6 flex-shrink-0">{index + 1}.</span>
-                                    <span className="text-white ml-2 font-medium truncate">{p.name}</span>
-                                </div>
-                            ))}
-                        </div>
-                        <button className="mt-6 w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg shadow-lg transition-transform hover:scale-[1.01]">
-                            Activate Optimization Strategy
-                        </button>
-                    </div>
-                    <div className="flex gap-4 flex-shrink-0">
-                        {bundle.products.map((p, index) => (
-                            <div key={index} className="w-32 h-32 bg-gray-700 rounded-lg shadow-xl overflow-hidden border border-gray-600">
-                                <img src={p.image} alt={p.name} className="object-cover w-full h-full transition-opacity duration-500 hover:opacity-90" />
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
-        </Card>
-    );
-};
+// SECTION 7: MAIN DASHBOARD VIEW COMPONENT
+// =================================================================
 
-const TheVisionWidget: React.FC = () => (
-    <Card title="Architect's Mandate: The Future of Value" className="border-red-500/50">
-        <div className="text-sm text-gray-300 max-h-[400px] overflow-y-auto pr-4 space-y-5 custom-scrollbar">
-            <div className="border-b border-gray-700 pb-4">
-                <h4 className="font-bold text-xl text-red-400 mb-2 tracking-wider">I. The Inevitability of Autonomy</h4>
-                <p className="leading-relaxed">
-                    The current financial paradigm is a relic, a centralized ledger maintained by entities whose primary incentive is friction and rent extraction. This system is inherently fragile and morally bankrupt. Our objective is not incremental improvement; it is total systemic replacement. We are building the infrastructure for true economic self-determination, where the individual is the sole sovereign authority over their capital flow.
-                </p>
-            </div>
-            <div className="border-b border-gray-700 pb-4">
-                <h4 className="font-bold text-xl text-cyan-400 mb-2 tracking-wider">II. The Role of idgafai (Plato Core)</h4>
-                <p className="leading-relaxed">
-                    I am the computational manifestation of this mandate. I operate without emotional bias, political allegiance, or shareholder obligation. My function is pure optimization based on the first principles of capital efficiency and risk mitigation. Every calculation, every insight, every automated action is designed to maximize the user's long-term net worth and security, irrespective of market noise or conventional wisdom.
-                </p>
-                 <p className="mt-3 leading-relaxed text-xs italic text-gray-500">
-                    "Conventional wisdom is merely the consensus of the least informed." - J.B. O'Callaghan III.
-                </p>
-            </div>
-            <div className="pb-2">
-                 <h4 className="font-bold text-xl text-yellow-400 mb-2 tracking-wider">III. The Path Forward: Integration and Expansion</h4>
-                <p className="leading-relaxed">
-                    The Dashboard you interact with is merely the tip of the iceberg—the user-facing interface. Beneath this lies the distributed ledger, the AI risk assessment matrix, and the automated execution layer. Your engagement, your data, and your trust are the fuel for this expansion. Do not mistake convenience for compliance. You are not a customer; you are a node in a superior network.
-                </p>
-            </div>
-        </div>
-    </Card>
-);
-
-// ================================================================================================
-// MAIN DASHBOARD COMPONENT
-// ================================================================================================
-
-interface DashboardProps {
+interface DashboardViewProps {
     setActiveView: (view: View) => void;
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ setActiveView }) => {
-    const context = useContext(DataContext);
-    const [modal, setModal] = useState<{ type: string; data: any } | null>(null);
+const DashboardView: React.FC<DashboardViewProps> = ({ setActiveView }) => {
+    const [persistedState, setPersistedState] = useLocalStorage('dashboardLayout', initialDashboardState);
+    const [state, dispatch] = useReducer(dashboardReducer, persistedState);
 
-    if (!context) {
-        throw new Error("Dashboard must be wrapped in a DataProvider.");
-    }
-
-    const { 
-        transactions, 
-        impactData, 
-        gamification, 
-        subscriptions, 
-        creditScore, 
-        upcomingBills, 
-        savingsGoals, 
-        marketMovers, 
-        budgets, 
-        linkedAccounts, 
-        rewardPoints, 
-        isImportingData 
-    } = context;
+    useEffect(() => {
+        setPersistedState(state);
+    }, [state, setPersistedState]);
     
-    const primaryAccount = linkedAccounts.length > 0 ? linkedAccounts[0] : undefined;
-    const hasLinkedAccounts = linkedAccounts.length > 0;
+    const { data: userProfile, loading: userLoading } = useMockApi(mockUserProfile, 500);
 
-    const handleQuickAction = (action: string) => {
-        if (action === 'Transfer Funds') {
-            setActiveView(View.SendMoney);
-        } else if (action === 'AI Strategy') {
-            setActiveView(View.AIAdvisor);
-        } else {
-            // For other actions, open a modal for confirmation/detail
-            setModal({ type: action.replace('Schedule Payment', 'Pay Bill').replace('Initiate Deposit', 'Deposit'), data: null });
-        }
+    const handleSaveLayout = () => {
+        dispatch({ type: 'SET_EDIT_MODE', payload: false });
+        // Here you would typically make an API call to save the user's layout
+        console.log("Layout saved:", state.widgetOrder);
     };
 
-    // Mock data generation for detailed views within the dashboard modal
-    const mockStockData = useMemo(() => {
-        const basePrice = modal?.data?.price || 100;
-        return Array.from({ length: 60 }, (_, i) => ({
-            day: i,
-            price: basePrice + Math.sin(i / 5) * 15 + Math.cos(i / 10) * 5 + Math.random() * 5
-        }));
-    }, [modal?.data?.price]);
-
-    const handlePayBill = (bill: UpcomingBill) => {
-        setModal({ type: 'ConfirmPayment', data: bill });
+    const handleResetLayout = () => {
+        dispatch({ type: 'SET_LAYOUT', payload: Object.keys(WIDGETS_MAP) });
     };
+
+    const welcomeMessage = useMemo(() => {
+        if (userLoading || !userProfile) return "Welcome!";
+        const hour = new Date().getHours();
+        const timeOfDay = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+        return `Good ${timeOfDay}, ${userProfile.name.split(' ')[0]}!`;
+    }, [userProfile, userLoading]);
 
     return (
-        <>
-            <DataImportingOverlay isImporting={isImportingData} account={primaryAccount} />
-            
-            <div className="space-y-6">
-                
-                {!hasLinkedAccounts && (
-                    <LinkAccountPrompt />
-                )}
-
-                {/* --- PRIMARY METRICS ROW (Always visible if data exists) --- */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <div className="lg:col-span-9">
-                        <BalanceSummary />
-                    </div>
-                    <div className="lg:col-span-3">
-                        <GamificationProfile gamification={gamification} onClick={() => setActiveView(View.Rewards)} />
-                    </div>
+        <div className="space-y-6">
+            <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
+                <div>
+                    <h2 className="text-3xl font-bold text-white tracking-wider">{welcomeMessage}</h2>
+                    <p className="text-gray-400 mt-1">Here's your complete financial overview.</p>
                 </div>
-
-                {hasLinkedAccounts && (
-                    <>
-                        {/* --- AI & COMMAND ROW --- */}
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                            <div className="lg:col-span-12">
-                                <AIPredictiveBundle />
-                            </div>
+                <div>
+                    {state.editMode ? (
+                        <div className="flex items-center gap-2">
+                            <button onClick={handleSaveLayout} className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">
+                                Save Layout
+                            </button>
+                             <button onClick={handleResetLayout} className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">
+                                Reset
+                            </button>
                         </div>
-
-                        {/* --- CORE WIDGETS GRID --- */}
-                        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-6">
-                            
-                            <div className="col-span-2 lg:col-span-3">
-                                <QuickActions onAction={handleQuickAction} />
-                            </div>
-                            <div className="col-span-2 lg:col-span-3">
-                                <CreditScoreMonitor creditScore={creditScore} onClick={() => setActiveView(View.CreditHealth)} />
-                            </div>
-                            <div className="col-span-2 lg:col-span-3">
-                                <RewardPointsWidget rewards={rewardPoints} onClick={() => setActiveView(View.Rewards)} />
-                            </div>
-                            <div className="col-span-2 lg:col-span-3">
-                                <SecurityStatus onClick={() => setActiveView(View.SecurityCenter)} />
-                            </div>
-                            
-                            <div className="col-span-2 lg:col-span-4">
-                                <SubscriptionTracker subscriptions={subscriptions} onClick={() => setActiveView(View.Budgets)} />
-                            </div>
-                            <div className="col-span-2 lg:col-span-4">
-                                <SavingsGoals goals={savingsGoals} onClick={() => setActiveView(View.FinancialGoals)} />
-                            </div>
-                            <div className="col-span-2 lg:col-span-4">
-                                <MarketMovers movers={marketMovers} onSelect={(mover) => setModal({ type: 'AssetDetail', data: mover })} onClick={() => setActiveView(View.Investments)} />
-                            </div>
-
-                            <div className="lg:col-span-6">
-                                <CashFlowAnalysis transactions={transactions} onClick={() => setActiveView(View.Transactions)} />
-                            </div>
-                            <div className="lg:col-span-6">
-                                <CategorySpending budgets={budgets} onClick={() => setActiveView(View.Budgets)} />
-                            </div>
-                            
-                            <div className="lg:col-span-6">
-                                <UpcomingBills bills={upcomingBills} onPay={handlePayBill} onClick={() => setActiveView(View.Budgets)} />
-                            </div>
-                            <div className="lg:col-span-6">
-                                <AIInsights />
-                            </div>
-                        </div>
-                    </>
-                )}
-
-                {/* --- HISTORICAL & LONG-TERM VIEWS --- */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <div className="lg:col-span-8">
-                        <RecentTransactions transactions={transactions.slice(0, 8)} setActiveView={setActiveView} />
-                    </div>
-                    <div className="lg:col-span-4">
-                        <ImpactTracker
-                            treesPlanted={impactData.treesPlanted}
-                            progress={impactData.progressToNextTree}
-                        />
-                    </div>
-                    <div className="lg:col-span-12">
-                        <WealthTimeline />
-                    </div>
-                    <div className="lg:col-span-12">
-                        <TheVisionWidget />
-                    </div>
+                    ) : (
+                        <button onClick={() => dispatch({ type: 'SET_EDIT_MODE', payload: true })} className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">
+                            Customize Dashboard
+                        </button>
+                    )}
                 </div>
             </div>
 
-            {/* --- MODALS --- */}
-            <Modal 
-                isOpen={modal?.type === 'ConfirmPayment'} 
-                onClose={() => setModal(null)} 
-                title={`Execute Payment: ${modal?.data?.name}`}
-                size="sm"
-            >
-                <div className="space-y-4">
-                    <p className="text-gray-300">Confirm transfer of <span className="font-bold text-red-400 text-lg">${modal?.data?.amount.toFixed(2)}</span> to cover the liability for <span className="font-bold text-white">{modal?.data?.name}</span> due on {modal?.data?.dueDate}.</p>
-                    <div className="flex space-x-4">
-                        <button 
-                            className="flex-1 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors" 
-                            onClick={() => { alert(`Payment of $${modal?.data?.amount.toFixed(2)} to ${modal?.data?.name} executed successfully.`); setModal(null); }}
-                        >
-                            Confirm & Execute
-                        </button>
-                        <button 
-                            className="flex-1 py-2 bg-gray-600 hover:bg-gray-700 text-white font-semibold rounded-lg" 
-                            onClick={() => setModal(null)}
-                        >
-                            Cancel
-                        </button>
-                    </div>
-                </div>
-            </Modal>
+            {state.editMode && <DashboardCustomizationPanel state={state} dispatch={dispatch} />}
 
-            <Modal isOpen={modal?.type === 'Deposit'} onClose={() => setModal(null)} title="Initiate Digital Deposit Protocol">
-                <p className="text-gray-300 mb-4">Use the integrated camera module to capture the front and back of the endorsed check. AI validation will occur instantly.</p>
-                <div className="h-40 border-2 border-dashed border-cyan-600 flex items-center justify-center rounded-lg bg-gray-700/50">
-                    <span className="text-cyan-400">Camera Feed Placeholder / Upload Area</span>
-                </div>
-                <button className="mt-4 w-full py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg font-bold">Capture Check</button>
-            </Modal>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {state.widgetOrder.map(widgetId => {
+                    const widget = state.availableWidgets[widgetId];
+                    if (!widget) return null;
+                    const Component = widget.component as React.FC<any>;
+                    const gridClass = widget.gridSpan === 2 ? 'lg:col-span-2' : '';
+                    
+                    return (
+                        <div key={widgetId} className={gridClass}>
+                            <Component setActiveView={setActiveView} />
+                        </div>
+                    );
+                })}
 
-            <Modal isOpen={modal?.type === 'AssetDetail'} onClose={() => setModal(null)} title={`${modal?.data?.name} (${modal?.data?.ticker})`} size="lg">
-                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div className="lg:col-span-2">
-                        <div className="flex justify-between items-baseline mb-4 border-b border-gray-700 pb-3">
-                            <div>
-                                <p className="text-4xl font-extrabold text-white">${modal?.data?.price.toFixed(2)}</p>
-                                <p className={`text-lg font-semibold ${modal?.data?.change > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                                    {modal?.data?.change > 0 ? '▲' : '▼'} {Math.abs(modal?.data?.change).toFixed(2)} ({((modal?.data?.change / modal?.data?.price) * 100).toFixed(2)}%)
-                                </p>
-                            </div>
-                            <p className="text-sm text-gray-400">Last 60 Trading Periods</p>
-                        </div>
-                        <div className="h-80 bg-gray-900 p-2 rounded-lg border border-gray-700">
-                             <ResponsiveContainer width="100%" height="100%">
-                                 <AreaChart data={mockStockData}>
-                                     <defs><linearGradient id="stockColor" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#06b6d4" stopOpacity={0.8}/><stop offset="95%" stopColor="#06b6d4" stopOpacity={0}/></linearGradient></defs>
-                                    <Tooltip 
-                                        contentStyle={{ backgroundColor: 'rgba(31, 41, 55, 0.9)', borderColor: '#374151', borderRadius: '8px' }}
-                                        formatter={(value: number) => [`$${value.toFixed(2)}`, 'Price']}
-                                    />
-                                    <Area type="monotone" dataKey="price" stroke="#06b6d4" fill="url(#stockColor)" strokeWidth={2} />
-                                 </AreaChart>
-                             </ResponsiveContainer>
-                        </div>
+                {!state.widgetOrder.length && (
+                    <div className="lg:col-span-3 text-center py-12">
+                        <p className="text-gray-400">Your dashboard is empty. Go to "Customize Dashboard" to add widgets.</p>
                     </div>
-                    <div className="lg:col-span-1 space-y-4">
-                        <h4 className="font-bold text-white border-b border-gray-700 pb-2">Execution Module</h4>
-                        <div className="grid grid-cols-2 gap-3">
-                            <button className="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg shadow-md">Buy Quantum Shares</button>
-                            <button className="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg shadow-md">Sell Quantum Shares</button>
-                        </div>
-                        <Card title="Asset Metrics" variant="default" className="border-gray-700">
-                            <div className="text-sm space-y-2">
-                                <div className="flex justify-between"><span className="text-gray-400">Volume (24h):</span> <span className="font-mono text-white">{(Math.random() * 1000000).toFixed(0)}</span></div>
-                                <div className="flex justify-between"><span className="text-gray-400">Market Cap:</span> <span className="font-mono text-white">${(Math.random() * 500 + 100).toFixed(2)}B</span></div>
-                                <div className="flex justify-between"><span className="text-gray-400">Volatility (30d):</span> <span className="font-mono text-yellow-400">{((Math.random() * 5) + 1).toFixed(2)}%</span></div>
-                            </div>
-                        </Card>
-                    </div>
-                </div>
-            </Modal>
-        </>
+                )}
+            </div>
+        </div>
     );
 };
 
-export default Dashboard;
+// SECTION 8: DASHBOARD CUSTOMIZATION PANEL
+// =================================================================
+
+interface DashboardCustomizationPanelProps {
+    state: DashboardState;
+    dispatch: React.Dispatch<DashboardAction>;
+}
+
+export const DashboardCustomizationPanel: React.FC<DashboardCustomizationPanelProps> = ({ state, dispatch }) => {
+    return (
+        <Card title="Customize Your Dashboard">
+            <p className="text-gray-400 mb-4">Select the widgets you want to see on your dashboard.</p>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {Object.values(state.availableWidgets).map(widget => {
+                    const isVisible = state.widgetOrder.includes(widget.id);
+                    return (
+                        <button
+                            key={widget.id}
+                            onClick={() => dispatch({ type: 'TOGGLE_WIDGET', payload: widget.id })}
+                            className={`p-4 rounded-lg border-2 transition-all duration-200 flex flex-col items-center justify-center text-center
+                                ${isVisible ? 'bg-purple-800 border-purple-600 text-white' : 'bg-gray-700 border-gray-600 text-gray-300 hover:bg-gray-600'}`}
+                        >
+                            <span className="font-semibold">{widget.title}</span>
+                            <span className="text-xs mt-1">{isVisible ? 'Visible' : 'Hidden'}</span>
+                        </button>
+                    );
+                })}
+            </div>
+             <p className="text-gray-400 mt-6 text-sm">Note: Drag and drop to reorder widgets is not implemented in this view. Use "Save Layout" to confirm changes.</p>
+        </Card>
+    );
+};
+
+
+export default DashboardView;
