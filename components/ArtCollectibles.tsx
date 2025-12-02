@@ -577,6 +577,345 @@ const CollectibleCard: React.FC<{ collectible: Collectible, onSelect: (c: Collec
   );
 };
 
+// --- ASSET DETAIL VIEW SUB-COMPONENTS ---
+
+const DetailSection: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <div style={{ marginBottom: '2rem' }}>
+    <h4 style={{ color: COLORS.primary, borderBottom: `1px solid ${COLORS.border}`, paddingBottom: '0.5rem', marginBottom: '1rem' }}>{title}</h4>
+    {children}
+  </div>
+);
+
+const InfoRow: React.FC<{ label: string; value: React.ReactNode; valueColor?: string }> = ({ label, value, valueColor }) => (
+  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: `1px solid ${COLORS.surface2}` }}>
+    <span style={{ color: COLORS.textSecondary }}>{label}</span>
+    <span style={{ color: valueColor || COLORS.textPrimary, fontWeight: '600', textAlign: 'right' }}>{value}</span>
+  </div>
+);
+
+const ProgressBar: React.FC<{ value: number; max?: number; color: string; label?: string }> = ({ value, max = 100, color, label }) => (
+  <div>
+    {label && <div style={{ marginBottom: '0.5rem', color: COLORS.textSecondary, fontSize: '0.9rem' }}>{label}</div>}
+    <div style={{ height: '8px', backgroundColor: COLORS.surface2, borderRadius: '4px', overflow: 'hidden' }}>
+      <div style={{ width: `${(value / max) * 100}%`, height: '100%', backgroundColor: color, transition: 'width 0.5s ease' }}></div>
+    </div>
+  </div>
+);
+
+const OverviewTab: React.FC<{ asset: Collectible }> = ({ asset }) => {
+  const gainLoss = asset.marketData.currentPrice - asset.acquisitionPrice;
+  const gainLossPercent = (gainLoss / asset.acquisitionPrice) * 100;
+  const isGain = gainLoss >= 0;
+
+  return (
+    <div>
+      <DetailSection title="Core Metrics">
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+          <div>
+            <div style={{ color: COLORS.textSecondary, fontSize: '0.9rem' }}>Current Value</div>
+            <div style={{ color: COLORS.textPrimary, fontSize: '2rem', fontWeight: 'bold' }}>{formatCurrency(asset.marketData.currentPrice)}</div>
+          </div>
+          <div>
+            <div style={{ color: COLORS.textSecondary, fontSize: '0.9rem' }}>Total Gain/Loss</div>
+            <div style={{ color: isGain ? COLORS.gain : COLORS.loss, fontSize: '2rem', fontWeight: 'bold' }}>
+              {isGain ? '+' : ''}{formatCurrency(gainLoss)} ({gainLossPercent.toFixed(2)}%)
+            </div>
+          </div>
+        </div>
+        <InfoRow label="Category" value={asset.category} />
+        <InfoRow label="Acquisition Price" value={formatCurrency(asset.acquisitionPrice)} />
+        <InfoRow label="Acquisition Date" value={formatDate(asset.acquisitionDate)} />
+        <InfoRow label="Asset Class ID" value={asset.assetClassId} />
+      </DetailSection>
+      <DetailSection title="Description">
+        <p style={{ color: COLORS.textSecondary, lineHeight: 1.6 }}>{asset.description}</p>
+      </DetailSection>
+      <DetailSection title="Key Risk Indicators">
+        <InfoRow label="Risk Level" value={asset.riskProfile.riskLevel} valueColor={asset.riskProfile.riskLevel === 'High' || asset.riskProfile.riskLevel === 'Critical' ? COLORS.loss : COLORS.textPrimary} />
+        <InfoRow label="Liquidity Score" value={`${asset.riskProfile.liquidityScore} / 100`} />
+        <InfoRow label="Geopolitical Exposure" value={`${asset.riskProfile.geopoliticalExposure} / 100`} />
+      </DetailSection>
+    </div>
+  );
+};
+
+const MarketTab: React.FC<{ asset: Collectible }> = ({ asset }) => {
+    const PriceChart: React.FC<{ data: { time: number, value: number }[] }> = ({ data }) => {
+        const max = Math.max(...data.map(d => d.value));
+        const min = Math.min(...data.map(d => d.value));
+        const points = data.map((d, i) => `${(i / (data.length - 1)) * 500},${200 - ((d.value - min) / (max - min)) * 180}`).join(' ');
+
+        return (
+            <div style={{ backgroundColor: COLORS.surface2, padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>
+                <svg viewBox="0 0 500 200" style={{ width: '100%', height: 'auto' }}>
+                    <polyline fill="none" stroke={COLORS.primary} strokeWidth="2" points={points} />
+                </svg>
+            </div>
+        );
+    };
+    
+    const OrderBook: React.FC<{ data: { bids: [number, number][], asks: [number, number][] } }> = ({ data }) => (
+        <div style={{ flex: 1, backgroundColor: COLORS.surface2, padding: '1rem', borderRadius: '8px' }}>
+          <h4 style={{ color: COLORS.textPrimary, marginBottom: '1rem', textAlign: 'center' }}>Order Book</h4>
+          <div style={{ display: 'flex', gap: '1rem' }}>
+            <div style={{ flex: 1 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: COLORS.textSecondary, fontSize: '0.8rem', paddingBottom: '0.5rem' }}><span>Price (USD)</span><span>Qty</span></div>
+              {data.bids.slice(0, 10).map(([p, q], i) => (
+                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', color: COLORS.gain, position: 'relative', fontSize: '0.9rem', padding: '0.2rem 0' }}>
+                  <div style={{ position: 'absolute', top: 0, left: 0, height: '100%', backgroundColor: `${COLORS.gain}1A`, width: `${Math.min(q / 10, 1) * 100}%` }}></div>
+                  <span>{p.toFixed(2)}</span><span>{q.toFixed(4)}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: COLORS.textSecondary, fontSize: '0.8rem', paddingBottom: '0.5rem' }}><span>Price (USD)</span><span>Qty</span></div>
+              {data.asks.slice(0, 10).map(([p, q], i) => (
+                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', color: COLORS.loss, position: 'relative', fontSize: '0.9rem', padding: '0.2rem 0' }}>
+                  <div style={{ position: 'absolute', top: 0, right: 0, height: '100%', backgroundColor: `${COLORS.loss}1A`, width: `${Math.min(q / 10, 1) * 100}%` }}></div>
+                  <span>{p.toFixed(2)}</span><span>{q.toFixed(4)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+    );
+
+    return (
+        <div>
+            <DetailSection title="Price History (Last 100 Hours)">
+                <PriceChart data={asset.marketData.priceHistory} />
+            </DetailSection>
+            <DetailSection title="Market Statistics">
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 1rem' }}>
+                    <InfoRow label="Bid Price" value={formatCurrency(asset.marketData.bid)} />
+                    <InfoRow label="Ask Price" value={formatCurrency(asset.marketData.ask)} />
+                    <InfoRow label="24h Change" value={`${formatCurrency(asset.marketData.dayChange)} (${asset.marketData.dayChangePercent.toFixed(2)}%)`} valueColor={asset.marketData.dayChange >= 0 ? COLORS.gain : COLORS.loss} />
+                    <InfoRow label="7d Change" value={`${asset.marketData.weekChangePercent.toFixed(2)}%`} valueColor={asset.marketData.weekChangePercent >= 0 ? COLORS.gain : COLORS.loss} />
+                    <InfoRow label="30d Change" value={`${asset.marketData.monthChangePercent.toFixed(2)}%`} valueColor={asset.marketData.monthChangePercent >= 0 ? COLORS.gain : COLORS.loss} />
+                    <InfoRow label="24h Volume" value={formatCurrency(asset.marketData.volume24h)} />
+                    <InfoRow label="Market Cap" value={formatCurrency(asset.marketData.marketCap)} />
+                    <InfoRow label="Volatility Index" value={asset.marketData.volatilityIndex.toFixed(2)} />
+                    <InfoRow label="Sharpe Ratio" value={asset.marketData.sharpeRatio.toFixed(2)} />
+                    <InfoRow label="Tokenized" value={asset.isTokenized ? 'Yes' : 'No'} />
+                </div>
+            </DetailSection>
+            <DetailSection title="Live Market Depth">
+                <OrderBook data={asset.marketData.orderBook} />
+            </DetailSection>
+        </div>
+    );
+};
+
+const ProvenanceTab: React.FC<{ asset: Collectible }> = ({ asset }) => (
+    <DetailSection title="Ownership Ledger">
+        <div style={{ position: 'relative', paddingLeft: '2rem' }}>
+            <div style={{ position: 'absolute', left: '10px', top: 0, bottom: 0, width: '2px', backgroundColor: COLORS.border }}></div>
+            {asset.provenance.map((record, index) => (
+                <div key={index} style={{ marginBottom: '1.5rem', position: 'relative' }}>
+                    <div style={{ position: 'absolute', left: '-26px', top: '5px', width: '14px', height: '14px', borderRadius: '50%', backgroundColor: COLORS.primary, border: `2px solid ${COLORS.background}` }}></div>
+                    <div style={{ fontWeight: 'bold', color: COLORS.textPrimary }}>{record.transactionType} - {formatDate(record.date)}</div>
+                    <div style={{ color: COLORS.textSecondary, fontSize: '0.9rem' }}>Owner: {record.ownerName}</div>
+                    <div style={{ color: COLORS.textSecondary, fontSize: '0.9rem' }}>Value: {formatCurrency(record.transactionValue)}</div>
+                    <div style={{ color: COLORS.textSecondary, fontSize: '0.9rem' }}>Location: {record.location}</div>
+                    <div style={{ color: COLORS.textSecondary, fontSize: '0.9rem', wordBreak: 'break-all' }}>Hash: <a href="#" style={{ color: COLORS.secondary }}>{record.documentHash.substring(0, 32)}...</a></div>
+                </div>
+            ))}
+        </div>
+    </DetailSection>
+);
+
+const OwnershipTab: React.FC<{ asset: Collectible }> = ({ asset }) => (
+    <DetailSection title="Fractional Share Distribution">
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+                <tr style={{ borderBottom: `1px solid ${COLORS.border}` }}>
+                    <th style={{ padding: '0.75rem', textAlign: 'left', color: COLORS.textSecondary }}>Shareholder ID</th>
+                    <th style={{ padding: '0.75rem', textAlign: 'right', color: COLORS.textSecondary }}>Percentage</th>
+                    <th style={{ padding: '0.75rem', textAlign: 'right', color: COLORS.textSecondary }}>Equity Value</th>
+                    <th style={{ padding: '0.75rem', textAlign: 'right', color: COLORS.textSecondary }}>Voting Power</th>
+                    <th style={{ padding: '0.75rem', textAlign: 'center', color: COLORS.textSecondary }}>Staked</th>
+                </tr>
+            </thead>
+            <tbody>
+                {asset.fractionalShares.map(share => (
+                    <tr key={share.shareholderId} style={{ borderBottom: `1px solid ${COLORS.surface2}` }}>
+                        <td style={{ padding: '0.75rem' }}>{share.shareholderId}</td>
+                        <td style={{ padding: '0.75rem', textAlign: 'right' }}>{share.percentage.toFixed(2)}%</td>
+                        <td style={{ padding: '0.75rem', textAlign: 'right' }}>{formatCurrency(share.equityValue)}</td>
+                        <td style={{ padding: '0.75rem', textAlign: 'right' }}>{share.votingPower.toFixed(2)}</td>
+                        <td style={{ padding: '0.75rem', textAlign: 'center', color: share.isStaked ? COLORS.gain : COLORS.loss }}>{share.isStaked ? 'Yes' : 'No'}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    </DetailSection>
+);
+
+const AIAnalysisTab: React.FC<{ asset: Collectible }> = ({ asset }) => (
+    <DetailSection title="AI Valuation Models">
+        {asset.aiValuations.map((val, index) => (
+            <div key={index} style={{ backgroundColor: COLORS.surface2, borderRadius: '8px', padding: '1.5rem', marginBottom: '1rem' }}>
+                <h5 style={{ color: COLORS.primary, margin: '0 0 1rem 0' }}>{val.modelName}</h5>
+                <InfoRow label="Predicted Value" value={formatCurrency(val.predictedValue)} />
+                <InfoRow label="Prediction Horizon" value={`${val.predictionHorizonDays} days`} />
+                <InfoRow label="Backtest Accuracy" value={`${(val.backtestAccuracy * 100).toFixed(1)}%`} />
+                <div style={{ padding: '0.5rem 0' }}>
+                    <ProgressBar label="Confidence Score" value={val.confidenceScore} max={1} color={COLORS.secondary} />
+                </div>
+                <InfoRow label="Key Drivers" value={val.keyDrivers.join(', ')} />
+                {val.anomalyDetectionFlags.length > 0 && (
+                    <InfoRow label="Anomaly Flags" value={val.anomalyDetectionFlags.join(', ')} valueColor={COLORS.warning} />
+                )}
+            </div>
+        ))}
+    </DetailSection>
+);
+
+const RiskProfileTab: React.FC<{ asset: Collectible }> = ({ asset }) => (
+    <div>
+        <DetailSection title="Risk Assessment">
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem 2rem' }}>
+                <InfoRow label="Overall Risk Level" value={asset.riskProfile.riskLevel} valueColor={asset.riskProfile.riskLevel === 'High' || asset.riskProfile.riskLevel === 'Critical' ? COLORS.loss : COLORS.textPrimary} />
+                <InfoRow label="Compliance Status" value={asset.riskProfile.regulatoryComplianceStatus} />
+                <InfoRow label="Smart Contract Vulnerability" value={asset.riskProfile.smartContractVulnerability} />
+                <InfoRow label="Black Swan Event Probability" value={`${(asset.riskProfile.blackSwanEventProbability * 100).toFixed(4)}%`} />
+                <ProgressBar label="Liquidity Score" value={asset.riskProfile.liquidityScore} color={COLORS.primary} />
+                <ProgressBar label="Geopolitical Exposure" value={asset.riskProfile.geopoliticalExposure} color={COLORS.warning} />
+                <ProgressBar label="Counterparty Risk" value={asset.riskProfile.counterpartyRisk} color={COLORS.secondary} />
+                <ProgressBar label="Oracle Manipulation Risk" value={asset.riskProfile.oracleManipulationRisk} color={COLORS.primary} />
+                <ProgressBar label="Climate Change Exposure" value={asset.riskProfile.climateChangeExposure} color={COLORS.gain} />
+            </div>
+        </DetailSection>
+        <DetailSection title="Mitigation Strategies">
+            <ul style={{ listStyleType: 'none', padding: 0 }}>
+                {asset.riskProfile.mitigationStrategies.map((strat, i) => (
+                    <li key={i} style={{ background: COLORS.surface2, padding: '0.75rem', borderRadius: '4px', marginBottom: '0.5rem' }}>{strat}</li>
+                ))}
+            </ul>
+        </DetailSection>
+    </div>
+);
+
+const ESGTab: React.FC<{ asset: Collectible }> = ({ asset }) => (
+    <div>
+        <DetailSection title="Environmental, Social, and Governance Profile">
+            <div style={{ marginBottom: '1.5rem' }}>
+                <ProgressBar label={`Environmental Impact Score (lower is better): ${asset.environmentalImpactScore}/100`} value={100 - asset.environmentalImpactScore} color={COLORS.gain} />
+            </div>
+            <div>
+                <ProgressBar label={`Social Governance Score (higher is better): ${asset.socialGovernanceScore}/100`} value={asset.socialGovernanceScore} color={COLORS.primary} />
+            </div>
+        </DetailSection>
+    </div>
+);
+
+const ComplianceTab: React.FC<{ asset: Collectible }> = ({ asset }) => (
+    <div>
+        <DetailSection title="Regulatory & Custodial Information">
+            <InfoRow label="Custodian" value={asset.custodian} />
+            <InfoRow label="Insurance Policy ID" value={asset.insurancePolicyId} />
+            <InfoRow label="Compliance Status" value={asset.riskProfile.regulatoryComplianceStatus} />
+        </DetailSection>
+        {asset.regulatoryFlags.length > 0 && (
+            <DetailSection title="Active Regulatory Flags">
+                {asset.regulatoryFlags.map((flag, i) => (
+                    <div key={i} style={{ padding: '0.75rem', backgroundColor: COLORS.surface2, borderRadius: '4px', color: COLORS.warning }}>{flag}</div>
+                ))}
+            </DetailSection>
+        )}
+        {asset.creatorRoyalties && (
+            <DetailSection title="Creator Royalties">
+                <InfoRow label="Creator ID" value={asset.creatorRoyalties.creatorId} />
+                <InfoRow label="Royalty Percentage" value={`${asset.creatorRoyalties.royaltyPercentage}%`} />
+                <InfoRow label="Total Earned" value={formatCurrency(asset.creatorRoyalties.totalEarned)} />
+                <InfoRow label="Payout Address" value={asset.creatorRoyalties.payoutAddress} />
+            </DetailSection>
+        )}
+    </div>
+);
+
+const StateTab: React.FC<{ asset: Collectible }> = ({ asset }) => (
+    <div>
+        <DetailSection title="Asset State & Location">
+            <InfoRow label="Storage Location" value={asset.storageLocation} />
+            <InfoRow label="Digital Twin URI" value={asset.digitalTwinURI ? <a href={asset.digitalTwinURI} style={{ color: COLORS.secondary }}>View on IPFS</a> : 'N/A'} />
+        </DetailSection>
+        {asset.physicalConditionReport && (
+            <DetailSection title="Physical Condition Report">
+                <InfoRow label="Report ID" value={asset.physicalConditionReport.reportId} />
+                <InfoRow label="Inspection Date" value={formatDate(asset.physicalConditionReport.date)} />
+                <InfoRow label="Inspector" value={asset.physicalConditionReport.inspector} />
+                <InfoRow label="Grade" value={asset.physicalConditionReport.grade} />
+                <InfoRow label="Notes" value={asset.physicalConditionReport.notes} />
+            </DetailSection>
+        )}
+    </div>
+);
+
+const SentimentTab: React.FC<{ asset: Collectible }> = ({ asset }) => (
+    <div>
+        <DetailSection title="Real-Time Sentiment Analysis">
+            <InfoRow label="Overall Sentiment" value={asset.sentimentAnalysis.overallSentiment} valueColor={asset.sentimentAnalysis.overallSentiment === 'Positive' ? COLORS.gain : asset.sentimentAnalysis.overallSentiment === 'Negative' ? COLORS.loss : COLORS.textPrimary} />
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1rem', marginTop: '1rem' }}>
+                <ProgressBar label={`Twitter Score: ${asset.sentimentAnalysis.twitterScore.toFixed(2)}`} value={asset.sentimentAnalysis.twitterScore + 1} max={2} color={COLORS.primary} />
+                <ProgressBar label={`News Score: ${asset.sentimentAnalysis.newsScore.toFixed(2)}`} value={asset.sentimentAnalysis.newsScore + 1} max={2} color={COLORS.secondary} />
+                <ProgressBar label={`Reddit Score: ${asset.sentimentAnalysis.redditScore.toFixed(2)}`} value={asset.sentimentAnalysis.redditScore + 1} max={2} color={COLORS.warning} />
+            </div>
+        </DetailSection>
+        <DetailSection title="Trending Keywords">
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                {asset.sentimentAnalysis.trendingKeywords.map((keyword, i) => (
+                    <span key={i} style={{ background: COLORS.surface2, padding: '0.5rem 1rem', borderRadius: '16px', fontSize: '0.9rem' }}>{keyword}</span>
+                ))}
+            </div>
+        </DetailSection>
+    </div>
+);
+
+const GovernanceTab: React.FC<{ asset: Collectible }> = ({ asset }) => {
+    if (!asset.governance) return <div>This asset is not DAO-controlled.</div>;
+    return (
+        <div>
+            <DetailSection title="DAO Overview">
+                <InfoRow label="DAO ID" value={asset.governance.daoId} />
+                <InfoRow label="Treasury Value" value={formatCurrency(asset.governance.treasuryValue)} />
+                <InfoRow label="Voting Mechanism" value={asset.governance.votingMechanism} />
+            </DetailSection>
+            <DetailSection title="Active & Recent Proposals">
+                {asset.governance.proposals.map(p => (
+                    <div key={p.id} style={{ backgroundColor: COLORS.surface2, borderRadius: '8px', padding: '1.5rem', marginBottom: '1rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                            <h5 style={{ color: COLORS.textPrimary, margin: 0 }}>{p.title}</h5>
+                            <span style={{
+                                padding: '0.25rem 0.75rem',
+                                borderRadius: '12px',
+                                fontSize: '0.8rem',
+                                backgroundColor: p.status === 'Active' ? COLORS.primary : p.status === 'Passed' ? COLORS.gain : COLORS.loss,
+                                color: p.status === 'Active' ? '#fff' : '#000'
+                            }}>{p.status}</span>
+                        </div>
+                        <p style={{ color: COLORS.textSecondary, fontSize: '0.9rem' }}>Proposed by: {p.proposer}</p>
+                        <div style={{ display: 'flex', justifyContent: 'space-around', marginTop: '1rem', textAlign: 'center' }}>
+                            <div>
+                                <div style={{ color: COLORS.gain, fontWeight: 'bold' }}>{p.votesFor.toLocaleString()}</div>
+                                <div style={{ color: COLORS.textSecondary, fontSize: '0.8rem' }}>For</div>
+                            </div>
+                            <div>
+                                <div style={{ color: COLORS.loss, fontWeight: 'bold' }}>{p.votesAgainst.toLocaleString()}</div>
+                                <div style={{ color: COLORS.textSecondary, fontSize: '0.8rem' }}>Against</div>
+                            </div>
+                            <div>
+                                <div style={{ color: COLORS.textPrimary, fontWeight: 'bold' }}>{p.abstainVotes.toLocaleString()}</div>
+                                <div style={{ color: COLORS.textSecondary, fontSize: '0.8rem' }}>Abstain</div>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </DetailSection>
+        </div>
+    );
+};
+
 // 5. Asset Detail View (Massively Expanded)
 const AssetDetailView: React.FC<{ collectible: Collectible, onClose: () => void }> = ({ collectible, onClose }) => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -600,30 +939,18 @@ const AssetDetailView: React.FC<{ collectible: Collectible, onClose: () => void 
 
   const renderContent = () => {
     switch (activeTab) {
-      case 'overview':
-        return <div>Overview Content for {collectible.name}</div>;
-      case 'provenance':
-        return <div>Provenance Ledger for {collectible.name}</div>;
-      case 'ai_analysis':
-        return <div>AI Analysis for {collectible.name}</div>;
-      case 'governance':
-        return collectible.governance ? <div>DAO Governance for {collectible.name}</div> : <div>This asset is not DAO-controlled.</div>;
-      case 'market':
-        return <div>Market Deep Dive for {collectible.name}</div>;
-      case 'risk':
-        return <div>Risk Profile for {collectible.name}</div>;
-      case 'ownership':
-        return <div>Fractional Ownership for {collectible.name}</div>;
-      case 'compliance':
-        return <div>Compliance & Legal for {collectible.name}</div>;
-      case 'esg':
-        return <div>ESG Profile for {collectible.name}</div>;
-      case 'state':
-        return <div>Physical/Digital State for {collectible.name}</div>;
-      case 'sentiment':
-        return <div>Sentiment Feed for {collectible.name}</div>;
-      default:
-        return null;
+      case 'overview': return <OverviewTab asset={collectible} />;
+      case 'market': return <MarketTab asset={collectible} />;
+      case 'provenance': return <ProvenanceTab asset={collectible} />;
+      case 'ownership': return <OwnershipTab asset={collectible} />;
+      case 'ai_analysis': return <AIAnalysisTab asset={collectible} />;
+      case 'risk': return <RiskProfileTab asset={collectible} />;
+      case 'esg': return <ESGTab asset={collectible} />;
+      case 'compliance': return <ComplianceTab asset={collectible} />;
+      case 'state': return <StateTab asset={collectible} />;
+      case 'sentiment': return <SentimentTab asset={collectible} />;
+      case 'governance': return <GovernanceTab asset={collectible} />;
+      default: return <OverviewTab asset={collectible} />;
     }
   };
   
@@ -647,14 +974,16 @@ const AssetDetailView: React.FC<{ collectible: Collectible, onClose: () => void 
     <div style={{
       position: 'fixed', top: 0, right: 0, width: '50%', height: '100%',
       backgroundColor: COLORS.surface1, boxShadow: SHADOWS.medium, zIndex: 1000,
-      overflowY: 'auto', padding: '2rem', boxSizing: 'border-box', borderLeft: `1px solid ${COLORS.border}`
+      overflowY: 'auto', boxSizing: 'border-box', borderLeft: `1px solid ${COLORS.border}`
     }}>
-      <button onClick={onClose} style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: COLORS.textSecondary }}>&times;</button>
-      <h2 style={{ color: COLORS.primary, marginBottom: '1rem' }}>{collectible.name}</h2>
-      <div style={{ borderBottom: `1px solid ${COLORS.border}`, marginBottom: '2rem', display: 'flex', flexWrap: 'nowrap', overflowX: 'auto' }}>
-        {tabs.map(tab => <TabButton key={tab.id} label={tab.label} tabId={tab.id} />)}
+      <div style={{ padding: '2rem' }}>
+        <button onClick={onClose} style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: COLORS.textSecondary }}>&times;</button>
+        <h2 style={{ color: COLORS.primary, marginBottom: '1rem' }}>{collectible.name}</h2>
+        <div style={{ borderBottom: `1px solid ${COLORS.border}`, marginBottom: '2rem', display: 'flex', flexWrap: 'nowrap', overflowX: 'auto' }}>
+          {tabs.map(tab => <TabButton key={tab.id} label={tab.label} tabId={tab.id} />)}
+        </div>
+        <div>{renderContent()}</div>
       </div>
-      <div>{renderContent()}</div>
     </div>
   );
 };
