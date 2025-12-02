@@ -561,7 +561,7 @@ const AIAdvisorView: React.FC<{ previousView: View | null }> = ({ previousView }
     useEffect(() => {
         if (genAI) {
             const model = genAI.getGenerativeModel({
-                model: "gemini-2.5-flash",
+                model: "gemini-1.5-flash",
                 systemInstruction: DETAILED_SYSTEM_INSTRUCTION,
                 tools: [{
                     functionDeclarations: [
