@@ -311,12 +311,7 @@ const AIInsights: React.FC = () => {
                     {enhancedInsights.length > 0 ? (
                         enhancedInsights.map(insight => <InsightCard key={insight.id} insight={insight} onAction={handleActionClick} />)
                     ) : (
-                        <div className="flex items-center justify-center h-full text-center text-gray-400">
-                            <div>
-                                <p>No active insights from AI Co-Pilot.</p>
-                                <p className="text-sm">System is monitoring markets in real-time...</p>
-                            </div>
-                        </div>
+                        <div className="flex items-center justify-center h-full text-center text-gray-400"><div><p>No active insights from AI Co-Pilot.</p><p className="text-sm">System is monitoring markets in real-time...</p></div></div>
                     )}
                 </div>
             </Card>
