@@ -1,0 +1,405 @@
+// Copyright James Burvel O’Callaghan III
+// President Citibank Demo Business Inc.
+
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+*/
+
+/**
+ * @file This file defines the gRPC service contract for the "AegisGuard™ Pro" Cryptographic
+ * Service Gateway (CSG). The CSG provides a secure, high-performance, and language-agnostic
+ * interface for all core cryptographic operations within the AegisGuard™ ecosystem.
+ *
+ * This contract is a critical piece of intellectual property for Citibank Demo Business Inc.,
+ * defining the standardized communication protocol for all applications requiring cryptographic
+ * services, from data encryption and decryption to advanced operations like tokenization and
+ * digital signing.
+ */
+
+syntax = "proto3";
+
+package aegisguard.csg.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/citibank-demo-biz/aegisguard-go-sdk/csg/v1;csgv1";
+option java_multiple_files = true;
+option java_package = "com.aegisguard.csg.v1";
+option java_outer_classname = "CryptoServiceProto";
+
+// --- Service Definition ---
+
+// CryptoService is the central gRPC service for all cryptographic operations.
+// It enforces security policies, manages key lifecycles through the KeyVaultManager,
+// and provides a comprehensive suite of cryptographic primitives as a service.
+service CryptoService {
+  // Encrypts plaintext data, returning a structured EncryptedDataEnvelope.
+  // This operation is context-aware and policy-driven, selecting the optimal key
+  // and algorithm based on the provided CryptographicContext.
+  rpc Encrypt(EncryptRequest) returns (EncryptResponse) {}
+
+  // Decrypts an EncryptedDataEnvelope, verifying its integrity and authenticity against
+  // the expected context. This is the only way to retrieve original plaintext.
+  rpc Decrypt(DecryptRequest) returns (DecryptResponse) {}
+
+  // Signs a piece of data using a specified asymmetric private key, producing a
+  // digital signature to ensure data integrity and non-repudiation.
+  rpc SignData(SignDataRequest) returns (SignDataResponse) {}
+
+  // Verifies a digital signature against the original data and a specified
+  // asymmetric public key.
+  rpc VerifySignature(VerifySignatureRequest) returns (VerifySignatureResponse) {}
+
+  // Calculates a cryptographic hash of the provided data. Useful for integrity checks.
+  rpc HashData(HashDataRequest) returns (HashDataResponse) {}
+
+  // Replaces sensitive data with a non-sensitive token. The original data is
+  // securely encrypted and stored in the TokenVault.
+  rpc TokenizeData(TokenizeDataRequest) returns (TokenizeDataResponse) {}
+
+  // Retrieves the original sensitive data by providing a valid token. This operation
+  // is heavily audited and access-controlled.
+  rpc DeTokenizeData(DeTokenizeDataRequest) returns (DeTokenizeDataResponse) {}
+
+  // Generates a new cryptographic key and stores it securely according to policy.
+  // This is a high-privilege operation.
+  rpc GenerateKey(GenerateKeyRequest) returns (GenerateKeyResponse) {}
+
+  // Retrieves key metadata for a given key ID. Does not return key material.
+  rpc GetKeyMetadata(GetKeyMetadataRequest) returns (GetKeyMetadataResponse) {}
+
+  // Rotates a cryptographic key, creating a new key version and disabling the old one.
+  rpc RotateKey(RotateKeyRequest) returns (RotateKeyResponse) {}
+
+  // Derives a cryptographic key from a master secret (e.g., password) and salt.
+  rpc DeriveKey(DeriveKeyRequest) returns (DeriveKeyResponse) {}
+}
+
+// --- Enumerations ---
+
+// Defines the types of cryptographic operations for auditing and policy enforcement.
+enum CryptoOperationType {
+  CRYPTO_OPERATION_TYPE_UNSPECIFIED = 0;
+  DERIVE_KEY = 1;
+  GENERATE_KEY = 2;
+  ENCRYPT = 3;
+  DECRYPT = 4;
+  SIGN = 5;
+  VERIFY = 6;
+  WRAP_KEY = 7;
+  UNWRAP_KEY = 8;
+  EXPORT_KEY = 9;
+  IMPORT_KEY = 10;
+  GENERATE_SALT = 11;
+  HASH = 12;
+  TOKENIZE = 13;
+  DE_TOKENIZE = 14;
+  KEY_ROTATION = 15;
+  SECURE_DELETE = 16;
+  HOMOMORPHIC_ENCRYPT = 17;
+  HOMOMORPHIC_DECRYPT = 18;
+  QUANTUM_ENCRYPT = 19;
+  QUANTUM_DECRYPT = 20;
+  ZKP_GENERATE = 21;
+  ZKP_VERIFY = 22;
+  MPC_COMPUTE = 23;
+}
+
+// Defines secure storage locations for cryptographic keys.
+enum KeyStorageLocation {
+  KEY_STORAGE_LOCATION_UNSPECIFIED = 0;
+  LOCAL_EPHEMERAL = 1;
+  HARDWARE_SECURITY_MODULE = 2;
+  CLOUD_KEY_MANAGEMENT_SERVICE = 3;
+  ENCRYPTED_DATABASE = 4;
+  SECURE_ENCLAVE = 5;
+  BLOCKCHAIN_LEDGER = 6;
+}
+
+// Specifies permissible operations for a given cryptographic key.
+enum KeyUsagePolicy {
+  KEY_USAGE_POLICY_UNSPECIFIED = 0;
+  ENCRYPT_ONLY = 1;
+  DECRYPT_ONLY = 2;
+  SIGN_ONLY = 3;
+  VERIFY_ONLY = 4;
+  WRAP_UNWRAP_ONLY = 5;
+  DERIVATION_ONLY = 6;
+  ALL_OPERATIONS = 7;
+}
+
+// Classifies data based on its confidentiality requirements.
+enum DataSensitivityLevel {
+  DATA_SENSITIVITY_LEVEL_UNSPECIFIED = 0;
+  PUBLIC = 1;
+  INTERNAL = 2;
+  CONFIDENTIAL = 3;
+  SECRET = 4;
+  TOP_SECRET = 5;
+}
+
+// Categories of external service integrations.
+enum ExternalServiceType {
+  EXTERNAL_SERVICE_TYPE_UNSPECIFIED = 0;
+  CLOUD_KMS = 1;
+  HARDWARE_HSM = 2;
+  IDENTITY_PROVIDER = 3;
+  THREAT_INTELLIGENCE = 4;
+  SECURE_STORAGE = 5;
+  BLOCKCHAIN_NOTARY = 6;
+  AI_ANOMALY_DETECTION = 7;
+  DATA_LOSS_PREVENTION = 8;
+  COMPLIANCE_REPORTING = 9;
+}
+
+// The current status of a cryptographic key.
+enum KeyStatus {
+  KEY_STATUS_UNSPECIFIED = 0;
+  ACTIVE = 1;
+  DISABLED = 2;
+  PENDING_DELETION = 3;
+  COMPROMISED = 4;
+  REVOKED = 5;
+}
+
+// --- Core Messages ---
+
+// Provides contextual information for a cryptographic operation, enabling
+// policy-driven, context-aware security.
+message CryptographicContext {
+  string session_id = 1;
+  string transaction_id = 2;
+  string user_id = 3;
+  string application_id = 4;
+  string tenant_id = 5;
+  string data_subject_id = 6;
+  string purpose = 7;
+  DataSensitivityLevel sensitivity_override = 8;
+  string geo_restriction = 9;
+}
+
+// Standardized structure for encrypted data, including necessary metadata
+// for decryption and lifecycle management.
+message EncryptedDataEnvelope {
+  // AegisGuard™ envelope format version, e.g., 'AegisGuard-V1.0'
+  string version = 1;
+  // Identifier for the key used for encryption.
+  string key_id = 2;
+  // Algorithm used, e.g., 'AES-GCM'.
+  string algorithm = 3;
+  // Initialization Vector (IV) or Nonce.
+  bytes iv = 4;
+  // Additional Authenticated Data (AAD) for context binding.
+  bytes aad = 5;
+  // The encrypted data (ciphertext).
+  bytes ciphertext = 6;
+  // Optional metadata about the encryption operation.
+  EnvelopeMetadata metadata = 7;
+  // Optional digital signature over the entire envelope for non-repudiation.
+  bytes signature = 8;
+  // Algorithm used for the signature.
+  string signature_algorithm = 9;
+  // ID of the key used for signing.
+  string signing_key_id = 10;
+}
+
+// Metadata contained within the EncryptedDataEnvelope.
+message EnvelopeMetadata {
+  google.protobuf.Timestamp encryption_timestamp = 1;
+  string source_application = 2;
+  // Hash of original plaintext for post-decryption integrity verification.
+  bytes original_data_hash = 3;
+  DataSensitivityLevel data_sensitivity = 4;
+  // Custom headers for application logic.
+  map<string, string> custom_headers = 5;
+}
+
+// Structured metadata for tracking and managing cryptographic keys.
+message KeyMetadata {
+  string key_id = 1;
+  string alias = 2;
+  string algorithm = 3;
+  uint32 length = 4; // Key length in bits.
+  google.protobuf.Timestamp creation_date = 5;
+  google.protobuf.Timestamp last_rotation_date = 6;
+  google.protobuf.Timestamp expiration_date = 7;
+  KeyStatus status = 8;
+  repeated KeyUsagePolicy usage_policy = 9;
+  KeyStorageLocation storage_location = 10;
+  string owner_id = 11;
+  DataSensitivityLevel associated_data_sensitivity = 12;
+  uint32 version = 13;
+  map<string, string> tags = 14;
+  ExternalReference external_reference = 15;
+}
+
+// Reference to a key managed by an external service (e.g., Cloud KMS ARN).
+message ExternalReference {
+  ExternalServiceType service_type = 1;
+  string ref_id = 2;
+}
+
+// Parameters for advanced key derivation functions.
+message KeyDerivationParameters {
+  string algorithm_name = 1; // e.g., 'PBKDF2', 'HKDF'
+  uint32 iterations = 2;
+  string hash_algorithm = 3; // e.g., 'SHA-256', 'SHA-512'
+  uint32 key_length_bits = 4;
+  // Context-specific information for HKDF.
+  bytes info = 5;
+}
+
+// --- RPC Request and Response Messages ---
+
+// Encrypt
+message EncryptRequest {
+  // The plaintext data to be encrypted.
+  bytes plaintext = 1;
+  // Optional: Specify a key ID. If not provided, the orchestrator selects the optimal key.
+  string key_id = 2;
+  // The context of the encryption operation.
+  CryptographicContext context = 3;
+}
+
+message EncryptResponse {
+  EncryptedDataEnvelope envelope = 1;
+}
+
+// Decrypt
+message DecryptRequest {
+  // The envelope containing the data to be decrypted.
+  EncryptedDataEnvelope envelope = 1;
+  // The context in which decryption is being attempted. Must match encryption context.
+  CryptographicContext expected_context = 2;
+}
+
+message DecryptResponse {
+  // The decrypted plaintext data.
+  bytes plaintext = 1;
+}
+
+// SignData
+message SignDataRequest {
+  // The data to be signed.
+  bytes data_to_sign = 1;
+  // The ID of the private signing key.
+  string signing_key_id = 2;
+  // The context of the signing operation.
+  CryptographicContext context = 3;
+}
+
+message SignDataResponse {
+  // The resulting digital signature.
+  bytes signature = 1;
+}
+
+// VerifySignature
+message VerifySignatureRequest {
+  // The original data.
+  bytes data = 1;
+  // The signature to be verified.
+  bytes signature = 2;
+  // The ID of the public verification key.
+  string verifying_key_id = 3;
+  // The context of the verification operation.
+  CryptographicContext context = 4;
+}
+
+message VerifySignatureResponse {
+  // True if the signature is valid, false otherwise.
+  bool is_valid = 1;
+}
+
+// HashData
+message HashDataRequest {
+  // The data to be hashed.
+  bytes data = 1;
+  // The hash algorithm to use, e.g., 'SHA-256'.
+  string hash_algorithm = 2;
+}
+
+message HashDataResponse {
+  // The resulting hash digest.
+  bytes hash = 1;
+}
+
+// TokenizeData
+message TokenizeDataRequest {
+  // The sensitive data to be tokenized.
+  bytes sensitive_data = 1;
+  // The context of the tokenization operation.
+  CryptographicContext context = 2;
+}
+
+message TokenizeDataResponse {
+  // The non-sensitive token representing the original data.
+  string token = 1;
+}
+
+// DeTokenizeData
+message DeTokenizeDataRequest {
+  // The token to be exchanged for the original sensitive data.
+  string token = 1;
+  // The context of the de-tokenization operation.
+  CryptographicContext context = 2;
+}
+
+message DeTokenizeDataResponse {
+  // The original sensitive data.
+  bytes sensitive_data = 1;
+}
+
+// GenerateKey
+message GenerateKeyRequest {
+  // Desired metadata for the new key.
+  KeyMetadata metadata = 1;
+  // Context for the key generation operation.
+  CryptographicContext context = 2;
+}
+
+message GenerateKeyResponse {
+  // Complete metadata of the newly generated key, including its system-assigned ID.
+  KeyMetadata metadata = 1;
+}
+
+// GetKeyMetadata
+message GetKeyMetadataRequest {
+  string key_id = 1;
+  CryptographicContext context = 2;
+}
+
+message GetKeyMetadataResponse {
+  KeyMetadata metadata = 1;
+}
+
+// RotateKey
+message RotateKeyRequest {
+  string old_key_id = 1;
+  CryptographicContext context = 2;
+}
+
+message RotateKeyResponse {
+  // Metadata for the new (rotated) key.
+  KeyMetadata new_key_metadata = 1;
+  // Metadata for the old (now disabled) key.
+  KeyMetadata old_key_metadata = 2;
+}
+
+// DeriveKey
+message DeriveKeyRequest {
+  // The master secret material (e.g., password).
+  bytes password_material = 1;
+  // A cryptographically secure salt.
+  bytes salt = 2;
+  // Parameters for the key derivation function.
+  KeyDerivationParameters params = 3;
+  // Context for the key derivation operation.
+  CryptographicContext context = 4;
+}
+
+message DeriveKeyResponse {
+  // The key ID of the newly derived and imported key.
+  // The key material itself is not returned for security.
+  string derived_key_id = 1;
+}
