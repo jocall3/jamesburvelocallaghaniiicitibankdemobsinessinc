@@ -560,15 +560,15 @@ const ForexArena: React.FC = () => {
                     { id: 'GEMINI_INSIGHTS', label: 'Gemini Insights', icon: '💎' },
                     { id: 'THINKING_VISUALIZER', label: 'Thinking Visualizer', icon: '🌀' },
                     { id: 'GLOBAL_KPIS', label: 'Global KPIs', icon: '📊' },
-                    { id: 'MARKET_ANALYSIS', label: 'Market Analysis', icon: '🌐' },
+                    { id: 'MARKET_ANALYSIS', label: 'Market Analysis', icon: '🌍' },
                     { id: 'TRADE_LOGS', label: 'Trade Logs', icon: '📜' },
                     { id: 'AI_CONFIG', label: 'AI Configuration', icon: '⚙️' },
                     { id: 'PROFILE', label: 'Executive Profile', icon: '👤' },
                     { id: 'SYSTEM_HEALTH', label: 'System Health', icon: '❤️‍🩹' },
-                    { id: 'MULTIMODAL_ANALYSIS', label: 'Multimodal Analysis', icon: '📷' },
+                    { id: 'MULTIMODAL_ANALYSIS', label: 'Multimodal Analysis', icon: '📸' },
                     { id: 'SENTIMENT_STREAM', label: 'Sentiment Stream', icon: '📰' },
                     { id: 'RISK_SIMULATOR', label: 'Risk Simulator', icon: '🎲' },
-                    { id: 'COMPLIANCE_AI', label: 'Compliance AI', icon: '⚖️' },
+                    { id: 'COMPLIANCE_AI', label: 'Compliance AI', icon: '🛡️' },
                     { id: 'QUANTUM_COMPUTING_INTERFACE', label: 'Quantum Interface', icon: '⚛️' },
                 ].map(item => (
                     <button key={item.id} onClick={() => setActiveModule(item.id as ModuleType)} style={{ background: activeModule === item.id ? 'rgba(100, 255, 218, 0.1)' : 'transparent', border: 'none', borderLeft: activeModule === item.id ? '3px solid #64ffda' : '3px solid transparent', padding: '0.8rem 1rem', textAlign: 'left', color: activeModule === item.id ? '#64ffda' : '#8892b0', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.9rem', transition: 'all 0.2s' }}>
