@@ -1,0 +1,248 @@
+grammar AegisGuardPolicyDSL;
+
+// --- Parser Rules ---
+
+policyDefinition
+    :   'POLICY' ID '{'
+        policyMetadata?
+        ruleDefinition*
+        '}'
+    ;
+
+policyMetadata
+    :   metadataItem+
+    ;
+
+metadataItem
+    :   'description' ':' STRING_LITERAL ';'
+    |   'version' ':' NUMBER_LITERAL ';'
+    |   'author' ':' STRING_LITERAL ';'
+    |   'tags' ':' STRING_LITERAL (',' STRING_LITERAL)* ';'
+    |   'applies_to_tenant' ':' STRING_LITERAL ';'
+    |   'created_at' ':' DATE_TIME_LITERAL ';' // Placeholder, would need proper date/time parsing or string format
+    ;
+
+ruleDefinition
+    :   'RULE' ID '{'
+        (   'description' ':' STRING_LITERAL ';' )?
+        conditionBlock
+        actionBlock
+        (elseBlock)?
+        '}'
+    ;
+
+conditionBlock
+    :   'IF' logicalExpression '{'
+    ;
+
+logicalExpression
+    :   booleanExpression (('AND' | 'OR') booleanExpression)*
+    ;
+
+booleanExpression
+    :   comparisonExpression
+    |   'NOT' comparisonExpression
+    |   '(' logicalExpression ')'
+    ;
+
+comparisonExpression
+    :   attributePath comparisonOperator value
+    |   attributePath 'IS' sensitivityLevel
+    |   attributePath 'IS' keyStorageLocation
+    |   attributePath 'HAS_USAGE' keyUsagePolicy
+    |   attributePath 'IN' collectionLiteral // For checking if an attribute is in a list of values
+    |   attributePath 'MATCHES' REGEX_LITERAL // For regex matching on strings
+    |   attributePath 'IS_NULL'
+    |   attributePath 'IS_NOT_NULL'
+    ;
+
+comparisonOperator
+    :   '==' | '!=' | '<' | '>' | '<=' | '>='
+    ;
+
+value
+    :   STRING_LITERAL
+    |   NUMBER_LITERAL
+    |   BOOLEAN_LITERAL
+    |   attributePath // Comparing two attributes
+    |   NULL_LITERAL
+    ;
+
+attributePath
+    :   ID ('.' ID)*
+    ;
+
+collectionLiteral
+    :   '[' (STRING_LITERAL (',' STRING_LITERAL)*)? ']'
+    ;
+
+actionBlock
+    :   'THEN' actionStatement+
+        '}'
+    ;
+
+elseBlock
+    :   'ELSE' actionStatement+
+        '}'
+    ;
+
+actionStatement
+    :   actionName (actionParameter (',' actionParameter)*)? ';'
+    |   'LOG' STRING_LITERAL (('level' ':' (INFO_LEVEL | WARNING_LEVEL | ERROR_LEVEL | CRITICAL_LEVEL)))? ';'
+    |   'ALERT' STRING_LITERAL (('level' ':' (INFO_LEVEL | WARNING_LEVEL | ERROR_LEVEL | CRITICAL_LEVEL)))? ';'
+    |   'ROUTE_DATA_TO' externalServiceType (':' STRING_LITERAL)? (('context' ':' attributePath))? ';'
+    |   'ENCRYPT_WITH' keyAlgorithm (('key_id' ':' STRING_LITERAL))? (('sensitivity' ':' sensitivityLevel))? (('storage' ':' keyStorageLocation))? (('aad' ':' attributePath))? ';'
+    |   'DECRYPT_WITH' keyAlgorithm (('key_id' ':' STRING_LITERAL))? (('context' ':' attributePath))? ';'
+    |   'SIGN_WITH' keyAlgorithm (('key_id' ':' STRING_LITERAL))? (('hash_alg' ':' STRING_LITERAL))? ';'
+    |   'VERIFY_SIGNATURE_WITH' keyAlgorithm (('key_id' ':' STRING_LITERAL))? (('hash_alg' ':' STRING_LITERAL))? ';'
+    |   'DERIVE_KEY_FROM_PASSWORD' (('salt' ':' attributePath))? (('iterations' ':' NUMBER_LITERAL))? (('hash_alg' ':' STRING_LITERAL))? (('key_len' ':' NUMBER_LITERAL))? ';'
+    |   'TOKENIZE_DATA' (('scope' ':' STRING_LITERAL))? (('token_format' ':' STRING_LITERAL))? ';'
+    |   'DETOKENIZE_DATA' ';'
+    |   'SET_KEY_STATUS' STRING_LITERAL ':' (ACTIVE_STATUS | DISABLED_STATUS | PENDING_DELETION_STATUS | COMPROMISED_STATUS | REVOKED_STATUS) ';'
+    |   'SCHEDULE_KEY_ROTATION' STRING_LITERAL ':' NUMBER_LITERAL 'days' ';'
+    |   'CALL_EXTERNAL_SERVICE' externalServiceType ':' STRING_LITERAL (('payload' ':' attributePath))? ';'
+    ;
+
+actionName
+    :   ID
+    ;
+
+actionParameter
+    :   ID ':' value
+    ;
+
+// --- AegisGuard Specific Type Literals (from crypto.ts) ---
+
+sensitivityLevel
+    :   'PUBLIC' | 'INTERNAL' | 'CONFIDENTIAL' | 'SECRET' | 'TOP_SECRET'
+    ;
+
+keyStorageLocation
+    :   'LOCAL_EPHEMERAL' | 'HSM' | 'CLOUD_KMS' | 'ENCRYPTED_DB' | 'SECURE_ENCLAVE' | 'BLOCKCHAIN_LEDGER'
+    ;
+
+keyUsagePolicy
+    :   'ENCRYPT_ONLY' | 'DECRYPT_ONLY' | 'SIGN_ONLY' | 'VERIFY_ONLY' | 'WRAP_UNWRAP_ONLY' | 'DERIVE_ONLY' | 'ALL_OPERATIONS'
+    ;
+
+externalServiceType
+    :   'CLOUD_KMS' | 'HARDWARE_HSM' | 'IDENTITY_PROVIDER' | 'THREAT_INTELLIGENCE' | 'SECURE_STORAGE'
+    |   'BLOCKCHAIN_NOTARY' | 'AI_ANOMALY_DETECTION' | 'DATA_LOSS_PREVENTION' | 'COMPLIANCE_REPORTING'
+    |   'LEGAL_HOLD_MANAGEMENT' | 'SECURE_COMMUNICATION_GATEWAY' | 'MONITORING_ALERTING'
+    |   'VULNERABILITY_MANAGEMENT' | 'EDR' | 'SIEM' | 'FEDERATED_LEARNING_ORCHESTRATOR'
+    |   'PRIVACY_ENHANCING_COMPUTATION'
+    ;
+
+keyAlgorithm
+    :   'AES-GCM'
+    |   'RSA-OAEP'
+    |   'RSASSA-PSS'
+    |   'ECDSA'
+    |   'PBKDF2'
+    |   'HKDF'
+    ;
+
+// --- Lexer Rules ---
+
+// Keywords
+POLICY                  : 'POLICY';
+RULE                    : 'RULE';
+IF                      : 'IF';
+THEN                    : 'THEN';
+ELSE                    : 'ELSE';
+AND                     : 'AND';
+OR                      : 'OR';
+NOT                     : 'NOT';
+IS                      : 'IS';
+IN                      : 'IN';
+MATCHES                 : 'MATCHES';
+HAS_USAGE               : 'HAS_USAGE';
+GREATER_THAN            : 'GREATER_THAN';
+LESS_THAN               : 'LESS_THAN';
+NULL_LITERAL            : 'NULL';
+TRUE_LITERAL            : 'TRUE';
+FALSE_LITERAL           : 'FALSE';
+LOG                     : 'LOG';
+ALERT                   : 'ALERT';
+ROUTE_DATA_TO           : 'ROUTE_DATA_TO';
+ENCRYPT_WITH            : 'ENCRYPT_WITH';
+DECRYPT_WITH            : 'DECRYPT_WITH';
+SIGN_WITH               : 'SIGN_WITH';
+VERIFY_SIGNATURE_WITH   : 'VERIFY_SIGNATURE_WITH';
+DERIVE_KEY_FROM_PASSWORD: 'DERIVE_KEY_FROM_PASSWORD';
+TOKENIZE_DATA           : 'TOKENIZE_DATA';
+DETOKENIZE_DATA         : 'DETOKENIZE_DATA';
+SET_KEY_STATUS          : 'SET_KEY_STATUS';
+SCHEDULE_KEY_ROTATION   : 'SCHEDULE_KEY_ROTATION';
+CALL_EXTERNAL_SERVICE   : 'CALL_EXTERNAL_SERVICE';
+
+// Metadata Keywords
+DESCRIPTION             : 'description';
+VERSION                 : 'version';
+AUTHOR                  : 'author';
+TAGS                    : 'tags';
+APPLIES_TO_TENANT       : 'applies_to_tenant';
+CREATED_AT              : 'created_at';
+
+// Action Parameter Keywords
+LEVEL                   : 'level';
+CONTEXT                 : 'context';
+KEY_ID                  : 'key_id';
+SENSITIVITY             : 'sensitivity';
+STORAGE                 : 'storage';
+AAD                     : 'aad';
+HASH_ALG                : 'hash_alg';
+SALT                    : 'salt';
+ITERATIONS              : 'iterations';
+KEY_LEN                 : 'key_len';
+SCOPE                   : 'scope';
+TOKEN_FORMAT            : 'token_format';
+PAYLOAD                 : 'payload';
+DAYS                    : 'days';
+
+// Statuses
+ACTIVE_STATUS           : 'ACTIVE';
+DISABLED_STATUS         : 'DISABLED';
+PENDING_DELETION_STATUS : 'PENDING_DELETION';
+COMPROMISED_STATUS      : 'COMPROMISED';
+REVOKED_STATUS          : 'REVOKED';
+
+// Level Keywords
+INFO_LEVEL              : 'INFO';
+WARNING_LEVEL           : 'WARNING';
+ERROR_LEVEL             : 'ERROR';
+CRITICAL_LEVEL          : 'CRITICAL';
+
+
+// Operators and delimiters
+LPAREN                  : '(';
+RPAREN                  : ')';
+LBRACE                  : '{';
+RBRACE                  : '}';
+LBRACK                  : '[';
+RBRACK                  : ']';
+DOT                     : '.';
+COMMA                   : ',';
+COLON                   : ':';
+SEMICOLON               : ';';
+EQ                      : '==';
+NEQ                     : '!=';
+LT                      : '<';
+GT                      : '>';
+LE                      : '<=';
+GE                      : '>=';
+
+// Identifiers
+ID                      : [a-zA-Z_] [a-zA-Z0-9_]*;
+
+// Literals
+STRING_LITERAL          : '"' (~["] | '""')* '"'; // Handles escaped double quotes
+NUMBER_LITERAL          : [0-9]+ ('.' [0-9]+)?;
+BOOLEAN_LITERAL         : 'true' | 'false';
+REGEX_LITERAL           : '/' (~[/])* '/'; // Basic regex, may need refinement for actual regex parsing
+DATE_TIME_LITERAL       : '\'' [^']+ '\''; // Simple string for now, could be more specific (e.g., ISO 8601 format)
+
+// Whitespace and Comments
+WS                      : [ \t\r\n]+ -> skip;
+LINE_COMMENT            : '//' ~[\r\n]* -> skip;
+BLOCK_COMMENT           : '/*' .*? '*/' -> skip;
