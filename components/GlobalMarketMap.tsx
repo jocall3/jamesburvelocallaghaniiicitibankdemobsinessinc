@@ -264,7 +264,7 @@ const appReducer = (state: AppState, action: AppAction): AppState => {
         hftLogs: [...newLogs, ...state.hftLogs].slice(0, 100),
       };
     case 'CHANGE_VIEW':
-      return { ...state, viewMode: action.payload, selectedCompanyId: null };
+      return { ...state, viewMode: action.payload, selectedCompanyId: state.viewMode === 'HFT_TERMINAL' ? state.selectedCompanyId : null };
     case 'SELECT_COMPANY':
       return { ...state, selectedCompanyId: action.payload };
     case 'SET_SIMULATION_SPEED':
@@ -281,7 +281,7 @@ const appReducer = (state: AppState, action: AppAction): AppState => {
 const MarketViewControls: React.FC<{ dispatch: React.Dispatch<AppAction>; currentState: AppState }> = ({ dispatch, currentState }) => {
   const { viewMode, simulationSpeed } = currentState;
   return (
-    <div className="p-4 bg-gray-900 border-r border-yellow-700 flex flex-col space-y-4">
+    <div className="p-4 bg-gray-900 border-r border-yellow-700 flex flex-col space-y-4 h-full">
       <h3 className="text-lg font-bold text-yellow-400">Control Nexus</h3>
       <div className="flex flex-col space-y-2">
         {(['BALCONY', 'HFT_TERMINAL', 'SENTIMENT_NEXUS', 'QUANTUM_RISK_MATRIX', 'GEOPOLITICAL_DASHBOARD', 'SECTOR_ANALYSIS'] as ViewMode[]).map(v => (
@@ -290,11 +290,11 @@ const MarketViewControls: React.FC<{ dispatch: React.Dispatch<AppAction>; curren
             onClick={() => dispatch({ type: 'CHANGE_VIEW', payload: v })}
             className={`px-3 py-2 text-sm font-medium rounded-md transition-all duration-200 ${viewMode === v ? 'bg-yellow-500 text-gray-900' : 'bg-gray-700 text-white hover:bg-gray-600'}`}
           >
-            {v.replace('_', ' ')}
+            {v.replace(/_/g, ' ')}
           </button>
         ))}
       </div>
-      <div className="pt-4 border-t border-gray-700">
+      <div className="pt-4 border-t border-gray-700 mt-auto">
         <label className="block text-sm font-medium text-gray-300 mb-2">Simulation Speed (ms/tick)</label>
         <input
           type="range"
@@ -503,7 +503,7 @@ const QuantumRiskMatrixView: React.FC<{ companies: CompanyData[] }> = ({ compani
     );
 };
 
-// --- 4.6 & 4.7: GEIN (Global Economic Interaction Network) Dashboards ---
+// --- 4.6: GEIN (Global Economic Interaction Network) Dashboard ---
 const GeopoliticalDashboardView: React.FC<{ regions: { [key in Region]: RegionData }, news: NewsEvent[] }> = ({ regions, news }) => {
     const regionData = useMemo(() => {
         return Object.entries(regions).map(([name, data]) => ({
@@ -513,4 +513,159 @@ const GeopoliticalDashboardView: React.FC<{ regions: { [key in Region]: RegionDa
         }));
     }, [regions]);
 
-return (<div className="w-full h-full grid grid-cols-3 gap-4"></div>); }; const GlobalMarketMap: React.FC = () => { const initialState: AppState = { companies: [], hftLogs: [], regions: generateInitialRegions(), newsEvents: [], time: 0, viewMode: 'BALCONY', selectedCompanyId: null, simulationSpeed: 500, }; const [state, dispatch] = useReducer(appReducer, initialState); useEffect(() => { const companies = generateInitialData(); dispatch({ type: 'INIT', payload: { companies, regions: generateInitialRegions() } }); }, []); return (<div className="w-screen h-screen bg-gray-900 text-white flex font-sans"><MarketViewControls dispatch={dispatch} currentState={state} /><main className="flex-1 p-4"><ProsperityBalconyView companies={state.companies} time={state.time} /></main></div>); }; export default GlobalMarketMap;
+    return (
+        <div className="w-full h-full grid grid-cols-3 gap-4">
+            <div className="col-span-2 flex flex-col">
+                <h2 className="text-xl font-bold text-yellow-400 mb-1">Regional Stability & Growth</h2>
+                <p className="text-sm text-gray-400 mb-4">Risk vs. Economic Growth (in basis points).</p>
+                <ResponsiveContainer width="100%" height="100%">
+                    <ComposedChart data={regionData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                        <XAxis dataKey="name" stroke="#9CA3AF" />
+                        <YAxis yAxisId="left" orientation="left" stroke="#EF4444" label={{ value: 'Risk %', angle: -90, position: 'left', fill: '#EF4444' }} />
+                        <YAxis yAxisId="right" orientation="right" stroke="#10B981" label={{ value: 'Growth (bps)', angle: 90, position: 'right', fill: '#10B981' }} />
+                        <Tooltip contentStyle={{ backgroundColor: '#1F2937', border: '1px solid #F59E0B' }} />
+                        <Legend />
+                        <Bar yAxisId="left" dataKey="risk" name="Geopolitical Risk" fill="#EF4444" />
+                        <Line yAxisId="right" type="monotone" dataKey="growth" name="Economic Growth" stroke="#10B981" />
+                    </ComposedChart>
+                </ResponsiveContainer>
+            </div>
+            <div className="col-span-1 flex flex-col bg-gray-900 p-2 rounded-lg">
+                <h3 className="text-yellow-400 font-bold mb-2">Latest News Events</h3>
+                <div className="overflow-y-auto flex-grow space-y-2">
+                    {news.map(event => (
+                        <div key={event.id} className={`p-2 rounded text-xs ${event.impact > 0 ? 'bg-green-900 border-l-2 border-green-400' : 'bg-red-900 border-l-2 border-red-400'}`}>
+                            <p className="font-bold">{event.title}</p>
+                            <p className="text-gray-400">Impact: {(event.impact * 100).toFixed(1)}%</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// --- 4.7: Sector Analysis Dashboard ---
+const SectorAnalysisView: React.FC<{ companies: CompanyData[] }> = ({ companies }) => {
+    const sectorData = useMemo(() => {
+        const sectorMap = new Map<Sector, { marketCap: number; count: number; sentiment: number }>();
+        companies.forEach(c => {
+            if (!sectorMap.has(c.sector)) {
+                sectorMap.set(c.sector, { marketCap: 0, count: 0, sentiment: 0 });
+            }
+            const data = sectorMap.get(c.sector)!;
+            data.marketCap += c.marketCap;
+            data.sentiment += c.sentiment;
+            data.count++;
+        });
+        return Array.from(sectorMap.entries()).map(([name, data]) => ({
+            name,
+            avgMarketCap: data.marketCap / data.count,
+            avgSentiment: (data.sentiment / data.count) * 100,
+            companyCount: data.count,
+        }));
+    }, [companies]);
+
+    return (
+        <div className="w-full h-full flex flex-col">
+            <h2 className="text-xl font-bold text-yellow-400 mb-1">Sector Analysis</h2>
+            <p className="text-sm text-gray-400 mb-4">Comparative analysis of market sectors.</p>
+            <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={sectorData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                    <XAxis dataKey="name" stroke="#9CA3AF" />
+                    <YAxis yAxisId="left" orientation="left" stroke="#38BDF8" label={{ value: 'Avg Market Cap ($B)', angle: -90, position: 'left', fill: '#38BDF8' }} />
+                    <YAxis yAxisId="right" orientation="right" stroke="#A78BFA" label={{ value: 'Avg Sentiment (%)', angle: 90, position: 'right', fill: '#A78BFA' }} />
+                    <Tooltip contentStyle={{ backgroundColor: '#1F2937', border: '1px solid #F59E0B' }} />
+                    <Legend />
+                    <Bar yAxisId="left" dataKey="avgMarketCap" name="Avg Market Cap" fill="#38BDF8" />
+                    <Line yAxisId="right" type="monotone" dataKey="avgSentiment" name="Avg Sentiment" stroke="#A78BFA" />
+                </ComposedChart>
+            </ResponsiveContainer>
+        </div>
+    );
+};
+
+// --- SECTION 5: MAIN APPLICATION COMPONENT ---
+const GlobalMarketMap: React.FC = () => {
+  const initialState: AppState = {
+    companies: [],
+    hftLogs: [],
+    regions: generateInitialRegions(),
+    newsEvents: [],
+    time: 0,
+    viewMode: 'BALCONY',
+    selectedCompanyId: null,
+    simulationSpeed: 500,
+  };
+
+  const [state, dispatch] = useReducer(appReducer, initialState);
+
+  // Initial data load
+  useEffect(() => {
+    const companies = generateInitialData();
+    dispatch({ type: 'INIT', payload: { companies, regions: generateInitialRegions() } });
+  }, []);
+
+  // Main simulation tick loop
+  useEffect(() => {
+    const tickInterval = setInterval(() => {
+      dispatch({ type: 'TICK_UPDATE' });
+    }, state.simulationSpeed);
+
+    return () => clearInterval(tickInterval);
+  }, [state.simulationSpeed]);
+
+  // HFT burst loop
+  useEffect(() => {
+    const hftInterval = setInterval(() => {
+      dispatch({ type: 'HFT_BURST' });
+    }, 5000); // HFT bursts every 5 seconds
+
+    return () => clearInterval(hftInterval);
+  }, []);
+
+  const renderCurrentView = () => {
+    switch (state.viewMode) {
+      case 'BALCONY':
+        return <ProsperityBalconyView companies={state.companies} time={state.time} />;
+      case 'HFT_TERMINAL':
+        return <HFTTerminalView state={state} dispatch={dispatch} />;
+      case 'SENTIMENT_NEXUS':
+        return <GlobalSentimentNexusView companies={state.companies} />;
+      case 'QUANTUM_RISK_MATRIX':
+        return <QuantumRiskMatrixView companies={state.companies} />;
+      case 'GEOPOLITICAL_DASHBOARD':
+        return <GeopoliticalDashboardView regions={state.regions} news={state.newsEvents} />;
+      case 'SECTOR_ANALYSIS':
+        return <SectorAnalysisView companies={state.companies} />;
+      default:
+        return <ProsperityBalconyView companies={state.companies} time={state.time} />;
+    }
+  };
+
+  return (
+    <div className="w-screen h-screen bg-gray-900 text-white flex font-sans overflow-hidden">
+      <aside className="w-64 flex-shrink-0">
+        <MarketViewControls dispatch={dispatch} currentState={state} />
+      </aside>
+      <main className="flex-1 p-4 flex flex-col">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={state.viewMode}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.3 }}
+            className="w-full h-full"
+          >
+            {renderCurrentView()}
+          </motion.div>
+        </AnimatePresence>
+      </main>
+    </div>
+  );
+};
+
+export default GlobalMarketMap;
