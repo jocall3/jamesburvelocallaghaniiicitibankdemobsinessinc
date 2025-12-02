@@ -21,12 +21,6 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
-        with:
-          # Use a PAT if you want this commit to trigger other push-based workflows.
-          # Create a Personal Access Token (PAT) with `repo` scope.
-          # Add it as a repository secret named `WORKFLOW_PAT`.
-          # If not provided, it defaults to the less-privileged GITHUB_TOKEN.
-          token: ${{ secrets.WORKFLOW_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Scan and Remove All Code Fences
         run: |
