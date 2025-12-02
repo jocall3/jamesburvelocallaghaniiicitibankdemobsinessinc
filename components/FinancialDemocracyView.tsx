@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import Card from './Card';
 import { banks } from '../constants'; // Import the centralized bank list
 import PlaidLinkButton from './PlaidLinkButton';
@@ -9,7 +9,7 @@ import type { PlaidLinkSuccessMetadata, PlaidProduct } from '../types';
 import { IDGAFAI } from '../src/prompts/idgafai';
 
 // Assuming API key is set in the environment, as per Gemini documentation examples.
-const ai = new GoogleGenAI(process.env.NEXT_PUBLIC_GEMINI_API_KEY || "");
+const genAI = new GoogleGenerativeAI(process.env.NEXT_PUBLIC_GEMINI_API_KEY || "");
 
 // ================================================================================================
 // THE DEMOCRATIZATION MANIFESTO
@@ -24,8 +24,8 @@ const ai = new GoogleGenAI(process.env.NEXT_PUBLIC_GEMINI_API_KEY || "");
 //
 // We are democratizing access to the financial ecosystem. What you see here is a production-grade,
 // fully-typed, and feature-complete toolkit for building financial applications. We've poured
-// thousands of hours into solving the hard problemsÃ¢Â€Â”state management, API integration, UI/UX for
-// complex data, security patternsÃ¢Â€Â”so you don't have to.
+// thousands of hours into solving the hard problems—state management, API integration, UI/UX for
+// complex data, security patterns—so you don't have to.
 //
 // By open-sourcing this, we empower anyone with an idea to build the next generation of financial
 // tools. A student in a dorm room can now create a budgeting app that rivals those from major
@@ -226,26 +226,22 @@ const PortfolioAnalysisAI: React.FC<{ institutions: LinkedInstitution[] }> = ({ 
     const [query, setQuery] = useState('');
     const [chatHistory, setChatHistory] = useState<{ user: string; response: string }[]>([]);
     const [isLoading, setIsLoading] = useState(false);
-    const chatRef = useRef<any>(null); // Using `any` for the chat session object type
+    const chatSession = useRef<any>(null); // Using `any` for the chat session object type
     const totalBalance = institutions.reduce((sum, inst) => sum + inst.connectedAccounts.reduce((accSum, acc) => accSum + acc.balance, 0), 0);
     const chatContainerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         // Initialize chat only once we have institutions and the chat isn't already created.
-        if (chatRef.current || institutions.length === 0) {
+        if (chatSession.current || institutions.length === 0) {
             return;
         }
 
         const greeting = "Of course. I am QuantumLeap AI, your personal financial advisor. How can I assist you today with your portfolio?";
+        const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
-        chatRef.current = ai.chats.create({
-            model: "gemini-2.5-flash",
-            //SYSTEM PROMPT: see prompts/idgafai_full.txt
+        chatSession.current = model.startChat({
+            systemInstruction: IDGAFAI,
             history: [
-                {
-                    role: "system",
-                    parts: [{ text: IDGAFAI }],
-                },
                 {
                     role: "user",
                     parts: [{ text: `Hello. I need financial advice. My total portfolio value is approximately $${totalBalance.toLocaleString('en-US', { maximumFractionDigits: 0 })}.` }],
@@ -269,7 +265,7 @@ const PortfolioAnalysisAI: React.FC<{ institutions: LinkedInstitution[] }> = ({ 
 
     const handleQuerySubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!query.trim() || isLoading || !chatRef.current) return;
+        if (!query.trim() || isLoading || !chatSession.current) return;
 
         const userQuery = query;
         setChatHistory(prev => [...prev, { user: userQuery, response: "..." }]);
@@ -277,10 +273,9 @@ const PortfolioAnalysisAI: React.FC<{ institutions: LinkedInstitution[] }> = ({ 
         setIsLoading(true);
 
         try {
-            const result = await chatRef.current.sendMessage({
-                message: userQuery,
-            });
-            const aiResponse = result.text;
+            const result = await chatSession.current.sendMessage(userQuery);
+            const response = await result.response;
+            const aiResponse = response.text();
 
             setChatHistory(prev => {
                 const newHistory = [...prev];
@@ -328,10 +323,10 @@ const PortfolioAnalysisAI: React.FC<{ institutions: LinkedInstitution[] }> = ({ 
                         disabled={isLoading || institutions.length === 0}
                         className="block w-full bg-gray-900 border border-gray-600 rounded-md py-2 px-3 text-sm placeholder-gray-400 text-white focus:outline-none focus:ring-1 focus:ring-cyan-500 focus:border-cyan-500 disabled:opacity-50"
                         placeholder={
-                            institutions.length === 0 
+                            institutions.length === 0
                                 ? "Link an institution to enable the AI Advisor"
-                                : isLoading 
-                                ? "Waiting for response..." 
+                                : isLoading
+                                ? "Waiting for response..."
                                 : "Ask the AI... (e.g., 'How can I improve my returns?')"
                         }
                     />
