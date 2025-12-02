@@ -3,7 +3,7 @@ import { DataContext } from '../context/DataContext';
 import { APIStatus } from '../types';
 import Card from './Card';
 import { ResponsiveContainer, AreaChart, Area, Tooltip as RechartsTooltip, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend, PieChart, Pie, Cell, RadialBarChart, RadialBar } from 'recharts';
-import { GenAI, ChatSession } from "@google/genai";
+import { GoogleGenerativeAI as GenAI, ChatSession } from "@google/generative-ai";
 
 function SettingsIcon(props: React.SVGProps<SVGSVGElement>) {
     return (
@@ -76,9 +76,9 @@ const AIChatAssistant: React.FC<{ geminiApiKey: string | null }> = ({ geminiApiK
     useEffect(() => {
         if (geminiApiKey) {
             try {
-                const genAI = new GoogleGenerativeAI(geminiApiKey);
+                const genAI = new GenAI(geminiApiKey);
                 const model = genAI.getGenerativeModel({
-                    model: "gemini-2.5-flash",
+                    model: "gemini-1.5-flash",
                     systemInstruction: "You are GEIN (Global Enterprise Intelligence Network), an AI Business Assistant integrated into an Enterprise Operating System. Your purpose is to help users with API monitoring, financial insights, high-frequency trading, legal compliance, supply chain logistics, HR, workflow automation, and business intelligence. Be concise, professional, and helpful.",
                 });
                 chatSessionRef.current = model.startChat({
@@ -1385,57 +1385,4 @@ const APIIntegrationView: React.FC = () => {
                 </div>
             )}
              {isMtModalOpen && (
-                 <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 backdrop-blur-sm" onClick={() => setIsMtModalOpen(false)}>
-                    <div className="bg-gray-800 rounded-lg shadow-2xl max-w-md w-full border border-gray-700" onClick={e => e.stopPropagation()}>
-                        <div className="p-4 border-b border-gray-700">
-                            <h3 className="text-lg font-semibold text-white">Configure Modern Treasury API</h3>
-                        </div>
-                        <div className="p-6 space-y-4">
-                            <p className="text-sm text-gray-400">Enter your API key and Organization ID to enable payment operations. Your credentials are stored locally.</p>
-                            <input
-                                type="password"
-                                value={mtApiKeyInput}
-                                onChange={(e) => setMtApiKeyInput(e.target.value)}
-                                placeholder="Enter your Modern Treasury API Key"
-                                className="w-full bg-gray-700/50 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-cyan-500"
-                            />
-                             <input
-                                type="text"
-                                value={mtOrgIdInput}
-                                onChange={(e) => setMtOrgIdInput(e.target.value)}
-                                placeholder="Enter your Organization ID"
-                                className="w-full bg-gray-700/50 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-cyan-500"
-                            />
-                            <button onClick={handleSaveMtKey} className="w-full py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg">Save Credentials</button>
-                        </div>
-                    </div>
-                </div>
-            )}
-            <div className="space-y-6">
-                <h2 className="text-3xl font-bold text-white tracking-wider">Enterprise Operating System Dashboard</h2>
-
-                <div className="border-b border-gray-700 mb-6">
-                    <nav className="-mb-px flex space-x-8 overflow-x-auto" aria-label="Main Tabs">
-                        {['system', 'finance', 'hft', 'bi', 'automation', 'legal', 'profile', 'chat'].map((tab) => (
-                            <button
-                                key={tab}
-                                onClick={() => setActiveMainTab(tab as any)}
-                                className={`whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm capitalize transition-colors duration-200 ${
-                                    activeMainTab === tab
-                                        ? 'border-cyan-500 text-cyan-400'
-                                        : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-300'
-                                }`}
-                            >
-                                {tab.replace('-', ' ')}
-                            </button>
-                        ))}
-                    </nav>
-                </div>
-
-                {renderMainContent()}
-            </div>
-        </>
-    );
-};
-
-export default APIIntegrationView;
+                 <div
