@@ -5,7 +5,7 @@ import type { BudgetCategory, Transaction } from '../types';
 import { GoogleGenAI, Chat, Part } from "@google/genai";
 
 // --- Configuration Constants for Minimalist Operation ---
-const AI_MODEL_NAME = 'gemini-2.5-flash'; // Using 2.5 Flash for rapid, disciplined feedback
+const AI_MODEL_NAME = 'gemini-1.5-flash'; // Using 1.5 Flash for rapid, disciplined feedback
 const MAX_BUDGET_VISUALIZATION_ITEMS = 6;
 const AI_SYSTEM_PROMPT_BASE = `You are idgafAI, a high-discipline autonomous reasoning system engineered for uncompromising clarity, evidence-based thinking, and direct execution of user-defined objectives. The name implies irreverence toward non-essential factors—not irreverence toward truth, logic, or safety.
 
@@ -120,39 +120,38 @@ const useAIChat = (budgets: BudgetCategory[], transactions: Transaction[]) => {
     const initializeChat = useCallback(async () => {
         if (aiClientRef.current) return;
         try {
-            const apiKey = process.env.REACT_APP_GEMINI_API_KEY || process.env.API_KEY; 
+            const apiKey = process.env.REACT_APP_GEMINI_API_KEY || process.env.API_KEY;
             if (!apiKey) {
                 throw new Error("API Key not configured for AI services.");
             }
-            
-            const ai = new GoogleGenAI({ apiKey });
+
+            const ai = new GoogleGenAI(apiKey);
             aiClientRef.current = ai;
 
             const initialContext = JSON.stringify(contextPayload, null, 2);
             const systemInstruction = `${AI_SYSTEM_PROMPT_BASE}\n\nCURRENT DATA CONTEXT:\n${initialContext}`;
-            
-            const chat = await ai.chats.create({
+
+            const model = ai.getGenerativeModel({
                 model: AI_MODEL_NAME,
-                config: {
-                    systemInstruction: systemInstruction,
+                systemInstruction: systemInstruction,
+                generationConfig: {
                     temperature: 0.3, // Lower temperature for more deterministic, factual output
-                    thinkingConfig: {
-                        thinkingBudget: 0, // Disables "thinking" for faster responses
-                    },
                 }
             });
-            
+
+            const chat = model.startChat();
+
             setChatState(prev => ({
                 ...prev,
                 chatInstance: chat,
                 error: null,
             }));
 
-            const initialMessage: InsightMessage = { 
-                id: `sys-${Date.now()}`, 
-                sender: 'system', 
-                text: "idgafAI is online. State your objective.", 
-                timestamp: Date.now() 
+            const initialMessage: InsightMessage = {
+                id: `sys-${Date.now()}`,
+                sender: 'system',
+                text: "idgafAI is online. State your objective.",
+                timestamp: Date.now()
             };
             setChatState(prev => ({ ...prev, conversation: [initialMessage] }));
 
@@ -180,34 +179,35 @@ const useAIChat = (budgets: BudgetCategory[], transactions: Transaction[]) => {
             await initializeChat();
         }
         if (!chatState.chatInstance) return;
-        
+
         setChatState(prev => ({ ...prev, isLoading: true, error: null }));
 
         const userMsg: InsightMessage = { id: `user-${Date.now()}`, sender: 'user', text: messageText, timestamp: Date.now() };
-        setChatState(prev => ({ 
-            ...prev, 
+        setChatState(prev => ({
+            ...prev,
             conversation: [...prev.conversation, userMsg],
             hasStarted: true,
         }));
 
         try {
             const chat = chatState.chatInstance!;
-            const stream = await chat.sendMessageStream({ message: messageText });
-            
+            const result = await chat.sendMessageStream(messageText);
+
             let aiResponseText = '';
             const aiMsgId = `ai-${Date.now()}`;
             const initialAIMsg: InsightMessage = { id: aiMsgId, sender: 'ai', text: '', timestamp: Date.now() };
-            
-            setChatState(prev => ({ 
-                ...prev, 
-                conversation: [...prev.conversation, initialAIMsg] 
+
+            setChatState(prev => ({
+                ...prev,
+                conversation: [...prev.conversation, initialAIMsg]
             }));
 
-            for await (const chunk of stream) {
-                aiResponseText += chunk.text;
-                setChatState(prev => ({ 
-                    ...prev, 
-                    conversation: prev.conversation.map(m => m.id === aiMsgId ? { ...m, text: aiResponseText } : m) 
+            for await (const chunk of result.stream) {
+                const chunkText = chunk.text();
+                aiResponseText += chunkText;
+                setChatState(prev => ({
+                    ...prev,
+                    conversation: prev.conversation.map(m => m.id === aiMsgId ? { ...m, text: aiResponseText } : m)
                 }));
             }
 
@@ -223,13 +223,13 @@ const useAIChat = (budgets: BudgetCategory[], transactions: Transaction[]) => {
     }, [chatState.isLoading, chatState.chatInstance, initializeChat]);
 
     useEffect(() => {
-        if (!chatState.hasStarted && !chatState.isLoading) {
+        if (!chatState.hasStarted && !chatState.isLoading && chatState.chatInstance) {
             const timer = setTimeout(() => {
                 handleSendMessage("Analyze the current state of the financial ledger and provide three actionable insights based on the data. Identify any potential risks.");
             }, 1000);
             return () => clearTimeout(timer);
         }
-    }, [chatState.hasStarted, chatState.isLoading, handleSendMessage]);
+    }, [chatState.hasStarted, chatState.isLoading, chatState.chatInstance, handleSendMessage]);
 
     return { ...chatState, initializeChat, handleSendMessage };
 };
@@ -242,10 +242,10 @@ const useAIChat = (budgets: BudgetCategory[], transactions: Transaction[]) => {
 /**
  * Modal for creating a new budget category with advanced validation and AI suggestion integration.
  */
-const NewBudgetModal: React.FC<{ 
-    isOpen: boolean; 
-    onClose: () => void; 
-    onAdd: (name: string, limit: number) => void; 
+const NewBudgetModal: React.FC<{
+    isOpen: boolean;
+    onClose: () => void;
+    onAdd: (name: string, limit: number) => void;
     transactions: Transaction[];
 }> = ({ isOpen, onClose, onAdd, transactions }) => {
     const [name, setName] = useState('');
@@ -261,7 +261,7 @@ const NewBudgetModal: React.FC<{
         try {
             const apiKey = process.env.REACT_APP_GEMINI_API_KEY || process.env.API_KEY;
             if (!apiKey) throw new Error("API Key missing for AI suggestion.");
-            const ai = new GoogleGenAI({ apiKey });
+            const ai = new GoogleGenAI(apiKey);
             aiClientRef.current = ai;
             return ai;
         } catch (e) {
@@ -277,14 +277,14 @@ const NewBudgetModal: React.FC<{
         }
         setIsSuggesting(true);
         setSuggestionError(null);
-        
+
         const client = await getAIClient();
         if (!client) {
             setIsSuggesting(false);
             return;
         }
 
-        const relevantTransactions = transactions.filter(t => 
+        const relevantTransactions = transactions.filter(t =>
             t.description.toLowerCase().includes(name.toLowerCase()) && t.type === 'expense'
         ).slice(0, 50);
 
@@ -296,21 +296,20 @@ const NewBudgetModal: React.FC<{
         const prompt = `Based on the user input "${name}" and the provided transaction context, suggest an appropriate, round-number monthly budget limit in USD. Respond ONLY with a JSON object: {"name": "Suggested Category Name", "limit": 1234.56}. If no clear pattern exists, suggest a conservative starting point like $500. Context: ${context}`;
 
         try {
-            const response = await client.models.generateContent({
+            const model = client.getGenerativeModel({
                 model: AI_MODEL_NAME,
-                contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                config: {
-                    systemInstruction: "You are idgafAI, a disciplined evidence-first reasoning engine. Your current task is to function as a JSON-outputting budget suggestion engine. Your response must be strictly valid JSON.",
+                systemInstruction: "You are idgafAI, a disciplined evidence-first reasoning engine. Your current task is to function as a JSON-outputting budget suggestion engine. Your response must be strictly valid JSON.",
+                generationConfig: {
                     responseMimeType: "application/json",
-                    thinkingConfig: {
-                        thinkingBudget: 0, // Disable thinking for rapid suggestions
-                    },
                 }
             });
 
-            const jsonText = response.text.trim().replace(/```json\n([\s\S]*?)\n```/g, '$1');
+            const result = await model.generateContent(prompt);
+            const response = result.response;
+            const jsonText = response.text();
+
             const suggestion = JSON.parse(jsonText);
-            
+
             if (suggestion && typeof suggestion.limit === 'number' && suggestion.name) {
                 setAiSuggestion({ name: suggestion.name, limit: Math.round(suggestion.limit) });
                 setLimitInput(Math.round(suggestion.limit).toString());
@@ -359,27 +358,27 @@ const NewBudgetModal: React.FC<{
                 <div className="p-6 space-y-5">
                     <div className="space-y-2">
                         <label className="block text-sm font-medium text-gray-300">Mandate Name (Category)</label>
-                        <input 
-                            type="text" 
-                            value={name} 
-                            onChange={e => setName(e.target.value)} 
-                            placeholder="e.g., Strategic R&D Investment" 
-                            className="w-full bg-gray-700/70 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-green-500 transition duration-150" 
+                        <input
+                            type="text"
+                            value={name}
+                            onChange={e => setName(e.target.value)}
+                            placeholder="e.g., Strategic R&D Investment"
+                            className="w-full bg-gray-700/70 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-green-500 transition duration-150"
                         />
                     </div>
                     <div className="space-y-2">
                         <label className="block text-sm font-medium text-gray-300">Allocated Capital Limit ($)</label>
-                        <input 
-                            type="number" 
-                            value={limitInput} 
-                            onChange={e => setLimitInput(e.target.value)} 
-                            placeholder="e.g., 15000.00" 
+                        <input
+                            type="number"
+                            value={limitInput}
+                            onChange={e => setLimitInput(e.target.value)}
+                            placeholder="e.g., 15000.00"
                             min="0.01"
                             step="any"
-                            className="w-full bg-gray-700/70 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-green-500 transition duration-150 font-mono" 
+                            className="w-full bg-gray-700/70 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-green-500 transition duration-150 font-mono"
                         />
                     </div>
-                    
+
                     {isSuggesting && (
                         <div className="flex items-center text-sm text-cyan-400">
                             <svg className="animate-spin -ml-1 mr-3 h-4 w-4 text-cyan-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16z"></path></svg>
@@ -391,7 +390,7 @@ const NewBudgetModal: React.FC<{
                         <div className="p-3 bg-green-900/30 border border-green-600/50 rounded-lg text-sm">
                             <p className="font-semibold text-green-300 mb-1">idgafAI Suggestion:</p>
                             <p className="text-gray-200">Category: {aiSuggestion.name} | Limit: ${aiSuggestion.limit.toLocaleString()}</p>
-                            <button 
+                            <button
                                 onClick={() => { setName(aiSuggestion.name); setLimitInput(aiSuggestion.limit.toString()); }}
                                 className="mt-2 text-xs text-cyan-300 hover:text-cyan-100 underline"
                             >
@@ -404,8 +403,8 @@ const NewBudgetModal: React.FC<{
                         <div className="p-3 bg-red-900/50 border border-red-600/50 rounded-lg text-red-300 text-sm">{suggestionError}</div>
                     )}
 
-                    <button 
-                        onClick={handleSubmit} 
+                    <button
+                        onClick={handleSubmit}
                         disabled={!name || !parseFloat(limitInput) || parseFloat(limitInput) <= 0}
                         className="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg shadow-lg transition duration-200 disabled:bg-gray-600 disabled:cursor-not-allowed"
                     >
@@ -422,11 +421,11 @@ const NewBudgetModal: React.FC<{
  */
 const BudgetDetailModal: React.FC<{ budget: BudgetCategory | null; transactions: Transaction[]; onClose: () => void; }> = ({ budget, transactions, onClose }) => {
     if (!budget) return null;
-    
-    const relevantTransactions = useMemo(() => 
+
+    const relevantTransactions = useMemo(() =>
         transactions
             .filter(t => t.category.toLowerCase() === budget.name.toLowerCase() && t.type === 'expense')
-            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()), 
+            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
         [transactions, budget.name]
     );
 
@@ -444,7 +443,7 @@ const BudgetDetailModal: React.FC<{ budget: BudgetCategory | null; transactions:
                     <button onClick={onClose} className="text-gray-400 hover:text-white transition-colors p-1 rounded-full hover:bg-gray-700">&times;</button>
                 </div>
                 <div className="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    
+
                     <div className="lg:col-span-1 space-y-4 p-4 bg-gray-800 rounded-lg border border-gray-700">
                         <h4 className="text-lg font-semibold text-cyan-400 border-b border-gray-700 pb-2">Metrics Summary</h4>
                         <div className="space-y-2 text-sm">
@@ -455,7 +454,7 @@ const BudgetDetailModal: React.FC<{ budget: BudgetCategory | null; transactions:
                                 <p className="text-red-400 text-xs font-medium">Warning: Overspent by ${(totalSpent - budget.limit).toFixed(2)}.</p>
                             )}
                         </div>
-                        <button 
+                        <button
                             onClick={() => alert("Future feature: AI deep dive on this specific budget.")}
                             className="w-full py-2 text-sm bg-cyan-700 hover:bg-cyan-600 text-white rounded-lg mt-3 transition"
                         >
@@ -494,8 +493,8 @@ const BudgetRing: React.FC<{ budget: BudgetCategory; onClick: () => void; }> = R
   const isOverspent = budget.spent > budget.limit;
 
   return (
-    <button 
-        onClick={onClick} 
+    <button
+        onClick={onClick}
         className="flex flex-col items-center p-3 rounded-xl hover:bg-gray-700/50 transition-all duration-300 border border-transparent hover:border-cyan-600/50 group"
         title={`View details for ${budget.name}`}
     >
@@ -545,9 +544,9 @@ const BudgetsView: React.FC = () => {
         </div>
     );
   }
-  
+
   const { budgets, transactions, addBudget } = context;
-  
+
   const { conversation, isLoading, error, hasStarted, handleSendMessage } = useAIChat(budgets, transactions);
   const [userInput, setUserInput] = useState('');
 
@@ -636,8 +635,8 @@ const BudgetsView: React.FC = () => {
                         </div>
                     ))
                 )}
-                
-                {isLoading && (
+
+                {isLoading && conversation[conversation.length - 1]?.sender !== 'ai' && (
                      <div className="flex items-start gap-3">
                          <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-gray-200 font-extrabold text-sm flex-shrink-0 mt-1 shadow-lg">id</div>
                          <div className="max-w-[80%] p-3 text-sm rounded-xl bg-gray-700 text-gray-100 border border-gray-600">
@@ -657,7 +656,7 @@ const BudgetsView: React.FC = () => {
                 )}
             </div>
              <form onSubmit={handleFormSubmit} className="flex items-center space-x-3 pt-3 border-t border-gray-700">
-                <input 
+                <input
                     type="text"
                     value={userInput}
                     onChange={(e) => setUserInput(e.target.value)}
@@ -665,9 +664,9 @@ const BudgetsView: React.FC = () => {
                     className="flex-1 bg-gray-700/50 border border-gray-600 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
                     disabled={isLoading || !hasStarted}
                 />
-                <button 
-                    type="submit" 
-                    disabled={isLoading || !userInput || !hasStarted} 
+                <button
+                    type="submit"
+                    disabled={isLoading || !userInput || !hasStarted}
                     className="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg transition-colors disabled:bg-gray-600 disabled:text-gray-400 flex items-center"
                 >
                     {isLoading ? (
@@ -686,40 +685,40 @@ const BudgetsView: React.FC = () => {
   return (
     <>
     <div className="space-y-8">
-        
+
         <Card title="Budgetary Health Dashboard" className="shadow-xl border-t-4 border-cyan-500">
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-6">
-                <KPICard 
-                    title="Total Allocated Capital" 
-                    value={`$${budgetKPIs.totalLimit.toFixed(0)}`} 
+                <KPICard
+                    title="Total Allocated Capital"
+                    value={`$${budgetKPIs.totalLimit.toFixed(0)}`}
                     trend="Across all active mandates"
                     icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8v4m0 4v4m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" /></svg>}
                     color="#10B981"
                 />
-                <KPICard 
-                    title="Aggregate Utilization" 
-                    value={`${budgetKPIs.utilizationRate.toFixed(1)}%`} 
+                <KPICard
+                    title="Aggregate Utilization"
+                    value={`${budgetKPIs.utilizationRate.toFixed(1)}%`}
                     trend={budgetKPIs.utilizationRate > 80 ? "High Risk Zone" : "Stable Performance"}
                     icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m-8 5h8m-8 5h8M3 17h18M3 13h18M3 9h18" /></svg>}
                     color="#F59E0B"
                 />
-                <KPICard 
-                    title="Overspent Mandates" 
-                    value={budgetKPIs.overspentCount} 
+                <KPICard
+                    title="Overspent Mandates"
+                    value={budgetKPIs.overspentCount}
                     trend={`${budgetKPIs.overspentCount} mandates exceeded their limit`}
                     icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L12.938 3.7a1.999 1.999 0 00-3.876 0L3.33 18c-.77 1.333 1.192 3 2.53 3z" /></svg>}
                     color="#EF4444"
                 />
-                <KPICard 
-                    title="Healthy Mandates" 
-                    value={budgetKPIs.healthyCount} 
+                <KPICard
+                    title="Healthy Mandates"
+                    value={budgetKPIs.healthyCount}
                     trend={`${budgets.length - budgetKPIs.overspentCount - budgetKPIs.healthyCount} mandates are approaching critical levels`}
                     icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
                     color="#06B6D4"
                 />
-                 <KPICard 
-                    title="Total Transactions Logged" 
-                    value={transactions.length} 
+                 <KPICard
+                    title="Total Transactions Logged"
+                    value={transactions.length}
                     trend="Data integrity verified"
                     icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M12 15h.01" /></svg>}
                     color="#A855F7"
@@ -728,25 +727,25 @@ const BudgetsView: React.FC = () => {
         </Card>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
+
             <div className="lg:col-span-2">
-                <Card 
-                    title="Active Capital Mandates" 
+                <Card
+                    title="Active Capital Mandates"
                     headerActions={[
-                        { 
-                            id: 'add', 
-                            icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>, 
-                            onClick: () => setIsNewBudgetModalOpen(true), 
-                            label: 'Establish New Mandate' 
+                        {
+                            id: 'add',
+                            icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>,
+                            onClick: () => setIsNewBudgetModalOpen(true),
+                            label: 'Establish New Mandate'
                         }
                     ]}
                 >
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-8">
                         {budgetsToDisplay.map(budget => (
-                            <BudgetRing 
-                                key={budget.id} 
-                                budget={budget} 
-                                onClick={() => setSelectedBudget(budget)} 
+                            <BudgetRing
+                                key={budget.id}
+                                budget={budget}
+                                onClick={() => setSelectedBudget(budget)}
                             />
                         ))}
                     </div>
@@ -769,17 +768,17 @@ const BudgetsView: React.FC = () => {
             </div>
         </div>
     </div>
-    
-    <NewBudgetModal 
-        isOpen={isNewBudgetModalOpen} 
-        onClose={() => setIsNewBudgetModalOpen(false)} 
-        onAdd={(name, limit) => addBudget({ name, limit })} 
+
+    <NewBudgetModal
+        isOpen={isNewBudgetModalOpen}
+        onClose={() => setIsNewBudgetModalOpen(false)}
+        onAdd={(name, limit) => addBudget({ name, limit })}
         transactions={transactions}
     />
-    <BudgetDetailModal 
-        budget={selectedBudget} 
-        transactions={transactions} 
-        onClose={() => setSelectedBudget(null)} 
+    <BudgetDetailModal
+        budget={selectedBudget}
+        transactions={transactions}
+        onClose={() => setSelectedBudget(null)}
     />
     </>
   );
