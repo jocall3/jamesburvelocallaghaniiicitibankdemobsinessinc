@@ -255,4 +255,18 @@ export class MockBackendAPI {
         if (project) {
             const asset = project.assets.find(a => a.id === assetId);
             if(asset) {
-                asset.
+                asset.lastAccessed = new Date().toISOString();
+                project.lastModified = new Date().toISOString();
+                this.saveToLocalStorage();
+            }
+        }
+    }
+}
+
+const AIAdStudioView: React.FC = () => {
+    return (
+        <Card title="AI Ad Studio"><div className="p-4"><p className="text-gray-400">This component is under construction.</p></div></Card>
+    );
+};
+
+export default AIAdStudioView;
