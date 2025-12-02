@@ -513,15 +513,4 @@ const GeopoliticalDashboardView: React.FC<{ regions: { [key in Region]: RegionDa
         }));
     }, [regions]);
 
-    return (
-        <div className="w-full h-full grid grid-cols-3 gap-4">
-            <div className="col-span-2 flex flex-col">
-                <h2 className="text-xl font-bold text-yellow-400 mb-1">Geopolitical Dashboard</h2>
-                <p className="text-sm text-gray-400 mb-4">Real-time risk and growth analysis by region.</p>
-                <ResponsiveContainer width="100%" height="100%">
-                    <ComposedChart data={regionData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                        <XAxis dataKey="name" stroke="#9CA3AF" />
-                        <YAxis yAxisId="left" orientation="left" stroke="#EC4899" label={{ value: 'Risk %', angle: -90, position: 'left', fill: '#EC4899' }} />
-                        <YAxis yAxisId="right" orientation="right" stroke
-        ---
+return (<div className="w-full h-full grid grid-cols-3 gap-4"></div>); }; const GlobalMarketMap: React.FC = () => { const initialState: AppState = { companies: [], hftLogs: [], regions: generateInitialRegions(), newsEvents: [], time: 0, viewMode: 'BALCONY', selectedCompanyId: null, simulationSpeed: 500, }; const [state, dispatch] = useReducer(appReducer, initialState); useEffect(() => { const companies = generateInitialData(); dispatch({ type: 'INIT', payload: { companies, regions: generateInitialRegions() } }); }, []); return (<div className="w-screen h-screen bg-gray-900 text-white flex font-sans"><MarketViewControls dispatch={dispatch} currentState={state} /><main className="flex-1 p-4"><ProsperityBalconyView companies={state.companies} time={state.time} /></main></div>); }; export default GlobalMarketMap;
