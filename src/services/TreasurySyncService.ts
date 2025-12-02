@@ -189,4 +189,3 @@ if (process.env.NEXT_PUBLIC_GOOGLE_GEMINI_API_KEY) {
 } else {
     console.warn("Google GenAI API key not found. AI revenue projection will not work.");
 }
-```

@@ -1,4 +1,4 @@
-```typescript
+
 import { addDays, differenceInDays, parseISO } from 'date-fns';
 
 // --- Type Definitions (from project context) ---
@@ -445,4 +445,3 @@ export const increaseMarketingSpendScenario: Scenario = (params) => {
     
     return newParams;
 };
-```

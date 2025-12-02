@@ -1366,4 +1366,3 @@ const aiService = {
         return "AI generated content based on prompt.";
     }
 };
-```

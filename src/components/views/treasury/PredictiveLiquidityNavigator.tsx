@@ -1977,4 +1977,3 @@ export const PredictiveLiquidityNavigator: React.FC = () => {
 // export default PredictiveLiquidityNavigatorWithProviders;
 
 export default PredictiveLiquidityNavigator;
-```

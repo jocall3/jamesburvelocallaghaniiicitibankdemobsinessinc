@@ -1,4 +1,4 @@
-```typescript
+
 import { GoogleGenerativeAI, Part } from "@google/generative-ai";
 import type { SalesDealExtended } from '../types'; // Assuming types are in a central place like src/types.ts
 
@@ -303,4 +303,3 @@ export const MultimodalAnalysisService = {
 };
 
 export default MultimodalAnalysisService;
-```

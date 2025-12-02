@@ -1,4 +1,4 @@
-```typescript
+
 /**
  * @file A set of utility functions for performing complex financial calculations,
  * such as risk-adjusted returns or portfolio variance.
@@ -260,4 +260,3 @@ export const jensensAlpha = (portfolioReturn: number, riskFreeRate: number, mark
     const expectedReturn = riskFreeRate + portfolioBeta * (marketReturn - riskFreeRate);
     return portfolioReturn - expectedReturn;
 };
-```

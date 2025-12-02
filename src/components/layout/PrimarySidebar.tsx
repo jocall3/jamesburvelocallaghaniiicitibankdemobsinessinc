@@ -1,4 +1,4 @@
-```tsx
+
 import React, { useState, useEffect } from 'react';
 import {
     HomeIcon, ChartBarIcon, FunnelIcon, UsersIcon, Cog8ToothIcon, ShoppingBagIcon, SparklesIcon,
@@ -186,4 +186,3 @@ const PrimarySidebar: React.FC<PrimarySidebarProps> = ({ currentView, onViewChan
 };
 
 export default PrimarySidebar;
-```

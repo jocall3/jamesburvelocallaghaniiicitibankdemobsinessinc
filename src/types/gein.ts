@@ -71,4 +71,3 @@ export interface EntityNode<T = Record<string, any>, K extends EntityKind = Enti
  * Value is an array of outgoing connections (edges) from that node.
  */
 export type ConnectionMap = Record<EntityID, EntityConnection[]>;
-```

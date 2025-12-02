@@ -1,4 +1,4 @@
-```typescript
+
 import { GoogleGenAI } from "@google/genai";
 import type { SalesDealExtended, SalesTeamMember, ActivityLogEntry } from "../../views/megadashboard/sales/SalesPipelineView";
 // Assuming mock data is accessible for tools to use
@@ -354,4 +354,3 @@ Based on the goal and your history, decide your next thought and action. Your re
         return timeoutResult;
     }
 }
-```

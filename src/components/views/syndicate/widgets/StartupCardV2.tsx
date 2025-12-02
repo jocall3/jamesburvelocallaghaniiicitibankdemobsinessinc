@@ -1,4 +1,4 @@
-```typescript
+
 import React, { useMemo } from 'react';
 import {
     BuildingOffice2Icon,
@@ -295,4 +295,3 @@ export const StartupCardV2: React.FC<StartupCardV2Props> = ({ startup, onViewDet
 };
 
 export default StartupCardV2;
-```

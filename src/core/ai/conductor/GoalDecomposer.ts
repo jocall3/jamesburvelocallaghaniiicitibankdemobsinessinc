@@ -1,4 +1,4 @@
-```typescript
+
 import { AiService } from '../AiService';
 import { Directive, DirectiveType } from '../../types/Directive';
 
@@ -155,4 +155,3 @@ Decompose the goal: "${goal}" into a logical, step-by-step plan using the direct
         }
     }
 }
-```
