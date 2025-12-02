@@ -19,26 +19,35 @@ import { default as AlgoTradingLab_legacy } from '../components/AlgoTradingLab';
 import APIIntegrationView from '../components/APIIntegrationView';
 import ArtCollectibles from '../components/ArtCollectibles';
 import BudgetsView from '../components/BudgetsView';
+import CarbonCreditsTradingView from '../components/CarbonCreditsTradingView';
 import CommoditiesExchange from '../components/CommoditiesExchange';
 import ConciergeService from '../components/ConciergeService';
 import CorporateCommandView from '../components/CorporateCommandView';
 import CreditHealthView from '../components/CreditHealthView';
 import CryptoView from '../components/CryptoView';
 import Dashboard from '../components/Dashboard';
+import DecentralizedFinanceView from '../components/DecentralizedFinanceView';
 import DerivativesDesk from '../components/DerivativesDesk';
+import DigitalWalletView from '../components/DigitalWalletView';
+import ESGInvestingView from '../components/ESGInvestingView';
+import FamilyOfficeView from '../components/FamilyOfficeView';
 import FinancialDemocracyView from '../components/FinancialDemocracyView';
 import FinancialGoalsView from '../components/FinancialGoalsView';
 import ForexArena from '../components/ForexArena';
 import GlobalMarketMap from '../components/GlobalMarketMap';
+import HedgeFundPortalView from '../components/HedgeFundPortalView';
 import ImpactTracker from '../components/ImpactTracker';
+import InsurtechView from '../components/InsurtechView';
 import InvestmentPortfolio from '../components/InvestmentPortfolio';
 import InvestmentsView from '../components/InvestmentsView';
 import LegacyBuilder from '../components/LegacyBuilder';
 import LoginView from '../components/LoginView';
+import LoyaltyProgramsView from '../components/LoyaltyProgramsView';
 import MarketplaceView from '../components/MarketplaceView';
 import MarqetaDashboardView from '../components/MarqetaDashboardView';
 import { default as ModernTreasuryView_legacy } from '../components/ModernTreasuryView';
 import OpenBankingView from '../components/OpenBankingView';
+import PeerToPeerLendingView from '../components/PeerToPeerLendingView';
 import PersonalizationView from '../components/PersonalizationView';
 import PhilanthropyHub from '../components/PhilanthropyHub';
 import PlaidDashboardView from '../components/PlaidDashboardView';
@@ -46,16 +55,22 @@ import PrivateEquityLounge from '../components/PrivateEquityLounge';
 import QuantumAssets from '../components/QuantumAssets';
 import QuantumWeaverView from '../components/QuantumWeaverView';
 import RealEstateEmpire from '../components/RealEstateEmpire';
+import RegTechView from '../components/RegTechView';
+import RoboAdvisorView from '../components/RoboAdvisorView';
 import SecurityView from '../components/SecurityView';
 import SendMoneyView from '../components/SendMoneyView';
 import SettingsView from '../components/SettingsView';
 import SovereignWealth from '../components/SovereignWealth';
 import SSOView from '../components/SSOView';
 import StripeDashboardView from '../components/StripeDashboardView';
+import SupplyChainFinanceView from '../components/SupplyChainFinanceView';
 import TaxOptimizationChamber from '../components/TaxOptimizationChamber';
 import TheVisionView from '../components/TheVisionView';
+import TokenizationPlatformView from '../components/TokenizationPlatformView';
+import TradeFinanceView from '../components/TradeFinanceView';
 import { default as TransactionsView_legacy } from '../components/TransactionsView';
 import VentureCapitalDesk from '../components/VentureCapitalDesk';
+import WealthManagementView from '../components/WealthManagementView';
 import WealthTimeline from '../components/WealthTimeline';
 
 // Views from /src/views
@@ -202,24 +217,33 @@ function App() {
                   <Route path="/api-integration" element={<APIIntegrationView />} />
                   <Route path="/art-collectibles" element={<ArtCollectibles />} />
                   <Route path="/budgets" element={<BudgetsView />} />
+                  <Route path="/carbon-credits-trading" element={<CarbonCreditsTradingView />} />
                   <Route path="/commodities-exchange" element={<CommoditiesExchange />} />
                   <Route path="/concierge-service" element={<ConciergeService />} />
                   <Route path="/corporate-command" element={<CorporateCommandView />} />
                   <Route path="/credit-health" element={<CreditHealthView />} />
                   <Route path="/crypto" element={<CryptoView />} />
+                  <Route path="/decentralized-finance" element={<DecentralizedFinanceView />} />
                   <Route path="/derivatives-desk" element={<DerivativesDesk />} />
+                  <Route path="/digital-wallet" element={<DigitalWalletView />} />
+                  <Route path="/esg-investing" element={<ESGInvestingView />} />
+                  <Route path="/family-office" element={<FamilyOfficeView />} />
                   <Route path="/financial-democracy" element={<FinancialDemocracyView />} />
                   <Route path="/financial-goals" element={<FinancialGoalsView />} />
                   <Route path="/forex-arena" element={<ForexArena />} />
                   <Route path="/global-market-map" element={<GlobalMarketMap />} />
+                  <Route path="/hedge-fund-portal" element={<HedgeFundPortalView />} />
                   <Route path="/impact-tracker" element={<ImpactTracker />} />
+                  <Route path="/insurtech" element={<InsurtechView />} />
                   <Route path="/investment-portfolio" element={<InvestmentPortfolio />} />
                   <Route path="/investments" element={<InvestmentsView />} />
                   <Route path="/legacy-builder" element={<LegacyBuilder />} />
+                  <Route path="/loyalty-programs" element={<LoyaltyProgramsView />} />
                   <Route path="/marketplace" element={<MarketplaceView />} />
                   <Route path="/marqeta-dashboard" element={<MarqetaDashboardView />} />
                   <Route path="/legacy/modern-treasury" element={<ModernTreasuryView_legacy />} />
                   <Route path="/open-banking" element={<OpenBankingView />} />
+                  <Route path="/peer-to-peer-lending" element={<PeerToPeerLendingView />} />
                   <Route path="/personalization" element={<PersonalizationView />} />
                   <Route path="/philanthropy-hub" element={<PhilanthropyHub />} />
                   <Route path="/plaid-dashboard" element={<PlaidDashboardView />} />
@@ -227,15 +251,21 @@ function App() {
                   <Route path="/quantum-assets" element={<QuantumAssets />} />
                   <Route path="/quantum-weaver" element={<QuantumWeaverView />} />
                   <Route path="/real-estate-empire" element={<RealEstateEmpire />} />
+                  <Route path="/reg-tech" element={<RegTechView />} />
+                  <Route path="/robo-advisor" element={<RoboAdvisorView />} />
                   <Route path="/security" element={<SecurityView />} />
                   <Route path="/send-money" element={<SendMoneyView />} />
                   <Route path="/settings" element={<SettingsView />} />
                   <Route path="/sovereign-wealth" element={<SovereignWealth />} />
                   <Route path="/stripe-dashboard" element={<StripeDashboardView />} />
+                  <Route path="/supply-chain-finance" element={<SupplyChainFinanceView />} />
                   <Route path="/tax-optimization-chamber" element={<TaxOptimizationChamber />} />
                   <Route path="/the-vision" element={<TheVisionView />} />
+                  <Route path="/tokenization-platform" element={<TokenizationPlatformView />} />
+                  <Route path="/trade-finance" element={<TradeFinanceView />} />
                   <Route path="/legacy/transactions" element={<TransactionsView_legacy />} />
                   <Route path="/venture-capital-desk" element={<VentureCapitalDesk />} />
+                  <Route path="/wealth-management" element={<WealthManagementView />} />
                   <Route path="/wealth-timeline" element={<WealthTimeline />} />
 
                   {/* Routes from /src/views */}
