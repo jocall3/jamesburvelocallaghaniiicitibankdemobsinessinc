@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           # Use a personal access token (PAT) to allow the workflow to trigger subsequent runs
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.WORKFLOW_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -130,7 +130,7 @@ jobs:
                 
                 try {
                   console.log("[AI] Sending payload to Gemini...");
-                  const result = execSync(`curl -s -H "Content-Type: application/json" -d '${payload}' "${url}"`);
+                  const result = execSync(`curl -s -H "Content-Type: application/json" -d @- "${url}"`, { input: payload });
                   const response = JSON.parse(result.toString());
                   const correctedCode = response.candidates[0].content.parts[0].text;
                   
