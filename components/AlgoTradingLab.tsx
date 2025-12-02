@@ -1060,7 +1060,7 @@ const AlgoTradingLab: React.FC = () => {
           <div className="grid grid-cols-12 gap-6 h-full">
             <div className="col-span-12 lg:col-span-3 h-full"><AlgoList algorithms={algorithms} selectedAlgo={selectedAlgorithm} onSelect={(a: Algorithm) => setSelectedAlgoId(a.id)} onCreate={handleCreate} /></div>
             <div className="col-span-12 lg:col-span-6 h-full flex flex-col">
-              <Card title={`Editor: ${selectedAlgorithm.name}`} subtitle={`v${selectedAlgorithm.version} • ${selectedAlgorithm.status.toUpperCase()}`} className="h-full flex flex-col" noPadding>
+              <Card title={`Editor: ${selectedAlgorithm.name}`} subtitle={`v${selectedAlgorithm.version} â€¢ ${selectedAlgorithm.status.toUpperCase()}`} className="h-full flex flex-col" noPadding>
                 <Tabs tabs={algoTabs} activeTab={activeAlgoTab} setActiveTab={setActiveAlgoTab} />
                 <div className="flex-grow overflow-auto">
                     {activeAlgoTab === 'Builder' && <NoCodeEditor algorithm={selectedAlgorithm} onUpdateCode={handleUpdateCode} />}
