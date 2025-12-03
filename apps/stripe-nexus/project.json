@@ -1,0 +1,92 @@
+{
+  "name": "stripe-nexus",
+  "projectType": "application",
+  "sourceRoot": "apps/stripe-nexus/src",
+  "root": "apps/stripe-nexus",
+  "targets": {
+    "build": {
+      "executor": "@nx/web:build",
+      "outputs": [
+        "{options.outputPath}"
+      ],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/stripe-nexus",
+        "index": "apps/stripe-nexus/src/index.html",
+        "baseHref": "/",
+        "main": "apps/stripe-nexus/src/main.single-spa.ts",
+        "tsConfig": "apps/stripe-nexus/tsconfig.app.json",
+        "assets": [
+          "apps/stripe-nexus/src/favicon.ico",
+          "apps/stripe-nexus/src/assets"
+        ],
+        "styles": [
+          "apps/stripe-nexus/src/styles.css"
+        ],
+        "scripts": []
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "2kb",
+              "maximumError": "4kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/stripe-nexus/src/environments/environment.ts",
+              "with": "apps/stripe-nexus/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all"
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/web:dev-server",
+      "options": {
+        "buildTarget": "stripe-nexus:build",
+        "port": 4201
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "stripe-nexus:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFile": "apps/stripe-nexus/eslint.config.js"
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": [
+        "{workspaceRoot}/coverage/apps/stripe-nexus"
+      ],
+      "options": {
+        "jestConfig": "apps/stripe-nexus/jest.config.ts",
+        "passWithNoTests": true
+      }
+    },
+    "extract-i18n": {
+      "executor": "@nx/angular:extract-i18n",
+      "options": {
+        "buildTarget": "stripe-nexus:build"
+      }
+    }
+  },
+  "tags": [
+    "type:app",
+    "scope:stripe-nexus"
+  ]
+}
