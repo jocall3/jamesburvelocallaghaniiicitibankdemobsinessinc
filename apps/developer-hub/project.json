@@ -1,0 +1,73 @@
+{
+  "name": "developer-hub",
+  "projectType": "application",
+  "sourceRoot": "apps/developer-hub/src",
+  "tags": ["type:app", "scope:developer-hub"],
+  "targets": {
+    "build": {
+      "executor": "@nx/web:build",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/developer-hub",
+        "index": "apps/developer-hub/src/index.html",
+        "baseHref": "/",
+        "main": "apps/developer-hub/src/main.single-spa.ts",
+        "tsConfig": "apps/developer-hub/tsconfig.app.json",
+        "assets": [
+          "apps/developer-hub/src/favicon.ico",
+          "apps/developer-hub/src/assets"
+        ],
+        "styles": ["apps/developer-hub/src/styles.css"],
+        "scripts": []
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "2kb",
+              "maximumError": "4kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/developer-hub/src/environments/environment.ts",
+              "with": "apps/developer-hub/src/environments/environment.prod.ts"
+            }
+          ],
+          "outputHashing": "all"
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/web:dev-server",
+      "options": {
+        "buildTarget": "developer-hub:build",
+        "port": 4201
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "developer-hub:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"]
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/apps/developer-hub"],
+      "options": {
+        "jestConfig": "apps/developer-hub/jest.config.ts",
+        "passWithNoTests": true
+      }
+    }
+  }
+}
