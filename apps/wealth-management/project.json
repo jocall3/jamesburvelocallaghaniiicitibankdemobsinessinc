@@ -1,0 +1,101 @@
+{
+  "name": "wealth-management",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/wealth-management/src",
+  "prefix": "wm",
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:webpack-browser",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/wealth-management",
+        "index": "apps/wealth-management/src/index.html",
+        "main": "apps/wealth-management/src/main.ts",
+        "polyfills": "apps/wealth-management/src/polyfills.ts",
+        "tsConfig": "apps/wealth-management/tsconfig.app.json",
+        "assets": [
+          "apps/wealth-management/src/favicon.ico",
+          "apps/wealth-management/src/assets"
+        ],
+        "styles": ["apps/wealth-management/src/styles.scss"],
+        "scripts": [],
+        "inlineStyleLanguage": "scss",
+        "extractLicenses": true,
+        "namedChunks": false,
+        "optimization": true,
+        "sourceMap": true,
+        "budgets": [
+          {
+            "type": "initial",
+            "maximumWarning": "500kb",
+            "maximumError": "1mb"
+          },
+          {
+            "type": "anyComponentStyle",
+            "maximumWarning": "2kb",
+            "maximumError": "4kb"
+          }
+        ]
+      },
+      "configurations": {
+        "production": {
+          "fileReplacements": [
+            {
+              "replace": "apps/wealth-management/src/environments/environment.ts",
+              "with": "apps/wealth-management/src/environments/environment.prod.ts"
+            }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "buildOptimizer": false,
+          "optimization": false,
+          "vendorChunk": true,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "namedChunks": true
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "executor": "@nx/angular:webpack-dev-server",
+      "configurations": {
+        "production": {
+          "browserTarget": "wealth-management:build:production"
+        },
+        "development": {
+          "browserTarget": "wealth-management:build:development"
+        }
+      },
+      "defaultConfiguration": "development"
+    },
+    "extract-i18n": {
+      "executor": "@nx/angular:extract-i18n",
+      "options": {
+        "browserTarget": "wealth-management:build"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"]
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/wealth-management/jest.config.ts",
+        "passWithNoTests": true
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    }
+  },
+  "tags": ["micro-frontend", "wealth-management"]
+}
+<ctrl63>
