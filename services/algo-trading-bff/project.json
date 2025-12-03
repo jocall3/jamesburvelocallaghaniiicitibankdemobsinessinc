@@ -1,0 +1,84 @@
+{
+  "name": "algo-trading-bff",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "services/algo-trading-bff/src",
+  "projectType": "application",
+  "tags": ["scope:service", "type:bff"],
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/services/algo-trading-bff",
+        "main": "services/algo-trading-bff/src/main.ts",
+        "tsConfig": "services/algo-trading-bff/tsconfig.app.json",
+        "assets": ["services/algo-trading-bff/src/assets"],
+        "generatePackageJson": true,
+        "format": ["cjs"],
+        "thirdParty": false,
+        "dependenciesFieldType": "dependencies",
+        "target": "node18",
+        "platform": "node"
+      },
+      "configurations": {
+        "development": {
+          "minify": false,
+          "sourcemap": true
+        },
+        "production": {
+          "minify": true,
+          "sourcemap": false,
+          "esbuildOptions": {
+            "logLevel": "info"
+          }
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "algo-trading-bff:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "algo-trading-bff:build:development",
+          "watch": true
+        },
+        "production": {
+          "buildTarget": "algo-trading-bff:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["services/algo-trading-bff/**/*.ts"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "services/algo-trading-bff/jest.config.ts"
+      }
+    },
+    "docker-build": {
+      "executor": "@nx/docker:build",
+      "dependsOn": ["build"],
+      "options": {
+        "file": "services/algo-trading-bff/Dockerfile",
+        "push": false,
+        "tags": ["ghcr.io/my-org/algo-trading-bff:latest"]
+      },
+      "configurations": {
+        "production": {
+          "push": true,
+          "tags": ["ghcr.io/my-org/algo-trading-bff:{env.GIT_TAG}", "ghcr.io/my-org/algo-trading-bff:latest"]
+        }
+      }
+    }
+  }
+}
