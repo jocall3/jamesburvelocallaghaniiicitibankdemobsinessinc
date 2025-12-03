@@ -1,0 +1,74 @@
+{
+  "name": "payments",
+  "projectType": "application",
+  "sourceRoot": "apps/payments/src",
+  "root": "apps/payments",
+  "targets": {
+    "build": {
+      "executor": "@nx/web:build",
+      "outputs": [
+        "{options.outputPath}"
+      ],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/payments",
+        "index": "apps/payments/src/index.html",
+        "main": "apps/payments/src/main.single-spa.ts",
+        "tsConfig": "apps/payments/tsconfig.app.json",
+        "assets": [
+          "apps/payments/src/favicon.ico",
+          "apps/payments/src/assets"
+        ],
+        "styles": [
+          "apps/payments/src/styles.css"
+        ],
+        "scripts": []
+      },
+      "configurations": {
+        "production": {
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/web:dev-server",
+      "options": {
+        "buildTarget": "payments:build",
+        "port": 4201
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "payments:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "outputs": [
+        "{options.outputFile}"
+      ],
+      "options": {
+        "lintFile": "apps/payments/eslint.config.js"
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": [
+        "{options.outputFile}"
+      ],
+      "options": {
+        "jestConfig": "apps/payments/jest.config.ts",
+        "passWithNoTests": true
+      }
+    }
+  },
+  "tags": [
+    "type:app",
+    "scope:payments"
+  ]
+}
