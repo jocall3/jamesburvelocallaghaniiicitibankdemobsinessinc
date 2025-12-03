@@ -1,0 +1,79 @@
+{
+  "name": "ai-services",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "root": "apps/ai-services",
+  "projectType": "application",
+  "sourceRoot": "apps/ai-services/src",
+  "tags": ["app", "ai-services", "micro-frontend"],
+  "targets": {
+    "build": {
+      "executor": "@nx/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/ai-services",
+        "compiler": "babel",
+        "main": "apps/ai-services/src/main.tsx",
+        "tsConfig": "apps/ai-services/tsconfig.app.json",
+        "assets": [
+          "apps/ai-services/src/favicon.ico",
+          "apps/ai-services/src/assets"
+        ],
+        "isolatedConfig": true,
+        "index": "apps/ai-services/src/index.html",
+        "webpackConfig": "apps/ai-services/webpack.config.js"
+      },
+      "configurations": {
+        "production": {
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractCss": true,
+          "vendorChunk": false,
+          "buildLibsFromSource": false,
+          "fileReplacements": [
+            {
+              "replace": "apps/ai-services/src/environments/environment.ts",
+              "with": "apps/ai-services/src/environments/environment.prod.ts"
+            }
+          ]
+        },
+        "development": {
+          "optimization": false,
+          "sourceMap": true,
+          "namedChunks": true,
+          "buildLibsFromSource": true
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "executor": "@nx/webpack:dev-server",
+      "options": {
+        "buildTarget": "ai-services:build:development",
+        "port": 4201,
+        "hmr": true
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "ai-services:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/ai-services/**/*.{ts,tsx,js,jsx,json}"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/ai-services/jest.config.ts",
+        "passWithNoTests": true
+      }
+    }
+  }
+}
