@@ -379,6 +379,48 @@ export interface QuantumWeaverState {
   completedAt?: string;
 }
 
+/**
+ * Represents a digital twin of the user for advanced financial simulation.
+ */
+export interface AITwin {
+  id: string;
+  name: string;
+  version: string;
+  status: 'Online' | 'Offline' | 'Training' | 'Syncing';
+  lastSync: string;
+  performanceMetrics: {
+    accuracy: number;
+    latency: number;
+    decisionSuccessRate: number;
+  };
+  learningRate: number;
+}
+
+/**
+ * Represents a single data point from a neural interface or biometric sensor.
+ */
+export interface NeuralDataPoint {
+  timestamp: number;
+  alpha: number;
+  beta: number;
+  gamma: number;
+  theta: number;
+  cognitiveLoad: number; // 0-1
+  focusLevel: number; // 0-1
+}
+
+/**
+ * Represents a stream of data in the Exocortex, the user's digital brain extension.
+ */
+export interface ExocortexStream {
+  id: string;
+  source: 'Neuralink' | 'Market Data' | 'News Feed' | 'Internal Analytics';
+  dataType: 'Raw EEG' | 'Trade Signal' | 'Sentiment Score' | 'Risk Vector';
+  timestamp: string;
+  payload: Record<string, any>;
+  confidence: number;
+}
+
 
 // --- Budgeting & Financial Planning ---
 
@@ -734,6 +776,27 @@ export interface VentureStartup extends Asset {
   lastValuation: number;
 }
 
+/**
+ * Represents a biological asset, such as genomic data or intellectual property.
+ */
+export interface BioAsset extends Asset {
+  assetClass: 'BioTech';
+  type: 'Genomic Data' | 'Clinical Trial IP' | 'Patented Molecule';
+  valuationMethod: 'DCF' | 'Market Comps' | 'Royalties';
+  stage: 'Pre-clinical' | 'Phase I' | 'Phase II' | 'Phase III' | 'Approved';
+}
+
+/**
+ * Represents a synthetic asset created on a DeFi protocol.
+ */
+export interface SyntheticAsset extends Asset {
+  assetClass: 'Synthetic';
+  underlyingAsset: string; // e.g., 'S&P 500', 'Gold', 'BTC'
+  platform: 'Synthetix' | 'UMA' | 'Mirror Protocol';
+  leverage: number;
+  isShort: boolean;
+}
+
 
 // --- Corporate & Treasury Management ---
 
@@ -783,6 +846,62 @@ export interface ComplianceCase {
   assignedTo: string; // User ID of analyst
 }
 
+/**
+ * Represents a high-value asset held in a corporate or global treasury.
+ */
+export interface TreasuryAsset {
+  id: string;
+  type: 'Cash' | 'Government Bond' | 'Corporate Bond' | 'Money Market Fund';
+  amount: number;
+  currency: string;
+  yield?: number;
+  maturityDate?: string;
+  custodian: string;
+}
+
+
+// --- Advanced & Specialized Domain Types ---
+
+/**
+ * Represents a document analyzed by the AI Due Diligence system.
+ */
+export interface DueDiligenceDocument {
+  id: string;
+  title: string;
+  type: 'Financial Statement' | 'Legal Contract' | 'Market Analysis' | 'Compliance Report';
+  status: 'Pending Review' | 'Reviewed' | 'Action Required';
+  summary: string;
+  riskScore: number; // 0-100
+  lastUpdated: string;
+}
+
+/**
+ * Represents a single entry in a company's capitalization table.
+ */
+export interface CapTableEntry {
+  id: string;
+  investorName: string;
+  stakeholderType: 'Founder' | 'Investor' | 'Employee';
+  securityType: 'Common Stock' | 'Preferred Stock' | 'Option' | 'Warrant';
+  shares: number;
+  ownershipPercentage: number;
+  vestingSchedule?: string;
+}
+
+/**
+ * Represents a geopolitical risk factor that could impact investments.
+ */
+export interface GeopoliticalRisk {
+  id:string;
+  region: string;
+  country: string;
+  riskLevel: 'Low' | 'Medium' | 'High' | 'Critical';
+  description: string;
+  impactedAssets: string[]; // Array of asset IDs or names
+  lastUpdated: string;
+  source: string;
+}
+
 
 // --- Web3, DeFi & Crypto ---
 
@@ -801,6 +920,39 @@ export type EIP6963AnnounceProviderEvent = {
     provider: any;
   };
 };
+
+/**
+ * Represents a governance proposal in a Decentralized Autonomous Organization (DAO).
+ */
+export interface DAOProposal {
+  id: string;
+  title: string;
+  proposer: string; // Wallet address
+  status: 'Pending' | 'Active' | 'Succeeded' | 'Defeated' | 'Queued';
+  votesFor: number;
+  votesAgainst: number;
+  abstainVotes: number;
+  startDate: string;
+  endDate: string;
+  summary: string;
+}
+
+/**
+ * Represents the results of a smart contract audit.
+ */
+export interface SmartContractAudit {
+  id: string;
+  contractAddress: string;
+  auditor: string;
+  date: string;
+  status: 'Passed' | 'Passed with Warnings' | 'Failed';
+  vulnerabilities: {
+    severity: 'Critical' | 'High' | 'Medium' | 'Low';
+    description: string;
+    isFixed: boolean;
+  }[];
+  reportUrl: string;
+}
 
 
 // --- Security, Identity & Compliance ---
@@ -879,6 +1031,38 @@ export interface APIKey {
   lastUsedDate?: string;
   scopes: string[];
   isActive: boolean;
+}
+
+/**
+ * Represents a stored biometric credential for authentication.
+ */
+export interface BiometricRecord {
+  id: string;
+  type: 'Face Scan' | 'Fingerprint' | 'Voice Print' | 'Retina Scan';
+  status: 'Active' | 'Revoked' | 'Expired';
+  createdAt: string;
+  lastUsed: string;
+  device: string;
+}
+
+/**
+ * Represents a user's Decentralized Identity (DID) document.
+ */
+export interface DecentralizedIdentity {
+  did: string; // e.g., did:example:123456789abcdefghi
+  controller: string;
+  verificationMethods: {
+    id: string;
+    type: string;
+    controller: string;
+    publicKey: string;
+  }[];
+  linkedServices: {
+    id: string;
+    type: string;
+    serviceEndpoint: string;
+  }[];
+  createdAt: string;
 }
 
 
