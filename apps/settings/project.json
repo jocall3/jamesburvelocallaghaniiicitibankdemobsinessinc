@@ -1,0 +1,73 @@
+{
+  "name": "settings",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/settings/src",
+  "prefix": "app",
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:webpack-browser",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/settings",
+        "index": "apps/settings/src/index.html",
+        "main": "apps/settings/src/main.ts",
+        "polyfills": "apps/settings/src/polyfills.ts",
+        "tsConfig": "apps/settings/tsconfig.app.json",
+        "assets": [
+          "apps/settings/src/favicon.ico",
+          "apps/settings/src/assets"
+        ],
+        "styles": ["apps/settings/src/styles.scss"],
+        "scripts": [],
+        "optimization": true,
+        "fileReplacements": [
+          {
+            "replace": "apps/settings/src/environments/environment.ts",
+            "with": "apps/settings/src/environments/environment.prod.ts"
+          }
+        ],
+        "வைப்": false
+      },
+      "configurations": {
+        "production": {
+          "fileReplacements": [
+            {
+              "replace": "apps/settings/src/environments/environment.ts",
+              "with": "apps/settings/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/angular:webpack-dev-server",
+      "options": {
+        "browserTarget": "settings:build"
+      },
+      "configurations": {
+        "production": {
+          "browserTarget": "settings:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/apps/settings"],
+      "options": {
+        "jestConfig": "apps/settings/jest.config.ts",
+        "passWithNoTests": true
+      }
+    }
+  },
+  "tags": ["micro-frontend", "settings"]
+}
