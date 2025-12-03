@@ -99,6 +99,8 @@ const NAV_ITEMS: NavItem[] = [
                 ]
             },
             { id: 'hft_risk_management', label: 'Risk Control Matrix', description: 'Pre-trade and post-trade risk controls.', icon: <ShieldCheckIcon /> },
+            { id: 'DynamicRiskAssessment', label: 'Dynamic Risk Assessment', description: 'Real-time, AI-driven risk modeling.', icon: <TrendingUpIcon /> },
+            { id: 'VirtualRealityStressTesting', label: 'VR Stress Testing', description: 'Immersive portfolio stress test simulations.', icon: <CubeTransparentIcon /> },
             { id: 'hft_reporting', label: 'Execution Analysis', description: 'Analyze slippage, latency, and fill rates.', icon: <DocumentReportIcon /> },
         ]
     },
@@ -109,11 +111,24 @@ const NAV_ITEMS: NavItem[] = [
         children: [
             { id: 'wm_client_portfolios', label: 'Client Portfolios', description: 'Holistic view of client assets and performance.', icon: <BriefcaseIcon /> },
             { id: 'wm_market_research', label: 'Market Research', description: 'AI-driven insights and market analysis.', icon: <GlobeAltIcon /> },
+            { id: 'AIDueDiligenceRoom', label: 'AI Due Diligence', description: 'Automated investment target analysis.', icon: <SparklesIcon /> },
+            { id: 'GeneticPortfolioOptimization', label: 'Genetic Portfolios', description: 'Evolve portfolios using genetic algorithms.', icon: <ChipIcon /> },
+            { id: 'AutomatedCapTableView', label: 'Automated Cap Table', description: 'Real-time capitalization table management.', icon: <ReceiptTaxIcon /> },
             { id: 'wm_trade_execution', label: 'Trade Execution', description: 'Place and manage orders across asset classes.', icon: <CurrencyDollarIcon /> },
             { id: 'wm_compliance', label: 'Robo-Compliance', description: 'Automated regulatory adherence checks.', icon: <ShieldCheckIcon /> },
         ]
     },
     { type: 'divider' },
+    {
+        type: 'group',
+        label: 'Artificial Intelligence Core',
+        icon: <ChipIcon />,
+        children: [
+            { id: 'SentientAIClientRelations', label: 'Sentient AI CRM', description: 'Manage relationships with AI clients.', icon: <UsersIcon /> },
+            { id: 'EthicalAIOversight', label: 'Ethical AI Oversight', description: 'Ensure AI actions align with ethical directives.', icon: <ScaleIcon /> },
+            { id: 'NeuralNetAuditor', label: 'Neural Net Auditor', description: 'Deep-dive audits of AI model behavior.', icon: <EyeIcon /> },
+        ]
+    },
     {
         type: 'group',
         label: 'Global Entity Interaction Network (GEIN)',
@@ -146,6 +161,7 @@ const NAV_ITEMS: NavItem[] = [
                 icon: <BeakerIcon />,
                 children: [
                     { id: 'gein_sim_singularity', label: 'Economic Singularity', description: 'Simulate post-scarcity economies.', icon: <TrendingUpIcon /> },
+                    { id: 'FinancialSingularityMatrix', label: 'Singularity Matrix', description: 'Track progress towards financial singularity.', icon: <SparklesIcon /> },
                     { id: 'gein_sim_first_contact', label: 'First Contact Scenarios', description: 'Model potential exopolitical events.', icon: <GlobeAltIcon /> },
                     { id: 'gein_sim_timeline', label: 'Timeline Vulnerability', description: 'Identify and mitigate temporal paradoxes.', icon: <LightningBoltIcon /> },
                 ]
@@ -160,18 +176,32 @@ const NAV_ITEMS: NavItem[] = [
         label: 'Future Technologies Division',
         icon: <SparklesIcon />,
         children: [
-            { id: 'future_quantum_if', label: 'Quantum Interface', description: 'Access quantum computing financial models.', icon: <CubeTransparentIcon /> },
+            { id: 'QuantumComputingFinance', label: 'Quantum Finance', description: 'Access quantum computing financial models.', icon: <CubeTransparentIcon /> },
             { id: 'future_neuralink', label: 'Neuralink Analytics', description: 'Brain-computer interface data streams.', icon: <ShareIcon /> },
             { id: 'future_web5', label: 'Web5 Integration', description: 'Manage decentralized identity and data.', icon: <KeyIcon /> },
             { id: 'future_biocomputing', label: 'Bio-Computing Cloud', description: 'Leverage DNA-based data storage & processing.', icon: <ChipIcon /> },
             {
                 type: 'group',
-                label: 'DAO Governance',
-                icon: <UsersIcon />,
+                label: 'Decentralized Finance (DeFi)',
+                icon: <CurrencyDollarIcon />,
                 children: [
-                    { id: 'dao_treasury', label: 'DAO Treasury', description: 'Monitor and manage decentralized assets.', icon: <CashIcon /> },
-                    { id: 'dao_governance', label: 'Governance Portal', description: 'Vote on and create on-chain proposals.', icon: <ScaleIcon /> },
-                    { id: 'dao_reputation', label: 'Reputation Engine', description: 'Manage on-chain identity and trust scores.', icon: <AcademicCapIcon /> },
+                    { id: 'OnChainAssetTokenization', label: 'Asset Tokenization', description: 'Create and manage digital securities.', icon: <CubeTransparentIcon /> },
+                    { id: 'SupplyChainFinance3_0', label: 'Supply Chain Finance 3.0', description: 'DeFi-powered supply chain solutions.', icon: <ShareIcon /> },
+                    { id: 'TokenizedCarbonCredits', label: 'Carbon Credits', description: 'Trade tokenized carbon offset credits.', icon: <GlobeAltIcon /> },
+                    {
+                        type: 'group',
+                        label: 'DAO Governance',
+                        icon: <UsersIcon />,
+                        children: [
+                            { id: 'dao_treasury', label: 'DAO Treasury', description: 'Monitor and manage decentralized assets.', icon: <CashIcon /> },
+                            { id: 'dao_governance', label: 'Governance Portal', description: 'Vote on and create on-chain proposals.', icon: <ScaleIcon /> },
+                            { id: 'DAOGovernancePortal', label: 'DAO Governance Portal', description: 'Advanced on-chain governance tools.', icon: <ScaleIcon /> },
+                            { id: 'MultiSigTreasuryManagement', label: 'Multi-Sig Treasury', description: 'Manage decentralized treasuries securely.', icon: <LockClosedIcon /> },
+                            { id: 'RoboAdvisoryForDAOs', label: 'DAO Robo-Advisory', description: 'AI-powered investment advice for DAOs.', icon: <BeakerIcon /> },
+                            { id: 'dao_reputation', label: 'Reputation Engine', description: 'Manage on-chain identity and trust scores.', icon: <AcademicCapIcon /> },
+                        ]
+                    },
+                    { id: 'SmartContractAuditor', label: 'Smart Contract Auditor', description: 'AI-powered vulnerability scanning.', icon: <ShieldCheckIcon /> },
                 ]
             },
             {
@@ -180,14 +210,26 @@ const NAV_ITEMS: NavItem[] = [
                 icon: <CubeTransparentIcon />,
                 children: [
                     { id: 'meta_asset_mgmt', label: 'Digital Asset Management', description: 'Manage virtual real estate and NFTs.', icon: <HomeIcon /> },
+                    { id: 'DigitalTwinMarketplace', label: 'Digital Twin Marketplace', description: 'Trade tokenized real-world assets.', icon: <SwitchHorizontalIcon /> },
+                    { id: 'HolographicBoardRoom', label: 'Holographic Board Room', description: 'Secure, immersive virtual meetings.', icon: <UsersIcon /> },
                     { id: 'meta_econ_monitor', label: 'Virtual Economy Monitor', description: 'Track economic indicators in the metaverse.', icon: <ChartBarIcon /> },
                 ]
             },
+            {
+                type: 'group',
+                label: 'Exo-Finance',
+                icon: <GlobeIcon />,
+                children: [
+                    { id: 'InterplanetaryTradeFinance', label: 'Interplanetary Trade', description: 'Finance trade between planetary bodies.', icon: <SwitchHorizontalIcon /> },
+                    { id: 'ExoPlanetRealEstateLedger', label: 'Exo-Planet Real Estate', description: 'Manage off-world property rights.', icon: <HomeIcon /> },
+                ]
+            }
         ]
     },
     { type: 'divider' },
     { type: 'header', label: 'Administration' },
     { id: 'reporting', label: 'Regulatory Reporting', description: 'Generate and submit compliance reports.', icon: <DocumentReportIcon /> },
+    { id: 'PredictiveComplianceEngine', label: 'Predictive Compliance', description: 'Anticipate regulatory changes with AI.', icon: <BellIcon /> },
     {
         type: 'group',
         label: 'Security & Identity',
@@ -195,6 +237,9 @@ const NAV_ITEMS: NavItem[] = [
         children: [
             { id: 'security_center', label: 'Threat Intelligence', description: 'Real-time global threat detection.', icon: <ShieldCheckIcon /> },
             { id: 'security_iam', label: 'Identity & Access', description: 'Manage multi-factor biometric access.', icon: <KeyIcon /> },
+            { id: 'BiometricAuthenticationHub', label: 'Biometric Auth Hub', description: 'Centralized biometric identity management.', icon: <KeyIcon /> },
+            { id: 'DecentralizedIDVerification', label: 'Decentralized ID', description: 'Verify identity using DIDs and VCs.', icon: <UsersIcon /> },
+            { id: 'ZeroKnowledgeProofOfFunds', label: 'ZK Proof of Funds', description: 'Verify funds without revealing amounts.', icon: <LockClosedIcon /> },
             { id: 'security_crypto', label: 'Cryptography Mgmt', description: 'Control post-quantum encryption keys.', icon: <LockClosedIcon /> },
         ]
     },
