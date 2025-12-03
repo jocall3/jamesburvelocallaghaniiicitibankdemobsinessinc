@@ -1,0 +1,70 @@
+{
+  "name": "algo-trading",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/algo-trading/src",
+  "targets": {
+    "build": {
+      "executor": "@nx/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/algo-trading",
+        "compiler": "babel",
+        "index": "apps/algo-trading/src/index.html",
+        "main": "apps/algo-trading/src/main.tsx",
+        "tsConfig": "apps/algo-trading/tsconfig.app.json",
+        "assets": [
+          "apps/algo-trading/src/favicon.ico",
+          "apps/algo-trading/src/assets"
+        ],
+        "styles": ["apps/algo-trading/src/styles.css"],
+        "scripts": [],
+        "webpackConfig": "apps/algo-trading/webpack.config.js"
+      },
+      "configurations": {
+        "development": {
+          "optimization": false,
+          "sourceMap": true
+        },
+        "production": {
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/webpack:dev-server",
+      "options": {
+        "buildTarget": "algo-trading:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "algo-trading:build:development"
+        },
+        "production": {
+          "buildTarget": "algo-trading:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/algo-trading/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/algo-trading/jest.config.ts",
+        "passWithNoTests": true
+      }
+    }
+  },
+  "tags": ["scope:algo-trading", "type:app"]
+}
