@@ -1,0 +1,44 @@
+{
+  "compilerOptions": {
+    "target": "es2020",
+    "module": "commonjs",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "rootDir": "./",
+    "outDir": "dist",
+    "declaration": true,
+    "declarationDir": "dist/types",
+    "moduleResolution": "node",
+    "allowSyntheticDefaultImports": true,
+    "incremental": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "lib": [
+      "es2020",
+      "dom",
+      "dom.iterable"
+    ],
+    "paths": {
+      "@org/ui": [
+        "./packages/ui/src/index.ts"
+      ],
+      "@org/utils": [
+        "./packages/utils/src/index.ts"
+      ],
+      "@org/config": [
+        "./packages/config/src/index.ts"
+      ]
+      // Add more path aliases as new libraries are created
+    }
+  },
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}
