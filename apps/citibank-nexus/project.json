@@ -1,0 +1,88 @@
+{
+  "name": "citibank-nexus",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/citibank-nexus/src",
+  "root": "apps/citibank-nexus",
+  "tags": [
+    "type:app",
+    "scope:citibank",
+    "platform:web",
+    "domain:nexus",
+    "microfrontend"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/citibank-nexus",
+        "compiler": "babel",
+        "main": "apps/citibank-nexus/src/main.tsx",
+        "tsConfig": "apps/citibank-nexus/tsconfig.app.json",
+        "assets": [
+          "apps/citibank-nexus/src/favicon.ico",
+          "apps/citibank-nexus/src/assets"
+        ],
+        "index": "apps/citibank-nexus/src/index.html",
+        "baseHref": "/",
+        "webpackConfig": "apps/citibank-nexus/webpack.config.js"
+      },
+      "configurations": {
+        "production": {
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "fileReplacements": [
+            {
+              "replace": "apps/citibank-nexus/src/environments/environment.ts",
+              "with": "apps/citibank-nexus/src/environments/environment.prod.ts"
+            }
+          ]
+        },
+        "development": {
+          "optimization": false,
+          "sourceMap": true,
+          "namedChunks": true
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "executor": "@nx/webpack:dev-server",
+      "options": {
+        "buildTarget": "citibank-nexus:build",
+        "port": 4200,
+        "hmr": true
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "citibank-nexus:build:production",
+          "hmr": false
+        },
+        "development": {
+          "buildTarget": "citibank-nexus:build:development"
+        }
+      },
+      "defaultConfiguration": "development"
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/citibank-nexus/**/*.{ts,tsx,js,jsx,html}"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/citibank-nexus/jest.config.ts",
+        "passWithNoTests": true
+      }
+    }
+  }
+}
