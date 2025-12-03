@@ -1,0 +1,88 @@
+{
+  "name": "compliance",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/compliance/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/vite:build",
+      "outputs": [
+        "{options.outputPath}"
+      ],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/compliance",
+        "main": "apps/compliance/src/main.tsx",
+        "tsConfig": "apps/compliance/tsconfig.app.json",
+        "assets": [
+          "apps/compliance/src/favicon.ico",
+          "apps/compliance/src/index.html",
+          "apps/compliance/src/assets"
+        ],
+        "styles": [
+          "apps/compliance/src/styles.css"
+        ],
+        "index": "apps/compliance/src/index.html",
+        "baseHref": "/",
+        "devServer": {
+          "port": 4201
+        },
+        "esbuildOptions": {
+          "loader": {
+            ".js": "jsx"
+          }
+        }
+      },
+      "configurations": {
+        "production": {
+          "fileReplacements": [
+            {
+              "replace": "apps/compliance/src/environments/environment.prod.ts",
+              "with": "apps/compliance/src/environments/environment.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/vite:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "compliance:build",
+        "port": 4201
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "compliance:build:development"
+        },
+        "production": {
+          "buildTarget": "compliance:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": [
+        "coverage/apps/compliance"
+      ],
+      "options": {
+        "jestConfig": "apps/compliance/jest.config.ts",
+        "passWithNoTests": true
+      }
+    }
+  },
+  "tags": [
+    "type:app",
+    "scope:compliance"
+  ]
+}
+<ctrl63>
