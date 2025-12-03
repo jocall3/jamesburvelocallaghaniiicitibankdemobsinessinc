@@ -1,0 +1,60 @@
+{
+  "name": "user-management-bff",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "services/user-management-bff/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "target": "node",
+        "compiler": "tsc",
+        "outputPath": "dist/services/user-management-bff",
+        "main": "services/user-management-bff/src/main.ts",
+        "tsConfig": "services/user-management-bff/tsconfig.app.json",
+        "assets": ["services/user-management-bff/src/assets"],
+        "generatePackageJson": true
+      },
+      "configurations": {
+        "development": {},
+        "production": {
+          "optimization": true,
+          "extractLicenses": true,
+          "inspect": false
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "user-management-bff:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "user-management-bff:build:development"
+        },
+        "production": {
+          "buildTarget": "user-management-bff:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["services/user-management-bff/**/*.ts"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "services/user-management-bff/jest.config.ts"
+      }
+    }
+  },
+  "tags": ["scope:service", "type:bff"]
+}
