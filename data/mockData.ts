@@ -320,3 +320,112 @@ export const userProfileData: UserProfile = {
   accountProvider: 'Web3',
   profilePath: '/profile/settings', // A clickable path to user settings
 };
+
+// --- NEW MOCK DATA FOR VIEWS ---
+
+// AI-Powered Due Diligence
+export const mockAIDueDiligenceData = [
+  { id: 'DD-001', target: 'Andromeda Robotics', status: 'Completed', riskScore: 2.5, summary: 'Strong IP portfolio, moderate market risk.' },
+  { id: 'DD-002', target: 'Helios Fusion', status: 'In Progress', riskScore: 7.8, summary: 'High potential, significant technical hurdles.' },
+  { id: 'DD-003', target: 'Oceanic Farms', status: 'Pending', riskScore: 4.1, summary: 'Awaiting regulatory review on offshore operations.' },
+  { id: 'DD-004', target: 'Cyberia NeuroTech', status: 'Flagged', riskScore: 9.2, summary: 'Ethical concerns and potential for data misuse.' },
+];
+
+// Automated Cap Table
+export const mockCapTableData = [
+  { id: 1, holder: 'Dr. Evelyn Reed', type: 'Founder', shares: 5000000, percentage: 50.00 },
+  { id: 2, holder: 'Quantum Ventures', type: 'Series A Investor', shares: 2000000, percentage: 20.00 },
+  { id: 3, holder: 'Employee Stock Option Pool', type: 'ESOP', shares: 1500000, percentage: 15.00 },
+  { id: 4, holder: 'Kenji Tanaka', type: 'Angel Investor', shares: 1000000, percentage: 10.00 },
+  { id: 5, holder: 'Aria Chen', type: 'Key Employee', shares: 500000, percentage: 5.00 },
+];
+
+// Biometric Vault
+export const mockBiometricData = [
+  { id: 'bio-1', type: 'Fingerprint (Right Index)', status: 'Verified', lastVerified: '2024-07-20T10:30:00Z', hash: '0x...a1b2' },
+  { id: 'bio-2', type: 'Retinal Scan (Left Eye)', status: 'Verified', lastVerified: '2024-07-19T18:00:00Z', hash: '0x...c3d4' },
+  { id: 'bio-3', type: 'Voiceprint', status: 'Pending Verification', lastVerified: null, hash: '0x...e5f6' },
+  { id: 'bio-4', type: 'Gait Analysis', status: 'Active', lastVerified: '2024-07-20T14:05:00Z', hash: '0x...g7h8' },
+];
+
+// DAO Operations Suite
+export const mockDAOProposals = [
+  { id: 'QWP-042', title: 'Invest in Asteroid Mining Consortium', status: 'Active', votesFor: 1250000, votesAgainst: 340000, endDate: '2024-08-01T23:59:59Z' },
+  { id: 'QWP-041', title: 'Upgrade Quantum Network Protocol', status: 'Passed', votesFor: 2100000, votesAgainst: 50000, endDate: '2024-07-15T23:59:59Z' },
+  { id: 'QWP-040', title: 'Establish Lunar Research Outpost', status: 'Failed', votesFor: 800000, votesAgainst: 950000, endDate: '2024-07-10T23:59:59Z' },
+];
+
+// Decentralized Identity
+export const mockDecentralizedID = {
+  did: 'did:ethr:0x1234...abcd',
+  controller: "James B. O'Callaghan III",
+  status: 'Active',
+  credentials: [
+    { type: 'Proof of Humanity', issuer: 'did:kilt:123...', status: 'Valid' },
+    { type: 'Verified Investor', issuer: 'did:ion:456...', status: 'Valid' },
+    { type: 'Global Citizen', issuer: 'did:sov:789...', status: 'Expired' },
+  ]
+};
+
+// Exocortex Integration
+export const mockExocortexData = [
+  { id: 'exo-mem', module: 'Memory Augmentation', status: 'Online', syncStatus: '99.8% Synced', lastSync: '2024-07-20T14:00:00Z' },
+  { id: 'exo-lang', module: 'Real-time Language Translation', status: 'Online', syncStatus: '100% Synced', lastSync: '2024-07-20T14:02:00Z' },
+  { id: 'exo-calc', module: 'Quantum Computation', status: 'Standby', syncStatus: 'Paused', lastSync: '2024-07-18T11:00:00Z' },
+];
+
+// Geopolitical Risk Map
+export const mockGeopoliticalData = [
+  { region: 'North America', riskLevel: 'Low', stabilityIndex: 8.5, keyFactors: ['Stable governance', 'Strong economy'] },
+  { region: 'East Asia', riskLevel: 'Medium', stabilityIndex: 6.2, keyFactors: ['Trade tensions', 'Regional disputes'] },
+  { region: 'Eastern Europe', riskLevel: 'High', stabilityIndex: 4.1, keyFactors: ['Military conflict', 'Energy insecurity'] },
+];
+
+// Modern Treasury (Global Treasury)
+export const mockGlobalTreasuryData = [
+  { asset: 'Gold Bullion', type: 'Commodity', amount: '10,000 oz', valueUSD: 23300000, location: 'Zurich Vault' },
+  { asset: 'Bitcoin (BTC)', type: 'Cryptocurrency', amount: '500', valueUSD: 32500000, location: 'Cold Storage' },
+  { asset: 'US Treasury Bonds', type: 'Fixed Income', amount: '50,000,000', valueUSD: 50000000, location: 'Digital Custody' },
+  { asset: 'Carbon Credits', type: 'Environmental', amount: '1,000,000', valueUSD: 7500000, location: 'Verra Registry' },
+];
+
+// Longevity Arbitrage Fund
+export const mockLongevityFundData = [
+  { investment: 'Senolytic Therapies Inc.', category: 'Cellular Rejuvenation', stage: 'Phase II Trials', valuation: 500000000, status: 'Active' },
+  { investment: 'GenePrint Diagnostics', category: 'Genomic Sequencing', stage: 'Commercial', valuation: 1200000000, status: 'Active' },
+  { investment: 'CryoGen', category: 'Cryopreservation', stage: 'Seed', valuation: 50000000, status: 'Watching' },
+];
+
+// Neural Lace Interface / Analytics
+export const mockNeuralAnalyticsData = [
+  { metric: 'Cognitive Load', value: '35%', trend: 'down', status: 'Optimal' },
+  { metric: 'Focus Level', value: '92%', trend: 'stable', status: 'High' },
+  { metric: 'Emotional State', value: 'Calm', trend: 'stable', status: 'Balanced' },
+  { metric: 'Neural Latency', value: '2ms', trend: 'up', status: 'Warning' },
+];
+
+// Personal AI Twin
+export const mockAITwinData = {
+  syncStatus: '98.7% Synced',
+  lastSync: '2024-07-20T14:15:00Z',
+  parameters: [
+    { parameter: 'Risk Tolerance', value: 'Aggressive Growth', source: 'Behavioral Analysis' },
+    { parameter: 'Investment Horizon', value: '30+ Years', source: 'Stated Goals' },
+    { parameter: 'Ethical Framework', value: 'Utilitarian', source: 'Simulated Scenarios' },
+    { parameter: 'Primary Goal', value: 'Achieve Financial Singularity', source: 'Manual Input' },
+  ]
+};
+
+// Smart Contract Auditor
+export const mockSmartContracts = [
+  { name: 'QuantumWealth Treasury', address: '0xAb...123', status: 'Verified', lastAudit: '2024-06-01', auditor: 'CertiK' },
+  { name: 'DeFi Yield Aggregator', address: '0xCd...456', status: 'Needs Review', lastAudit: '2023-11-15', auditor: 'ConsenSys Diligence' },
+  { name: 'Identity Oracle', address: '0xEf...789', status: 'Verified', lastAudit: '2024-07-10', auditor: 'Trail of Bits' },
+];
+
+// Bio-Synthetic Asset Exchange
+export const mockSyntheticAssets = [
+  { name: 'Global GDP Future (2050)', symbol: 'sGDP50', underlying: 'Global GDP Index', price: 125.4, marketCap: 5000000000 },
+  { name: 'Human Longevity Index', symbol: 'sHLI', underlying: 'Average Global Lifespan', price: 95.2, marketCap: 2300000000 },
+  { name: 'Mars Colonization Progress', symbol: 'sMARS', underlying: 'Composite index of key milestones', price: 15.8, marketCap: 850000000 },
+];
