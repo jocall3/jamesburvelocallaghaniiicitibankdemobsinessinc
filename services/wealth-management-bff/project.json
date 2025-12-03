@@ -1,0 +1,38 @@
+{
+  "name": "wealth-management-bff",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "services/wealth-management-bff/src",
+  "prefix": "wm",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/services/wealth-management-bff",
+        "main": "services/wealth-management-bff/src/main.ts",
+        "tsConfig": "services/wealth-management-bff/tsconfig.app.json",
+        "assets": ["services/wealth-management-bff/src/assets"]
+      }
+    },
+    "serve": {
+      "executor": "@nx/js:node",
+      "options": {
+        "buildTarget": "wealth-management-bff:build"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"]
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/services/wealth-management-bff"],
+      "options": {
+        "jestConfig": "services/wealth-management-bff/jest.config.ts",
+        "passWithNoTests": true
+      }
+    }
+  },
+  "tags": ["bff", "wealth-management"]
+}
